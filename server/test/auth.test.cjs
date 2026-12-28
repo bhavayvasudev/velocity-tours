@@ -2,6 +2,9 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const session = require("express-session");
 process.env.NODE_ENV = "test";
+// The exported default app must not connect to the developer's real MongoDB.
+// Every test below supplies its own explicit configuration and isolated store.
+process.env.MONGO_URI = "";
 const { createApp } = require("../server");
 const { loadAuthConfig } = require("../config/auth");
 const { createGoogleProvider, associateIdentity } = require("../services/googleIdentity");
@@ -67,7 +70,7 @@ async function fixture(changes = {}) {
   const server = app.listen(0, "127.0.0.1");
   await new Promise((resolve) => server.once("listening", resolve));
   const origin = `http://127.0.0.1:${server.address().port}`;
-  const request = (path, { cookie, headers = {}, ...options } = {}) => fetch(`${origin}${path}`, { redirect: "manual", ...options, headers: { Origin: config.appOrigin || baseEnvironment.APP_ORIGIN, ...(cookie ? { Cookie: cookie } : {}), ...headers } });
+  const request = (path, { cookie, headers = {}, ...options } = {}) => fetch(`${origin}${path}`, { redirect: "manual", ...options, headers: { Origin: config.appOrigin || baseEnvironment.APP_ORIGIN, ...(config.production ? { "X-Forwarded-Proto": "https" } : {}), ...(cookie ? { Cookie: cookie } : {}), ...headers } });
   const cookieFrom = (response) => response.headers.getSetCookie().find((cookie) => cookie.startsWith(config.cookieName + "="))?.split(";")[0];
   const begin = async (returnTo = "/app") => {
     const response = await request(`/api/auth/google?returnTo=${encodeURIComponent(returnTo)}`);
@@ -294,4 +297,48 @@ test("configuration fails closed and production cookies require secure canonical
   assert.equal((await f.request("/api/auth/google")).status, 503);
   for (const value of ["https://attacker.example", "//attacker.example", "/application", "/app\\evil", "/app\nLocation: evil"]) assert.equal(safeReturnTo(value), "/app");
   assert.equal(safeReturnTo("/app/bookings?view=all"), "/app/bookings?view=all");
+});
+
+test("production proxy preserves the canonical callback, HTTPS session cookie and CORS", async (t) => {
+  const previousVercel = process.env.VERCEL;
+  process.env.VERCEL = "1";
+  t.after(() => { if (previousVercel === undefined) delete process.env.VERCEL; else process.env.VERCEL = previousVercel; });
+  const origin = "https://velocitytours.vercel.app";
+  const f = await fixture({ NODE_ENV: "production", APP_ORIGIN: origin, API_ORIGIN: origin });
+  t.after(f.close);
+  const anonymous = await f.request("/api/auth/session");
+  assert.equal(anonymous.status, 401);
+  assert.equal((await anonymous.json()).code, "AUTH_REQUIRED");
+  assert.equal(anonymous.headers.get("cache-control"), "no-store");
+  const health = await f.request("/api/health");
+  assert.equal(health.status, 200);
+  const flow = await f.begin();
+  assert.equal(flow.url.searchParams.get("redirect_uri"), `${origin}/api/auth/google/callback`);
+  assert.ok(flow.cookie?.startsWith("__Host-velocity.sid="));
+  const setCookie = flow.response.headers.get("set-cookie");
+  for (const attribute of ["Secure", "HttpOnly", "Path=/", "SameSite=Lax"]) assert.ok(setCookie.includes(attribute));
+  assert.doesNotMatch(setCookie, /Domain=/i);
+  const login = await f.finish(flow);
+  assert.equal(login.status, 303);
+  assert.equal(login.headers.get("location"), `${origin}/app`);
+  const cookie = f.cookieFrom(login);
+  assert.ok(cookie);
+  const authenticated = await f.request("/api/auth/session", { cookie });
+  assert.equal(authenticated.status, 200);
+  assert.equal(authenticated.headers.get("access-control-allow-origin"), origin);
+  assert.equal(authenticated.headers.get("access-control-allow-credentials"), "true");
+  const identity = await authenticated.json();
+  assert.equal(identity.user.id, id);
+  assert.equal(identity.user.role, "admin");
+  const blocked = await f.request("/api/auth/session", { cookie, headers: { Origin: "https://untrusted.example" } });
+  assert.equal(blocked.status, 403);
+  const callback = await f.request("/api/auth/google/callback");
+  assert.equal(callback.status, 303);
+  assert.equal(callback.headers.get("location"), `${origin}/login?error=session_expired`);
+  const source = await f.request("/server.js");
+  assert.equal(source.status, 404);
+  assert.match(source.headers.get("content-type"), /application\/json/);
+  const logout = await f.request("/api/auth/logout", { method: "POST", cookie, headers: { "X-CSRF-Token": identity.csrfToken } });
+  assert.equal(logout.status, 204);
+  assert.equal((await f.request("/api/auth/session", { cookie })).status, 401);
 });

@@ -11,6 +11,9 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'masked-icon.svg'],
       workbox: {
+        // Google redirects are navigations too. They must reach Express,
+        // never the cached SPA shell (including when returning from Google).
+        navigateFallbackDenylist: [/^\/api(?:\/|$)/],
         // Default 2 MiB cap rejects our vendor chunks; raise it so Workbox
         // precaches them instead of failing the Vercel build.
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
@@ -35,7 +38,7 @@ export default defineConfig({
       }
     })
   ],
-  // 👇 THIS IS THE MISSING PART FOR LOCALHOST
+  // Development equivalent of client/vercel.json's production API proxy.
   server: {
     host: "127.0.0.1",
     port: 5173,

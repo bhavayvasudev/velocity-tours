@@ -1,5 +1,8 @@
-// Same-origin /api is proxied to Express by Vite and Vercel.
-export const API_URL = import.meta.env.DEV ? "" : (import.meta.env.VITE_API_URL || "");
+// Both Vite and Vercel proxy /api to Express. Keep auth and business requests
+// on the browser origin so the OAuth transaction and host-only cookie agree.
+// Do not use the retired VITE_API_URL: deployed values included /api and caused
+// cross-origin /api/api requests, bypassing the production proxy entirely.
+export const API_URL = "";
 let csrfToken = "";
 export const setCsrfToken = (value) => { csrfToken = value || ""; };
 export const authHeaders = (extra = {}) => ({ ...(csrfToken ? { "X-CSRF-Token": csrfToken } : {}), ...extra });
