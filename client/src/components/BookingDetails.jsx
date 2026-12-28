@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft,
@@ -18,8 +18,11 @@ import {
   Receipt
 } from "lucide-react";
 
+import LoadError from "./ui/LoadError";
+import Dropdown from "./ui/Dropdown";
+import StatWidget from "./ui/StatWidget";
 import BookingsLoader from './BookingsLoader';
-import { API_URL as BASE_API_URL, authHeaders } from "../lib/api";
+import { API_URL as BASE_API_URL, authHeaders, apiFetch } from "../lib/api";
 import { PAYMENT_MODE_OPTIONS } from "../lib/paymentModes";
 import Button from "./ui/Button";
 import Dialog from "./ui/Dialog";
@@ -34,6 +37,7 @@ export default function BookingDetails() {
   const { id: bookingId } = useParams();
 
   const [booking, setBooking] = useState(null);
+  const [loadError, setLoadError] = useState(false);
   const [expenses, setExpenses] = useState([]);
 
   const [isEditingBooking, setIsEditingBooking] = useState(false);
@@ -68,7 +72,7 @@ export default function BookingDetails() {
       return <Building2 size={18} className="text-orange-600" />;
     }
     if (lower.includes("visa") || lower.includes("insurance") || lower.includes("tax") || lower.includes("fee")) {
-      return <FileText size={18} className="text-purple-600" />;
+      return <FileText size={18} className="text-blue-600" />;
     }
     return <Wallet size={18} className="text-slate-500" />;
   };
@@ -77,37 +81,40 @@ export default function BookingDetails() {
     const lower = name.toLowerCase();
     if (lower.includes("air") || lower.includes("flight")) return "bg-blue-100 dark:bg-blue-900/30";
     if (lower.includes("hotel") || lower.includes("resort")) return "bg-orange-100 dark:bg-orange-900/30";
-    if (lower.includes("visa") || lower.includes("tax")) return "bg-purple-100 dark:bg-purple-900/30";
+    if (lower.includes("visa") || lower.includes("tax")) return "bg-blue-50 dark:bg-blue-900/20";
     return "bg-slate-100 dark:bg-slate-800";
   };
 
   /* ================= FETCH DATA ================= */
-  const fetchData = async () => {
+  const fetchData = useCallback(async (signal) => {
     try {
-      const token = localStorage.getItem("token");
-      if (!token || !bookingId) return;
+      if (!bookingId) return;
 
       const headers = authHeaders();
 
       const [resBooking, resExpenses] = await Promise.all([
-        fetch(`${API_URL}/bookings/${bookingId}`, { headers }),
-        fetch(`${API_URL}/expenses/booking/${bookingId}`, { headers })
+        apiFetch(`${API_URL}/bookings/${bookingId}`, { headers, signal }),
+        apiFetch(`${API_URL}/expenses/booking/${bookingId}`, { headers, signal })
       ]);
 
-      if (!resBooking.ok || !resExpenses.ok) return;
+      if (!resBooking.ok || !resExpenses.ok) throw new Error("Booking could not be loaded");
 
       const bookingData = await resBooking.json();
+      setLoadError(false);
       setBooking(bookingData);
       setExpenses(await resExpenses.json());
       setEditBookingData(bookingData);
-    } catch (err) {
-      console.error(err);
+    } catch {
+      if (!signal?.aborted) setLoadError(true);
     }
-  };
+  }, [bookingId]);
 
   useEffect(() => {
-    fetchData();
-  }, [bookingId]);
+    const controller = new AbortController();
+    const load = async () => { await fetchData(controller.signal); };
+    load();
+    return () => controller.abort();
+  }, [fetchData]);
 
   /* ================= HANDLERS ================= */
   const handleUpdateBooking = async () => {
@@ -115,7 +122,7 @@ export default function BookingDetails() {
     const { _id, __v, ...cleanPayload } = editBookingData;
 
     try {
-      const res = await fetch(`${API_URL}/bookings/${bookingId}`, {
+      const res = await apiFetch(`${API_URL}/bookings/${bookingId}`, {
         method: "PUT",
         headers: authHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify(cleanPayload)
@@ -137,7 +144,7 @@ export default function BookingDetails() {
     // 🛑 FIX 1: Sanitize Expense Payload too
     const { _id, __v, ...cleanPayload } = editExpenseData;
 
-    await fetch(`${API_URL}/expenses/${expenseId}`, {
+    await apiFetch(`${API_URL}/expenses/${expenseId}`, {
       method: "PUT",
       headers: authHeaders({ "Content-Type": "application/json" }),
       body: JSON.stringify(cleanPayload)
@@ -148,7 +155,7 @@ export default function BookingDetails() {
 
   const handleAddExpense = async (e) => {
     e.preventDefault();
-    await fetch(`${API_URL}/expenses`, {
+    await apiFetch(`${API_URL}/expenses`, {
       method: "POST",
       headers: authHeaders({ "Content-Type": "application/json" }),
       body: JSON.stringify({
@@ -166,7 +173,7 @@ export default function BookingDetails() {
 
   const handleDeleteExpense = async (expenseId) => {
     if (!window.confirm("Delete this expense?")) return;
-    await fetch(`${API_URL}/expenses/${expenseId}`, {
+    await apiFetch(`${API_URL}/expenses/${expenseId}`, {
       method: "DELETE",
       headers: authHeaders()
     });
@@ -175,7 +182,7 @@ export default function BookingDetails() {
 
   const handleDeleteBooking = async () => {
     if (!window.confirm("Delete this booking permanently?")) return;
-    await fetch(`${API_URL}/bookings/${bookingId}`, {
+    await apiFetch(`${API_URL}/bookings/${bookingId}`, {
       method: "DELETE",
       headers: authHeaders()
     });
@@ -183,6 +190,7 @@ export default function BookingDetails() {
   };
 
   /* ================= CALCULATIONS (unchanged) ================= */
+  if (loadError && !booking) return <LoadError backTo="/app/bookings" title="Booking unavailable" />;
   if (!booking) return <BookingsLoader />;
 
   // 1. Client Stats
@@ -211,19 +219,19 @@ export default function BookingDetails() {
 
   /* ================= RENDER ================= */
   return (
-    <div className="p-6 md:p-10 xl:px-14 pb-32 max-w-7xl mx-auto space-y-8">
+    <div className="app-page booking-detail-page">
 
       {/* 1. HEADER */}
-      <div className="flex justify-between items-center">
+      <div className="booking-detail-header flex flex-wrap justify-between items-center gap-4">
         <div className="flex items-center gap-4 min-w-0 flex-1">
-          <button onClick={() => navigate("/app/bookings")} className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition shrink-0">
+          <button aria-label="Back to bookings" onClick={() => navigate("/app/bookings")} className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition shrink-0">
             <ArrowLeft size={24} className="text-slate-600 dark:text-slate-300" />
           </button>
           <div className="min-w-0">
-            <h1 className="text-2xl md:text-3xl font-bold text-slate-800 dark:text-white flex flex-wrap items-center gap-3">
+            <h1 className="text-2xl font-semibold text-slate-800 dark:text-white flex flex-wrap items-center gap-3">
               {isEditingBooking ? (
                 <input
-                  className="bg-transparent border-b-2 border-blue-500 focus:outline-none"
+                  aria-label="Trip name" className="bg-transparent border-b-2 border-blue-500 focus:outline-none"
                   value={editBookingData.name}
                   onChange={(e) => setEditBookingData({...editBookingData, name: e.target.value})}
                 />
@@ -240,31 +248,30 @@ export default function BookingDetails() {
 
             {isEditingBooking ? (
               <div className="flex items-center gap-3 mt-2">
-                <input
+                <TextInput label="Booking Date"
                   type="date"
                   className="bg-transparent border-b border-slate-300 dark:border-slate-600 focus:border-blue-500 outline-none text-sm text-slate-600 dark:text-slate-300"
                   value={editBookingData.date ? new Date(editBookingData.date).toISOString().split('T')[0] : ''}
                   onChange={(e) => setEditBookingData({...editBookingData, date: e.target.value})}
                 />
                 <span className="text-slate-300">•</span>
-                <input
+                <TextInput label="Customer Name"
                   type="text"
-                  className="bg-transparent border-b border-slate-300 dark:border-slate-600 focus:border-blue-500 outline-none text-sm text-slate-600 dark:text-slate-300 placeholder:text-slate-400"
                   value={editBookingData.clientName}
                   onChange={(e) => setEditBookingData({...editBookingData, clientName: e.target.value})}
-                  placeholder="Passenger Name"
+                  aria-label="Customer name" placeholder="Passenger Name"
                 />
               </div>
             ) : (
-              <p className="text-slate-500 dark:text-slate-400 flex items-center gap-2 mt-1">
+              <p className="booking-metadata text-slate-500 dark:text-slate-400 flex flex-wrap items-center gap-2 mt-1">
                 <Calendar size={14} />
-                {new Date(booking.date).toLocaleDateString('en-IN', { dateStyle: 'long' })}
+                <span>{new Date(booking.date).toLocaleDateString('en-IN', { dateStyle: 'long' })}</span>
                 <span className="mx-1">•</span>
-                {booking.clientName}
+                <span>{booking.clientName}</span>
                 {booking.invoiceNumber && (
                   <>
                     <span className="mx-1">•</span>
-                    Invoice #{booking.invoiceNumber}
+                    <span>Invoice #{booking.invoiceNumber}</span>
                   </>
                 )}
               </p>
@@ -276,7 +283,7 @@ export default function BookingDetails() {
           {isEditingBooking ? (
             <Button icon={Save} onPress={handleUpdateBooking}>Save</Button>
           ) : (
-            <Button variant="danger" icon={Trash2} onPress={handleDeleteBooking}>Delete</Button>
+            <Dropdown trigger={<Button variant="outline">More actions</Button>} items={[{key:"delete", label:"Delete booking", icon:Trash2, danger:true, onSelect:handleDeleteBooking}]} />
           )}
         </div>
       </div>
@@ -287,50 +294,17 @@ export default function BookingDetails() {
         {/* LEFT COLUMN: FINANCIALS */}
         <div className="space-y-6 lg:col-span-2">
 
-          {/* A. REVENUE CARD + PROGRESS BAR */}
-          <div className="bg-[var(--color-surface)] p-6 rounded-2xl border border-[var(--color-border-subtle)] shadow-[var(--shadow-soft)]">
-            <div className="flex justify-between items-center mb-4">
-              <h3 className="text-slate-500 font-medium flex items-center gap-2">
-                <Banknote size={18} /> Revenue & Client Payment
-              </h3>
-              <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${clientProgress >= 100 ? 'bg-emerald-100 text-emerald-600' : 'bg-blue-100 text-blue-600'}`}>
-                {Math.round(clientProgress)}% Received
-              </span>
+          <section className="financial-summary summary-three" aria-label="Customer payment summary">
+            <StatWidget title="Booking value" value={formatMoney(booking.totalClientPayment)} />
+            <div>
+              <p className="summary-label">Received</p>
+              {isEditingBooking ? <TextInput label="Amount received" type="number" value={editBookingData.clientPaidAmount}
+                onChange={(e) => setEditBookingData({...editBookingData, clientPaidAmount:Number(e.target.value)})} />
+                : <p className="summary-value">{formatMoney(booking.clientPaidAmount)}</p>}
+              <p className="summary-note">{Math.round(clientProgress)}% received</p>
             </div>
-
-            <div className="w-full h-3 bg-slate-100 dark:bg-slate-700 rounded-full mb-6 overflow-hidden">
-              <div
-                className={`h-full rounded-full transition-all duration-700 ${clientProgress >= 100 ? 'bg-emerald-500' : 'bg-blue-500'}`}
-                style={{ width: `${Math.min(clientProgress, 100)}%` }}
-              ></div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-               <div className="p-4 bg-slate-50 dark:bg-slate-700/30 rounded-xl border border-slate-100 dark:border-slate-600">
-                 <p className="text-xs text-slate-500 dark:text-slate-400 font-bold uppercase">Total Deal Value</p>
-                 <p className="text-xl font-bold text-slate-800 dark:text-white mt-1">{formatMoney(booking.totalClientPayment)}</p>
-               </div>
-
-               <div className="p-4 bg-emerald-50 dark:bg-emerald-900/20 rounded-xl border border-emerald-100 dark:border-emerald-800">
-                 <p className="text-xs text-emerald-600 dark:text-emerald-400 font-bold uppercase">Received</p>
-                 {isEditingBooking ? (
-                   <input
-                     type="number"
-                     className="w-full mt-1 bg-white dark:bg-slate-900 p-1 rounded border border-slate-200 dark:border-slate-600 dark:text-white"
-                     value={editBookingData.clientPaidAmount}
-                     onChange={(e) => setEditBookingData({...editBookingData, clientPaidAmount: Number(e.target.value)})}
-                   />
-                 ) : (
-                   <p className="text-xl font-bold text-slate-800 dark:text-white mt-1">{formatMoney(booking.clientPaidAmount)}</p>
-                 )}
-               </div>
-
-               <div className="p-4 bg-orange-50 dark:bg-orange-900/20 rounded-xl border border-orange-100 dark:border-orange-800">
-                 <p className="text-xs text-orange-600 dark:text-orange-400 font-bold uppercase">Pending</p>
-                 <p className="text-xl font-bold text-slate-800 dark:text-white mt-1">{formatMoney(clientPending)}</p>
-               </div>
-            </div>
-          </div>
+            <StatWidget title="Outstanding" value={formatMoney(clientPending)} tone={clientPending > 0 ? "orange" : "slate"} />
+          </section>
 
           {/* A2. PAYMENT DETAILS CARD (Phase 4 fields) */}
           <div className="bg-[var(--color-surface)] p-6 rounded-2xl border border-[var(--color-border-subtle)] shadow-[var(--shadow-soft)]">
@@ -406,16 +380,16 @@ export default function BookingDetails() {
               <TrendingUp size={18} /> Profitability & Tax Breakdown
             </h3>
 
-            <div className="grid grid-cols-2 gap-6 items-center">
+            <div className="profit-tax-layout grid grid-cols-2 gap-6 items-center">
               <div>
                 <p className="text-slate-400 text-sm">Net Profit (Gross)</p>
-                <p className={`text-4xl font-bold mt-2 ${netProfit >= 0 ? "text-emerald-600" : "text-red-500"}`}>
+                <p className={`text-2xl font-semibold tabular-nums mt-2 ${netProfit >= 0 ? "text-emerald-600" : "text-red-500"}`}>
                   {formatMoney(netProfit)}
                 </p>
                 <p className="text-xs text-slate-400 mt-1">Inclusive of 18% GST</p>
               </div>
 
-              <div className="space-y-3 bg-slate-50 dark:bg-slate-900/50 p-4 rounded-xl border border-slate-100 dark:border-slate-700">
+              <div className="tax-breakdown space-y-3 border-l border-[var(--color-border-subtle)] pl-5">
                  <div className="flex justify-between items-center pb-2 border-b border-slate-200 dark:border-slate-700">
                     <span className="text-sm text-slate-500">Profit After Tax</span>
                     <span className="font-bold text-blue-600 dark:text-blue-400 text-lg">{formatMoney(profitAfterTax)}</span>
@@ -452,6 +426,7 @@ export default function BookingDetails() {
                     <p className="text-xs text-slate-400 mt-0.5">Total Cost: {formatMoney(totalVendorCost)}</p>
                  </div>
                  <button
+                   aria-label="Add expense"
                    onClick={() => setShowExpenseForm(true)}
                    className="bg-blue-50 hover:bg-blue-100 text-blue-600 p-2 rounded-lg transition"
                  >
@@ -471,12 +446,12 @@ export default function BookingDetails() {
                </div>
             </div>
 
-            <div className="p-4 space-y-3 flex-1 overflow-y-auto max-h-[600px]">
+            <div className="px-5 divide-y divide-[var(--color-border-subtle)] flex-1 overflow-y-auto max-h-[600px]">
               {expenses.length === 0 ? (
                 <div className="text-center py-10 text-slate-400 text-sm">No expenses added yet.</div>
               ) : (
                 expenses.map((expense) => (
-                  <div key={expense._id} className="group relative flex items-center gap-4 p-3 rounded-xl border border-slate-100 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition">
+                  <div key={expense._id} className="group relative flex items-center gap-3 py-4 hover:bg-[var(--color-surface-muted)] transition-colors">
 
                     <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${getCategoryColor(expense.vendorName)}`}>
                       {getCategoryIcon(expense.vendorName)}
@@ -485,22 +460,22 @@ export default function BookingDetails() {
                     <div className="flex-1 min-w-0">
                       {editingExpenseId === expense._id ? (
                          <div className="space-y-2">
-                            <input
-                              className="w-full p-2 border rounded-lg text-sm dark:bg-slate-900 dark:border-slate-600 dark:text-white"
-                              placeholder="Vendor Name"
+                            <TextInput label="Vendor Name"
+                              className="w-full"
+                              aria-label="Vendor name" placeholder="Vendor Name"
                               value={editExpenseData.vendorName}
                               onChange={(e) => setEditExpenseData({...editExpenseData, vendorName: e.target.value})}
                             />
                             <div className="flex gap-2">
-                              <input
+                              <TextInput label="Expense Cost"
                                 type="number"
-                                className="w-1/2 p-2 border rounded-lg text-sm dark:bg-slate-900 dark:border-slate-600 dark:text-white"
-                                placeholder="Cost"
+                                className="w-full"
+                                aria-label="Expense cost" placeholder="Cost"
                                 value={editExpenseData.amount}
                                 onChange={(e) => setEditExpenseData({...editExpenseData, amount: Number(e.target.value)})}
                               />
-                              <button onClick={() => handleUpdateExpense(expense._id)} className="bg-emerald-100 text-emerald-700 p-2 rounded-lg transition-colors hover:bg-emerald-200"><Save size={14}/></button>
-                              <button onClick={() => setEditingExpenseId(null)} className="bg-red-100 text-red-700 p-2 rounded-lg transition-colors hover:bg-red-200"><X size={14}/></button>
+                              <button aria-label="Save expense" onClick={() => handleUpdateExpense(expense._id)} className="bg-emerald-100 text-emerald-700 p-2 rounded-lg transition-colors hover:bg-emerald-200"><Save size={14}/></button>
+                              <button aria-label="Cancel expense edit" onClick={() => setEditingExpenseId(null)} className="bg-red-100 text-red-700 p-2 rounded-lg transition-colors hover:bg-red-200"><X size={14}/></button>
                             </div>
                          </div>
                       ) : (
@@ -515,11 +490,11 @@ export default function BookingDetails() {
                     </div>
 
                     {!editingExpenseId && (
-                      <div className="hidden group-hover:flex flex-col gap-1 absolute right-2 top-2 bg-[var(--color-surface)] shadow-[var(--shadow-soft)] p-1 rounded-lg border border-[var(--color-border-subtle)] z-10">
-                         <button onClick={() => { setEditingExpenseId(expense._id); setEditExpenseData(expense); }} className="p-1 rounded-md text-slate-400 hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-slate-700 transition-colors">
+                      <div className="flex flex-col gap-1 shrink-0">
+                         <button aria-label="Edit expense" onClick={() => { setEditingExpenseId(expense._id); setEditExpenseData(expense); }} className="p-1 rounded-md text-slate-400 hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-slate-700 transition-colors">
                            <Edit2 size={12} />
                          </button>
-                         <button onClick={() => handleDeleteExpense(expense._id)} className="p-1 rounded-md text-slate-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-slate-700 transition-colors">
+                         <button aria-label="Delete expense" onClick={() => handleDeleteExpense(expense._id)} className="p-1 rounded-md text-slate-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-slate-700 transition-colors">
                            <Trash2 size={12} />
                          </button>
                       </div>

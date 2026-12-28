@@ -1,95 +1,66 @@
-import { createContext, useState, useEffect, useContext } from "react";
-import { googleLogout } from "@react-oauth/google";
-import { API_URL } from "../lib/api";
+/* eslint-disable react-refresh/only-export-components -- shared context and hook */
+import { createContext, useState, useEffect, useContext, useCallback } from "react";
+import { API_URL, apiFetch, setCsrfToken } from "../lib/api";
 
 const AuthContext = createContext();
 
-export const AuthProvider = ({ children }) => {
+export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
-  const [token, setToken] = useState(localStorage.getItem("token"));
   const [loading, setLoading] = useState(true);
+  const [sessionError, setSessionError] = useState("");
+  const [authenticationReady, setAuthenticationReady] = useState(false);
+  const [expiresAt, setExpiresAt] = useState(null);
+  const [accessDenied, setAccessDenied] = useState(false);
 
-  // ==========================================
-  // LOAD SESSION ON APP START
-  // ==========================================
-  useEffect(() => {
-    const storedToken = localStorage.getItem("token");
-    const storedUser = localStorage.getItem("user");
-
-    if (storedToken && storedUser) {
-      setToken(storedToken);
-      setUser(JSON.parse(storedUser));
-    }
-    setLoading(false);
+  const refreshSession = useCallback(async (signal) => {
+    try {
+      const response = await apiFetch(`${API_URL}/api/auth/session`, { signal });
+      const data = await response.json();
+      if (signal?.aborted) return;
+      setAuthenticationReady(response.status !== 503);
+      if (response.status === 401) { setUser(null); setExpiresAt(null); setSessionError(data.code === "SESSION_EXPIRED" ? "Your session expired. Sign in again." : ""); return; }
+      if (!response.ok) {
+        if (response.status === 403) { setUser(null); if (data.code === "ACCESS_DENIED") setAccessDenied(true); }
+        throw new Error(data.message || "Unable to verify your session. Please try again.");
+      }
+      setCsrfToken(data.csrfToken);
+      setUser(data.user);
+      setExpiresAt(data.expiresAt);
+      setAccessDenied(false);
+      setSessionError("");
+    } catch (error) {
+      if (!signal?.aborted) setSessionError(error.message || "Unable to connect. Please try again.");
+    } finally { if (!signal?.aborted) setLoading(false); }
   }, []);
 
-  // ==========================================
-  // LOGIN (GOOGLE) — `credential` is the ID token from @react-oauth/google.
-  // ==========================================
-  const loginWithGoogle = async (credential) => {
-    try {
-      const res = await fetch(`${API_URL}/api/auth/google`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ credential }),
-        credentials: "include"
-      });
+  useEffect(() => {
+    const controller = new AbortController();
+    // Remove obsolete browser credentials from earlier versions.
+    for (const key of ["token", "user", "googleAccessToken"]) localStorage.removeItem(key);
+    const ended = (event) => {
+      setUser(null); setExpiresAt(null);
+      if (event.detail === "ACCESS_DENIED") { setAccessDenied(true); setSessionError("This Google account is not authorized to access Velocity Tours. Please sign in with an authorized account."); }
+      else if (event.detail === "SESSION_EXPIRED") setSessionError("Your session expired. Sign in again.");
+    };
+    const focus = () => { void refreshSession(controller.signal); };
+    window.addEventListener("velocity:session-ended", ended);
+    window.addEventListener("focus", focus);
+    void refreshSession(controller.signal);
+    return () => { controller.abort(); window.removeEventListener("velocity:session-ended", ended); window.removeEventListener("focus", focus); };
+  }, [refreshSession]);
 
-      const data = await res.json();
+  useEffect(() => {
+    if (!expiresAt) return;
+    const timer = setTimeout(() => { setUser(null); setCsrfToken(""); setSessionError("Your session expired. Sign in again."); }, Math.max(0, expiresAt - Date.now()));
+    return () => clearTimeout(timer);
+  }, [expiresAt]);
 
-      if (!res.ok) {
-        return { success: false, message: data.message };
-      }
-
-      localStorage.setItem("token", data.token);
-      localStorage.setItem("user", JSON.stringify(data.user));
-
-      setToken(data.token);
-      setUser(data.user);
-
-      return { success: true };
-    } catch (err) {
-      console.error("Google login error:", err);
-      return { success: false, message: "Server connection failed" };
-    }
-  };
-
-  // ==========================================
-  // LOGOUT (CLIENT SIDE)
-  // Clears the refresh token cookie server-side, revokes the Google session
-  // so it doesn't silently re-auth on the next visit, and wipes every trace
-  // of local session data — this is a financial app, so nothing (auth
-  // tokens, cached AI chat history, etc.) should survive on a shared machine.
-  // ==========================================
   const logout = async () => {
-    try {
-      await fetch(`${API_URL}/api/auth/logout`, {
-        method: "POST",
-        credentials: "include"
-      });
-    } catch (err) {
-      console.error("Logout error:", err);
-    }
-
-    try {
-      googleLogout();
-    } catch (err) {
-      console.error("Google logout error:", err);
-    }
-
-    // Invalidate auth context first, then wipe storage — order matters so
-    // nothing re-reads a token mid-clear.
-    setToken(null);
-    setUser(null);
-    localStorage.clear();
-    sessionStorage.clear();
+    const response = await apiFetch(`${API_URL}/api/auth/logout`, { method: "POST" });
+    if (!response.ok) throw new Error("Sign out could not be completed. Please try again.");
+    setCsrfToken(""); setUser(null); setExpiresAt(null); setSessionError(""); setAccessDenied(false);
   };
 
-  return (
-    <AuthContext.Provider value={{ user, token, loginWithGoogle, logout, loading }}>
-      {!loading && children}
-    </AuthContext.Provider>
-  );
-};
-
+  return <AuthContext.Provider value={{ user, loading, logout, sessionError, authenticationReady, accessDenied }}>{children}</AuthContext.Provider>;
+}
 export const useAuth = () => useContext(AuthContext);

@@ -1,147 +1,75 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useReactTable, getCoreRowModel, getSortedRowModel, getPaginationRowModel, flexRender } from "@tanstack/react-table";
 import { ChevronLeft, ChevronRight, ChevronUp, ChevronDown, ChevronsUpDown } from "lucide-react";
 import Button from "./Button";
 import EmptyState from "./EmptyState";
-import { SkeletonRows } from "./Skeleton";
 
-/**
- * Generic sortable/paginated record list used by Bookings, Vendors,
- * Payments, Expenses and Cash Management. Renders each row as its own
- * card — generous height, hover lift, no full-bleed dividers — rather than
- * a semantic HTML `<table>`, matching the reference banking app's
- * transaction list. TanStack Table still owns column defs, sorting and
- * pagination; only the row/cell markup changed from `<tr>/<td>` to grid
- * `<div>`s.
- *
- * `columns[].meta.width` sets that column's CSS grid track (e.g. "2.5fr");
- * unset columns default to a wide first column and equal tracks after it.
- */
 export default function DataTable({
-  columns,
-  data,
-  loading = false,
-  pageSize = 10,
-  onRowClick,
-  emptyIcon,
-  emptyTitle = "Nothing here yet",
-  emptyDescription,
+  columns, data, loading = false, pageSize = 10, onRowClick, emptyIcon,
+  emptyTitle = "Nothing here yet", emptyDescription, label = "Business records",
 }) {
   const [sorting, setSorting] = useState([]);
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize });
-
+  // TanStack owns sorting and pagination; the presentation is a semantic table.
+  // eslint-disable-next-line react-hooks/incompatible-library
   const table = useReactTable({
-    data,
-    columns: useMemo(() => columns, [columns]),
-    state: { sorting, pagination },
-    onSortingChange: setSorting,
-    onPaginationChange: setPagination,
-    getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
+    data, columns, state: { sorting, pagination },
+    onSortingChange: setSorting, onPaginationChange: setPagination,
+    getCoreRowModel: getCoreRowModel(), getSortedRowModel: getSortedRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
   });
-
   const rows = table.getRowModel().rows;
   const headers = table.getFlatHeaders();
-
-  const gridTemplate = headers
-    .map((header, i) => header.column.columnDef.meta?.width || (i === 0 ? "minmax(200px, 2.3fr)" : "minmax(90px, 1fr)"))
-    .join(" ");
-
+  const start = pagination.pageIndex * pagination.pageSize;
   return (
-    <div className="rounded-[28px] border border-[var(--color-border-subtle)] bg-[var(--color-surface)] shadow-[var(--shadow-soft)] overflow-hidden">
+    <div className="data-table" aria-busy={loading}>
       <div className="overflow-x-auto">
-        <div className="min-w-[720px]">
-          <div
-            role="row"
-            className="grid items-center gap-4 border-b border-[var(--color-border-subtle)]/70 px-6 py-3.5"
-            style={{ gridTemplateColumns: gridTemplate }}
-          >
-            {headers.map((header) => {
-              const align = header.column.columnDef.meta?.align;
-              const sortable = header.column.columnDef.enableSorting !== false;
-              const sortDir = sorting[0]?.id === header.column.id ? (sorting[0].desc ? "desc" : "asc") : null;
+        <table aria-label={label}>
+          <thead>
+            <tr>{headers.map((header) => {
+              const sortable = header.column.getCanSort();
+              const direction = header.column.getIsSorted();
+              const SortIcon = direction === "asc" ? ChevronUp : direction === "desc" ? ChevronDown : ChevronsUpDown;
               return (
-                <button
-                  key={header.id}
-                  type="button"
-                  role="columnheader"
-                  disabled={!sortable}
-                  onClick={sortable ? header.column.getToggleSortingHandler() : undefined}
-                  className={`flex items-center gap-1 text-xs font-semibold tracking-wide text-[var(--color-text-muted)] uppercase ${
-                    align === "right" ? "justify-end text-right" : "text-left"
-                  } ${sortable ? "cursor-pointer hover:text-slate-700 dark:hover:text-slate-200" : "cursor-default"}`}
-                >
-                  {flexRender(header.column.columnDef.header, header.getContext())}
-                  {sortable &&
-                    (sortDir === "asc" ? (
-                      <ChevronUp size={13} />
-                    ) : sortDir === "desc" ? (
-                      <ChevronDown size={13} />
-                    ) : (
-                      <ChevronsUpDown size={13} className="opacity-40" />
-                    ))}
-                </button>
+                <th key={header.id} scope="col" className={`${header.column.columnDef.meta?.align === "right" ? "numeric" : ""} ${header.column.columnDef.meta?.className || ""}`}
+                  aria-sort={sortable ? direction === "asc" ? "ascending" : direction === "desc" ? "descending" : "none" : undefined}>
+                  {sortable ? (
+                    <button type="button" onClick={header.column.getToggleSortingHandler()}>
+                      {flexRender(header.column.columnDef.header, header.getContext())}
+                      <SortIcon size={12} aria-hidden="true" className={direction ? "" : "opacity-45"} />
+                    </button>
+                  ) : flexRender(header.column.columnDef.header, header.getContext())}
+                </th>
               );
-            })}
-          </div>
-
-          <div role="rowgroup" className="flex flex-col gap-1.5 p-3 md:p-4">
-            {loading ? (
-              <SkeletonRows rows={pageSize} gridTemplate={gridTemplate} />
-            ) : (
-              rows.map((row) => (
-                <div
-                  key={row.id}
-                  role="row"
-                  tabIndex={onRowClick ? 0 : undefined}
-                  onClick={onRowClick ? () => onRowClick(row.original) : undefined}
-                  onKeyDown={
-                    onRowClick
-                      ? (e) => {
-                          if (e.key === "Enter") onRowClick(row.original);
-                        }
-                      : undefined
-                  }
-                  style={{ gridTemplateColumns: gridTemplate }}
-                  className={`grid items-center gap-4 rounded-2xl px-5 py-5 transition-all duration-200 ease-out ${
-                    onRowClick
-                      ? "cursor-pointer hover:-translate-y-0.5 hover:bg-[var(--color-surface-muted)] hover:shadow-[var(--shadow-soft)]"
-                      : ""
-                  }`}
-                >
-                  {row.getVisibleCells().map((cell) => {
-                    const align = cell.column.columnDef.meta?.align;
-                    return (
-                      <div
-                        key={cell.id}
-                        role="cell"
-                        className={`text-slate-700 dark:text-slate-200 ${align === "right" ? "text-right" : "text-left"}`}
-                      >
-                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                      </div>
-                    );
-                  })}
-                </div>
-              ))
-            )}
-          </div>
-        </div>
+            })}</tr>
+          </thead>
+          <tbody>
+            {loading ? Array.from({ length: 5 }, (_, i) => (
+              <tr key={i}>{headers.map((header) => <td key={header.id}><div className="skeleton-line h-4 w-3/4" /></td>)}</tr>
+            )) : rows.map((row) => (
+              <tr key={row.id} data-clickable={onRowClick ? "" : undefined} tabIndex={onRowClick ? 0 : undefined}
+                aria-label={onRowClick ? `Open ${row.original.name || row.original.vendorName || row.original.clientName || "record"}` : undefined}
+                onClick={onRowClick ? (event) => { if (!event.target.closest("button, a, input, select, textarea")) onRowClick(row.original); } : undefined}
+                onKeyDown={onRowClick ? (event) => { if (event.key === "Enter" && event.target === event.currentTarget) onRowClick(row.original); } : undefined}>
+                {row.getVisibleCells().map((cell) => (
+                  <td key={cell.id} className={`${cell.column.columnDef.meta?.align === "right" ? "numeric" : ""} ${cell.column.columnDef.meta?.className || ""}`}>
+                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
-
-      {!loading && rows.length === 0 && (
-        <EmptyState icon={emptyIcon} title={emptyTitle} description={emptyDescription} />
-      )}
-
-      {!loading && rows.length > 0 && table.getPageCount() > 1 && (
-        <div className="flex items-center justify-between border-t border-[var(--color-border-subtle)] px-5 py-3.5 text-sm text-[var(--color-text-muted)]">
-          <span>
-            Page {pagination.pageIndex + 1} of {table.getPageCount()}
-          </span>
-          <div className="flex gap-2">
-            <Button variant="outline" size="sm" icon={ChevronLeft} disabled={!table.getCanPreviousPage()} onPress={() => table.previousPage()} />
-            <Button variant="outline" size="sm" icon={ChevronRight} disabled={!table.getCanNextPage()} onPress={() => table.nextPage()} />
-          </div>
+      {!loading && rows.length === 0 && <EmptyState icon={emptyIcon} title={emptyTitle} description={emptyDescription} />}
+      {!loading && rows.length > 0 && (
+        <div className="table-footer">
+          <span>{start + 1}–{Math.min(start + rows.length, data.length)} of {data.length} records</span>
+          {table.getPageCount() > 1 && <div className="flex items-center gap-2">
+            <Button variant="outline" size="sm" icon={ChevronLeft} aria-label="Previous page" disabled={!table.getCanPreviousPage()} onPress={() => table.previousPage()} />
+            <span>{pagination.pageIndex + 1} / {table.getPageCount()}</span>
+            <Button variant="outline" size="sm" icon={ChevronRight} aria-label="Next page" disabled={!table.getCanNextPage()} onPress={() => table.nextPage()} />
+          </div>}
         </div>
       )}
     </div>

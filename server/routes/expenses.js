@@ -36,10 +36,24 @@ router.post("/", verifyToken, async (req, res) => {
       vendor = await Vendor.create({ name: req.body.vendorName });
     }
 
+    // Base Amount + GST breakdown drives the totals whenever it's supplied
+    // (the redesigned Expenses page form) — Total GST and Total Expense are
+    // always derived server-side so no caller can desync them. Callers that
+    // don't send a baseAmount (e.g. the quick "Add Expense" form on Booking
+    // Details) fall back to a directly-entered amount, unchanged.
+    const hasBaseAmount = req.body.baseAmount !== undefined && req.body.baseAmount !== "" && req.body.baseAmount !== null;
+    const inputCgst = Number(req.body.inputCgst) || 0;
+    const inputSgst = Number(req.body.inputSgst) || 0;
+    const inputIgst = Number(req.body.inputIgst) || 0;
+    const totalGst = inputCgst + inputSgst + inputIgst;
+    const baseAmount = hasBaseAmount ? Number(req.body.baseAmount) : 0;
+    const amount = hasBaseAmount ? baseAmount + totalGst : Number(req.body.amount) || 0;
+    const inputGst = hasBaseAmount ? totalGst : Number(req.body.inputGst) || 0;
+
     const expense = new Expense({
       bookingId: req.body.bookingId,
       vendorName: req.body.vendorName,
-      amount: req.body.amount,
+      amount,
       paidAmount: req.body.paidAmount || 0,
       date: req.body.date,
       vendorId: vendor._id,
@@ -50,9 +64,14 @@ router.post("/", verifyToken, async (req, res) => {
       paymentMode: req.body.paymentMode || "",
       bankName: req.body.bankName || "",
       paymentDate: req.body.paymentDate || undefined,
-      inputGst: req.body.inputGst || 0,
-      inputCgst: req.body.inputCgst || 0,
-      inputSgst: req.body.inputSgst || 0
+      inputGst,
+      inputCgst,
+      inputSgst,
+      category: req.body.category || "",
+      description: req.body.description || "",
+      baseAmount,
+      inputIgst,
+      transactionRef: req.body.transactionRef || ""
     });
 
     const newExpense = await expense.save();
@@ -87,7 +106,7 @@ router.delete("/:id", verifyToken, async (req, res) => {
 });
 
 // GHOST CLEANUP (Used in Settings)
-router.get("/cleanup/ghosts", verifyToken, adminOnly, async (req, res) => {
+router.post("/cleanup/ghosts", verifyToken, adminOnly, async (req, res) => {
   try {
     // This logic finds expenses where the bookingId no longer exists in Bookings collection
     // For simplicity in this fix, we will just return a success message

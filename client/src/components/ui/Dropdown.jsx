@@ -1,4 +1,4 @@
-import { Dropdown as HeroDropdown, Label } from "@heroui/react";
+import { Dropdown as HeroDropdown } from "@heroui/react";
 
 /**
  * `items`: [{ key, label, icon: Icon, description, danger, onSelect }]
@@ -6,32 +6,35 @@ import { Dropdown as HeroDropdown, Label } from "@heroui/react";
  * single `trigger + items` API for menus like the Bookings export button
  * and the sidebar user menu.
  */
-export default function Dropdown({ trigger, items, align = "end" }) {
+export default function Dropdown({ trigger, items, align = "end", label = "Actions", className = "", selectedKey, header }) {
   const byKey = Object.fromEntries(items.map((item) => [item.key, item]));
+  const groups = [...new Set(items.map((item) => item.group || ""))];
+  const renderItem = (item) => (
+    <HeroDropdown.Item key={item.key} id={item.key} textValue={item.label}
+      href={item.href} variant={item.danger ? "danger" : "default"}
+      className={selectedKey === item.key ? "menu-current" : ""}>
+      <div className="context-menu-row">
+        {item.icon && <span className="context-menu-icon"><item.icon size={18} /></span>}
+        <div className="context-menu-copy">
+          <span className="context-menu-label">{item.label}</span>
+          {item.description && <p>{item.description}</p>}
+        </div>
+        {selectedKey === item.key && <span className="menu-current-dot" aria-label="Current page" />}
+      </div>
+    </HeroDropdown.Item>
+  );
 
   return (
     <HeroDropdown>
       {trigger}
-      <HeroDropdown.Popover placement={align === "end" ? "bottom end" : "bottom start"}>
-        <HeroDropdown.Menu onAction={(key) => byKey[key]?.onSelect?.()}>
-          {items.map((item) => (
-            <HeroDropdown.Item
-              key={item.key}
-              id={item.key}
-              textValue={item.label}
-              variant={item.danger ? "danger" : "default"}
-            >
-              <div className="flex items-center gap-3">
-                {item.icon && <item.icon size={16} />}
-                <div>
-                  <Label>{item.label}</Label>
-                  {item.description && (
-                    <p className="text-xs text-[var(--color-text-muted)]">{item.description}</p>
-                  )}
-                </div>
-              </div>
-            </HeroDropdown.Item>
-          ))}
+      <HeroDropdown.Popover className={`app-menu ${className}`} placement={align === "end" ? "bottom end" : "bottom start"}>
+        {header}
+        <HeroDropdown.Menu aria-label={label} onAction={(key) => byKey[key]?.onSelect?.()}>
+          {groups.length > 1 ? groups.map((group) => (
+            <HeroDropdown.Section key={group} aria-label={group} className="context-menu-group">
+              {items.filter((item) => (item.group || "") === group).map(renderItem)}
+            </HeroDropdown.Section>
+          )) : items.map(renderItem)}
         </HeroDropdown.Menu>
       </HeroDropdown.Popover>
     </HeroDropdown>

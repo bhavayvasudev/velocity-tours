@@ -1,6 +1,6 @@
 const SIZE_STYLES = {
-  lg: "rounded-[28px] p-6 md:p-7 shadow-[var(--shadow-soft)]",
-  md: "rounded-2xl p-6 shadow-[var(--shadow-soft)]",
+  lg: "rounded-[18px] p-5 md:p-6 shadow-[var(--shadow-soft)]",
+  md: "rounded-2xl p-5 shadow-[var(--shadow-soft)]",
   sm: "rounded-xl p-4 shadow-none",
 };
 
@@ -12,7 +12,7 @@ const SIZE_STYLES = {
 export default function Card({ size = "md", hover = false, className = "", children, ...rest }) {
   return (
     <div
-      className={`border border-[var(--color-border-subtle)] bg-[var(--color-surface)] transition-shadow duration-200 ${SIZE_STYLES[size] || SIZE_STYLES.md} ${
+      className={`bg-[var(--color-surface)] transition-shadow duration-200 ${SIZE_STYLES[size] || SIZE_STYLES.md} ${
         hover ? "hover:shadow-[var(--shadow-soft-lg)]" : ""
       } ${className}`}
       {...rest}
@@ -32,7 +32,7 @@ export function CardHeader({ className = "", children, ...rest }) {
 
 export function CardTitle({ className = "", children, ...rest }) {
   return (
-    <h3 className={`text-sm font-bold text-slate-800 dark:text-white ${className}`} {...rest}>
+    <h3 className={`text-lg font-semibold text-slate-800 dark:text-white ${className}`} {...rest}>
       {children}
     </h3>
   );

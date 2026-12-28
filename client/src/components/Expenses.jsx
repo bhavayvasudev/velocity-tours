@@ -1,13 +1,15 @@
+import { useNotice } from "./ui/NoticeProvider";
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { useForm, Controller } from "react-hook-form";
+import { useForm, useWatch, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Receipt, Download, Plus, Building2, Wallet, Clock } from "lucide-react";
-import { API_URL as BASE_API_URL, authHeaders } from "../lib/api";
+import { API_URL as BASE_API_URL, authHeaders, apiFetch } from "../lib/api";
 import { deriveStatus } from "../lib/status";
 import { exportLedger } from "../lib/excelExport";
 import { PAYMENT_MODE_OPTIONS } from "../lib/paymentModes";
+import { EXPENSE_CATEGORY_OPTIONS } from "../lib/expenseCategories";
 import PageHeader from "./ui/PageHeader";
 import Button from "./ui/Button";
 import Select from "./ui/Select";
@@ -25,23 +27,33 @@ const API_URL = `${BASE_API_URL}/api`;
 const formatMoney = (amount) =>
   new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(amount || 0);
 
-const billSchema = z.object({
+const today = () => new Date().toISOString().split("T")[0];
+
+// Total GST and Total Expense are always derived from Base Amount + the GST
+// fields — never entered directly — so the ledger can never drift out of
+// arithmetic sync the way a free-typed total could.
+const expenseSchema = z.object({
   bookingId: z.string().min(1, "Pick a booking"),
+  date: z.string().min(1, "Expense date is required"),
   vendorName: z.string().min(1, "Vendor name is required"),
-  amount: z.coerce.number().positive("Enter a valid amount"),
-  paidAmount: z.coerce.number().min(0).optional(),
+  category: z.string().optional(),
+  description: z.string().optional(),
   billNumber: z.string().optional(),
   billDate: z.string().optional(),
+  baseAmount: z.coerce.number().positive("Enter a valid base amount"),
+  inputCgst: z.coerce.number().min(0).optional(),
+  inputSgst: z.coerce.number().min(0).optional(),
+  inputIgst: z.coerce.number().min(0).optional(),
+  paidAmount: z.coerce.number().min(0).optional(),
   paymentMode: z.string().optional(),
   bankName: z.string().optional(),
   paymentDate: z.string().optional(),
-  inputGst: z.coerce.number().min(0).optional(),
-  inputCgst: z.coerce.number().min(0).optional(),
-  inputSgst: z.coerce.number().min(0).optional(),
+  transactionRef: z.string().optional(),
   notes: z.string().optional(),
 });
 
 export default function Expenses() {
+  const notify = useNotice();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -53,30 +65,43 @@ export default function Expenses() {
   const [showForm, setShowForm] = useState(false);
 
   const { register, handleSubmit, control, reset, formState: { errors, isSubmitting } } = useForm({
-    resolver: zodResolver(billSchema),
+    resolver: zodResolver(expenseSchema),
     defaultValues: {
       bookingId: "",
+      date: today(),
       vendorName: "",
-      amount: "",
-      paidAmount: "",
+      category: "",
+      description: "",
       billNumber: "",
-      billDate: new Date().toISOString().split("T")[0],
+      billDate: "",
+      baseAmount: "",
+      inputCgst: "",
+      inputSgst: "",
+      inputIgst: "",
+      paidAmount: "",
       paymentMode: "",
       bankName: "",
       paymentDate: "",
-      inputGst: "",
-      inputCgst: "",
-      inputSgst: "",
+      transactionRef: "",
       notes: "",
     },
   });
+
+  // Live preview of Total GST / Total Expense as the user fills in the GST
+  // section — purely derived, never its own form field.
+  const watchedBase = useWatch({ control, name: "baseAmount" });
+  const watchedCgst = useWatch({ control, name: "inputCgst" });
+  const watchedSgst = useWatch({ control, name: "inputSgst" });
+  const watchedIgst = useWatch({ control, name: "inputIgst" });
+  const previewTotalGst = (Number(watchedCgst) || 0) + (Number(watchedSgst) || 0) + (Number(watchedIgst) || 0);
+  const previewTotalExpense = (Number(watchedBase) || 0) + previewTotalGst;
 
   const fetchAll = async () => {
     try {
       setLoading(true);
       const [expensesRes, bookingsRes] = await Promise.all([
-        fetch(`${API_URL}/expenses`, { headers: authHeaders() }),
-        fetch(`${API_URL}/bookings`, { headers: authHeaders() }),
+        apiFetch(`${API_URL}/expenses`, { headers: authHeaders() }),
+        apiFetch(`${API_URL}/bookings`, { headers: authHeaders() }),
       ]);
       if (expensesRes.ok) setExpenses(await expensesRes.json());
       if (bookingsRes.ok) setBookings(await bookingsRes.json());
@@ -120,32 +145,40 @@ export default function Expenses() {
   );
 
   const totals = useMemo(() => {
-    let billed = 0, paid = 0;
-    rows.forEach((e) => { billed += e.amount || 0; paid += e.paidAmount || 0; });
-    return { billed, paid, pending: billed - paid };
+    let billed = 0, paid = 0, gst = 0;
+    rows.forEach((e) => { billed += e.amount || 0; paid += e.paidAmount || 0; gst += e.inputGst || 0; });
+    return { billed, paid, pending: billed - paid, gst };
   }, [rows]);
 
   const onSubmit = async (values) => {
     try {
-      const res = await fetch(`${API_URL}/expenses`, {
+      const inputCgst = Number(values.inputCgst || 0);
+      const inputSgst = Number(values.inputSgst || 0);
+      const inputIgst = Number(values.inputIgst || 0);
+      const totalGst = inputCgst + inputSgst + inputIgst;
+      const baseAmount = Number(values.baseAmount);
+
+      const res = await apiFetch(`${API_URL}/expenses`, {
         method: "POST",
         headers: authHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify({
           ...values,
-          amount: Number(values.amount),
+          baseAmount,
+          inputCgst,
+          inputSgst,
+          inputIgst,
+          inputGst: totalGst,
+          amount: baseAmount + totalGst,
           paidAmount: Number(values.paidAmount || 0),
-          inputGst: Number(values.inputGst || 0),
-          inputCgst: Number(values.inputCgst || 0),
-          inputSgst: Number(values.inputSgst || 0),
-          date: values.billDate || new Date(),
         }),
       });
-      if (!res.ok) return;
+      if (!res.ok) { notify("This action could not be completed. Check your connection and try again."); return; }
       setShowForm(false);
       reset();
       fetchAll();
     } catch (err) {
-      console.error("Error creating vendor bill:", err);
+      console.error("Error creating expense:", err);
+      notify("This action could not be completed. Check your connection and try again.");
     }
   };
 
@@ -155,17 +188,27 @@ export default function Expenses() {
       title: "Velocity Tours — Expenses",
       columns: [
         { key: "vendorName", header: "Vendor" },
+        { key: "category", header: "Category", value: (e) => e.category || "" },
         { key: "billNumber", header: "Bill No", value: (e) => e.billNumber || "" },
         { key: "tripName", header: "Trip" },
-        { key: "billDate", header: "Bill Date", value: (e) => new Date(e.billDate || e.date).toLocaleDateString("en-IN") },
-        { key: "amount", header: "Amount", align: "right", currency: true },
-        { key: "inputGst", header: "Input GST", align: "right", currency: true, value: (e) => e.inputGst || 0 },
+        { key: "date", header: "Expense Date", value: (e) => new Date(e.date).toLocaleDateString("en-IN") },
+        { key: "description", header: "Description", value: (e) => e.description || "" },
+        { key: "baseAmount", header: "Base Amount", align: "right", currency: true, value: (e) => e.baseAmount || 0 },
+        { key: "inputCgst", header: "Input CGST", align: "right", currency: true, value: (e) => e.inputCgst || 0 },
+        { key: "inputSgst", header: "Input SGST", align: "right", currency: true, value: (e) => e.inputSgst || 0 },
+        { key: "inputIgst", header: "Input IGST", align: "right", currency: true, value: (e) => e.inputIgst || 0 },
+        { key: "inputGst", header: "Total GST", align: "right", currency: true, value: (e) => e.inputGst || 0 },
+        { key: "amount", header: "Total Expense", align: "right", currency: true },
+        { key: "paymentMode", header: "Payment Mode", value: (e) => e.paymentMode || "" },
+        { key: "bankName", header: "Bank Account", value: (e) => e.bankName || "" },
+        { key: "transactionRef", header: "Transaction Ref / UTR", value: (e) => e.transactionRef || "" },
         { key: "paidAmount", header: "Paid", align: "right", currency: true },
         { key: "pending", header: "Pending", align: "right", currency: true, pendingHighlight: true },
         { key: "status", header: "Status" },
+        { key: "notes", header: "Remarks", value: (e) => e.notes || "" },
       ],
       rows: filteredRows,
-      totalsColumns: ["amount", "inputGst", "paidAmount", "pending"],
+      totalsColumns: ["baseAmount", "inputCgst", "inputSgst", "inputIgst", "inputGst", "amount", "paidAmount", "pending"],
     });
   };
 
@@ -180,15 +223,22 @@ export default function Expenses() {
           </div>
           <div>
             <p className="font-bold text-slate-800 dark:text-white">{row.original.vendorName}</p>
-            <p className="text-xs text-slate-500 dark:text-slate-400">{row.original.tripName}</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+              {row.original.tripName}
+              {row.original.category && (
+                <span className="rounded-full bg-slate-100 dark:bg-slate-700 px-1.5 py-0.5 text-[10px] font-semibold text-slate-500 dark:text-slate-300">
+                  {row.original.category}
+                </span>
+              )}
+            </p>
           </div>
         </div>
       ),
     },
     {
-      accessorKey: "billDate",
+      accessorKey: "date",
       header: "Date",
-      cell: ({ row }) => <span className="text-sm text-slate-500">{new Date(row.original.billDate || row.original.date).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</span>,
+      cell: ({ row }) => <span className="text-sm text-slate-500">{new Date(row.original.date).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</span>,
     },
     {
       accessorKey: "amount",
@@ -198,7 +248,7 @@ export default function Expenses() {
     },
     {
       accessorKey: "inputGst",
-      header: "Input GST",
+      header: "GST",
       meta: { align: "right" },
       cell: ({ getValue }) => <span className="text-slate-500 dark:text-slate-400">{getValue() ? formatMoney(getValue()) : "—"}</span>,
     },
@@ -225,28 +275,28 @@ export default function Expenses() {
   if (loading) return <BookingsLoader message="Loading expenses..." />;
 
   return (
-    <div className="p-6 md:p-10 xl:px-14 space-y-8 pb-24">
+    <div className="app-page">
       <PageHeader
         title="Expenses"
-        subtitle="Every vendor bill, across all trips, in one place."
         actions={
           <>
-            <Button variant="outline" icon={Download} onPress={handleExport}>Export</Button>
-            <Button icon={Plus} onPress={() => setShowForm(true)}>Add Vendor Bill</Button>
+            <Button variant="outline" icon={Download} requiresData onPress={handleExport}>Export</Button>
+            <Button icon={Plus} onPress={() => setShowForm(true)}>Add Expense</Button>
           </>
         }
       />
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="financial-summary">
         <StatWidget title="Total Billed" value={formatMoney(totals.billed)} subtext="Lifetime" icon={Receipt} tone="slate" />
+        <StatWidget title="Total GST" value={formatMoney(totals.gst)} subtext="Input GST recorded" icon={Receipt} tone="blue" />
         <StatWidget title="Total Paid" value={formatMoney(totals.paid)} subtext="To vendors" icon={Wallet} tone="emerald" />
         <StatWidget title="Total Pending" value={formatMoney(totals.pending)} subtext="Across all vendors" icon={Clock} tone="orange" />
       </div>
 
-      <div className="flex flex-col sm:flex-row gap-4 sm:items-center justify-between">
+      <div className="workspace-toolbar">
         <FilterBar label="Status:">
           <Select
-            value={statusFilter}
+            ariaLabel="Payment status filter" value={statusFilter}
             onChange={setStatusFilter}
             options={[
               { value: "all", label: "All" },
@@ -270,69 +320,116 @@ export default function Expenses() {
         data={filteredRows}
         onRowClick={(e) => e.bookingId && navigate(`/app/bookings/${e.bookingId}`)}
         emptyIcon={Receipt}
-        emptyTitle="No vendor bills yet"
-        emptyDescription="Add a vendor bill to start tracking what's owed."
+        emptyTitle="No expenses yet"
+        emptyDescription="Add an expense to start tracking what's owed."
         pageSize={10}
       />
 
       <Dialog
         open={showForm}
         onOpenChange={setShowForm}
-        title="Add Vendor Bill"
+        title="Add Expense"
+        size="lg"
         footer={
           <Button fullWidth loading={isSubmitting} onPress={handleSubmit(onSubmit)}>
-            Save Bill
+            Save Expense
           </Button>
         }
       >
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          <Controller
-            control={control}
-            name="bookingId"
-            render={({ field }) => (
-              <Select
-                label="Trip"
-                value={field.value}
-                onChange={field.onChange}
-                placeholder="Which booking is this bill for?"
-                options={[...bookings].sort((a, b) => new Date(b.date) - new Date(a.date)).map((b) => ({ value: b._id, label: `${b.clientName} — ${b.name}` }))}
-              />
-            )}
-          />
-          {errors.bookingId && <p className="text-xs font-medium text-[var(--color-danger)] -mt-2">{errors.bookingId.message}</p>}
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+          <div className="space-y-4">
+            <h3 className="text-xs font-bold uppercase tracking-wide text-slate-400">Expense Details</h3>
 
-          <TextInput label="Vendor Name" placeholder="e.g. Indigo Airlines, Taj Hotel" error={errors.vendorName?.message} {...register("vendorName")} />
-
-          <div className="grid grid-cols-2 gap-3">
-            <TextInput label="Invoice Number" placeholder="Optional" {...register("billNumber")} />
-            <TextInput label="Invoice Date" type="date" {...register("billDate")} />
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <TextInput label="Vendor Amount" type="number" placeholder="0.00" error={errors.amount?.message} {...register("amount")} />
-            <TextInput label="Total Paid" type="number" placeholder="0.00" {...register("paidAmount")} />
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
             <Controller
               control={control}
-              name="paymentMode"
+              name="bookingId"
               render={({ field }) => (
-                <Select label="Payment Mode" value={field.value} onChange={field.onChange} options={PAYMENT_MODE_OPTIONS} placeholder="Select mode" />
+                <Select
+                  label="Trip"
+                  value={field.value}
+                  onChange={field.onChange}
+                  placeholder="Which booking is this expense for?"
+                  options={[...bookings].sort((a, b) => new Date(b.date) - new Date(a.date)).map((b) => ({ value: b._id, label: `${b.clientName} — ${b.name}` }))}
+                />
               )}
             />
-            <TextInput label="Bank Account Used" placeholder="Optional" {...register("bankName")} />
+            {errors.bookingId && <p className="text-xs font-medium text-[var(--color-danger)] -mt-2">{errors.bookingId.message}</p>}
+
+            <div className="grid grid-cols-2 gap-3">
+              <TextInput label="Expense Date" type="date" error={errors.date?.message} {...register("date")} />
+              <TextInput label="Vendor / Payee" placeholder="e.g. Indigo Airlines, Taj Hotel" error={errors.vendorName?.message} {...register("vendorName")} />
+            </div>
+
+            <Controller
+              control={control}
+              name="category"
+              render={({ field }) => (
+                <Select label="Expense Category" value={field.value} onChange={field.onChange} options={EXPENSE_CATEGORY_OPTIONS} placeholder="Select category" />
+              )}
+            />
+
+            <TextInput label="Base Amount (Taxable Amount)" type="number" placeholder="0.00" error={errors.baseAmount?.message} {...register("baseAmount")} />
+            <TextInput label="Total Paid" type="number" placeholder="0.00" {...register("paidAmount")} />
+            <details className="form-section">
+              <summary>Invoice & description</summary>
+              <div className="space-y-4">
+            <TextAreaField label="Description" placeholder="What is this expense for?" {...register("description")} />
+
+            <div className="grid grid-cols-2 gap-3">
+              <TextInput label="Invoice / Bill Number" placeholder="Optional" {...register("billNumber")} />
+              <TextInput label="Invoice Date" type="date" {...register("billDate")} />
+            </div>
+
+              </div>
+            </details>
           </div>
 
-          <TextInput label="Payment Date" type="date" {...register("paymentDate")} />
+          <details className="form-section">
+            <summary>GST details</summary>
+            <div className="space-y-4">
 
-          <div className="grid grid-cols-3 gap-3">
-            <TextInput label="Input GST" type="number" placeholder="0.00" hint="As shown on the vendor invoice" {...register("inputGst")} />
-            <TextInput label="Input CGST" type="number" placeholder="0.00" {...register("inputCgst")} />
-            <TextInput label="Input SGST" type="number" placeholder="0.00" {...register("inputSgst")} />
+            <div className="grid grid-cols-3 gap-3">
+              <TextInput label="Input CGST" type="number" placeholder="0.00" {...register("inputCgst")} />
+              <TextInput label="Input SGST" type="number" placeholder="0.00" {...register("inputSgst")} />
+              <TextInput label="Input IGST" type="number" placeholder="0.00" hint="Only if applicable" {...register("inputIgst")} />
+            </div>
+
+            <div className="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-surface-muted)] p-4 space-y-1.5">
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-slate-500 dark:text-slate-400">Total GST</span>
+                <span className="font-semibold text-slate-800 dark:text-white">{formatMoney(previewTotalGst)}</span>
+              </div>
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-slate-500 dark:text-slate-400">Total Expense Amount</span>
+                <span className="font-bold text-slate-800 dark:text-white">{formatMoney(previewTotalExpense)}</span>
+              </div>
+            </div>
           </div>
 
-          <TextAreaField label="Remarks" placeholder="Optional notes" {...register("notes")} />
+          </details>
+          <details className="form-section">
+            <summary>Payment details & remarks</summary>
+            <div className="space-y-4">
+
+            <div className="grid grid-cols-2 gap-3">
+              <Controller
+                control={control}
+                name="paymentMode"
+                render={({ field }) => (
+                  <Select label="Payment Mode" value={field.value} onChange={field.onChange} options={PAYMENT_MODE_OPTIONS} placeholder="Select mode" />
+                )}
+              />
+              <TextInput label="Bank Account" placeholder="Optional" {...register("bankName")} />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <TextInput label="Payment Date" type="date" {...register("paymentDate")} />
+              <TextInput label="Transaction Ref / UTR" placeholder="Optional" {...register("transactionRef")} />
+            </div>
+
+            <TextAreaField label="Remarks" placeholder="Optional notes" {...register("notes")} />
+            </div>
+          </details>
         </form>
       </Dialog>
     </div>

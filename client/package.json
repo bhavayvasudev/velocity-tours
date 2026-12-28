@@ -10,9 +10,10 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "^6.0.1",
+    "@fontsource/google-sans": "^6.0.1",
     "@heroui/react": "^3.2.2",
     "@hookform/resolvers": "^5.4.0",
-    "@react-oauth/google": "^0.13.5",
     "@tanstack/react-table": "^8.21.3",
     "clsx": "^2.1.1",
     "exceljs": "^4.4.0",
@@ -25,6 +26,15 @@
     "recharts": "^3.10.0",
     "tailwind-merge": "^3.4.0",
     "zod": "^4.4.3"
+  },
+  "overrides": {
+    "exceljs": {
+      "unzipper": "^0.12.5",
+      "uuid": "^11.1.1"
+    },
+    "workbox-build": {
+      "glob": "^15.0.17"
+    }
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",

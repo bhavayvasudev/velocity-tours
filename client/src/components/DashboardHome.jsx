@@ -1,574 +1,116 @@
-import { useEffect, useState, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
-import {
-  Plane,
-  ArrowDownLeft,
-  ArrowUpRight,
-  TrendingUp,
-  TrendingDown,
-  Wallet,
-  Users,
-  Building2,
-  Percent,
-  FileText,
-} from "lucide-react";
-import { AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer } from "recharts";
-import BookingsLoader from "./BookingsLoader";
-import { API_URL as BASE_API_URL, authHeaders } from "../lib/api";
-import { taxComponents, daysUntilGstDue } from "../lib/gst";
+﻿import { useEffect, useMemo, useState } from "react";
+import { useNavigate, Link } from "react-router-dom";
+import { ArrowDownLeft, ArrowUpRight, ChevronRight, Receipt, Users, Building2, Wallet, Percent, CalendarDays, CircleAlert } from "lucide-react";
+import { useAuth } from "../context/AuthContext";
+import { API_URL as BASE_API_URL, authHeaders, apiFetch } from "../lib/api";
 import { buildTrendData, monthlyComparison } from "../lib/analytics";
+import { daysUntilGstDue } from "../lib/gst";
 import { deriveStatus } from "../lib/status";
-import ChartCard from "./ui/ChartCard";
-import EmptyState from "./ui/EmptyState";
+import PageHeader from "./ui/PageHeader";
+import CreateMenu from "./ui/CreateMenu";
+import DataTable from "./ui/DataTable";
 import { StatusBadge } from "./ui/Badge";
+import BookingsLoader from "./BookingsLoader";
 
+const money = (value) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(value || 0);
 const API_URL = `${BASE_API_URL}/api`;
-
-const formatMoney = (amount) =>
-  new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(amount || 0);
-
-const startOfDay = (d) => { const c = new Date(d); c.setHours(0, 0, 0, 0); return c; };
-
-function relativeTime(date) {
-  const diffMs = Date.now() - date.getTime();
-  if (diffMs < 0) return date.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
-  const diffMin = Math.round(diffMs / 60000);
-  if (diffMin < 1) return "Just now";
-  if (diffMin < 60) return `${diffMin}m ago`;
-  const diffHr = Math.round(diffMin / 60);
-  if (diffHr < 24) return `${diffHr}h ago`;
-  const diffDay = Math.round(diffHr / 24);
-  if (diffDay === 1) return "Yesterday";
-  if (diffDay < 7) return `${diffDay}d ago`;
-  return date.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
-}
-
-// Small, deliberately narrow tone vocabulary — color only ever signals
-// money-in (emerald), needs-attention (amber), overdue (red) or plain
-// information (blue). Nothing decorative.
-const TONE_CHIP = {
-  neutral: "bg-slate-100 text-slate-500 dark:bg-slate-700/60 dark:text-slate-300",
-  emerald: "bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-300",
-  amber: "bg-amber-50 text-amber-600 dark:bg-amber-900/20 dark:text-amber-300",
-  red: "bg-red-50 text-red-600 dark:bg-red-900/20 dark:text-red-300",
-  blue: "bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-300",
-};
-const TONE_TEXT = {
-  neutral: "text-slate-800 dark:text-white",
-  emerald: "text-emerald-600 dark:text-emerald-400",
-  amber: "text-amber-600 dark:text-amber-400",
-  red: "text-red-500",
-  blue: "text-blue-600 dark:text-blue-400",
-};
-const TONE_DOT = {
-  neutral: "bg-slate-300",
-  emerald: "bg-emerald-500",
-  amber: "bg-amber-500",
-  red: "bg-red-500",
-  blue: "bg-blue-500",
-};
-
-function HeroStat({ label, value, tone = "neutral" }) {
-  return (
-    <div className="flex flex-col gap-1 rounded-2xl bg-slate-50/70 px-4 py-3 dark:bg-slate-800/40">
-      <p className="text-[11px] font-medium uppercase tracking-wide text-slate-400">{label}</p>
-      <p className={`text-lg font-bold tabular-nums ${TONE_TEXT[tone]}`}>{value}</p>
-    </div>
-  );
-}
-
-function TaskRow({ icon: Icon, text, tone, onClick }) {
-  return (
-    <button
-      onClick={onClick}
-      className="flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-left transition-colors hover:bg-slate-50 dark:hover:bg-slate-700/40"
-    >
-      <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${TONE_CHIP[tone]}`}>
-        <Icon size={15} />
-      </span>
-      <span className="text-sm font-medium text-slate-600 dark:text-slate-300">{text}</span>
-    </button>
-  );
-}
-
-function HealthRow({ icon: Icon, label, value, status, description, onClick }) {
-  return (
-    <button
-      onClick={onClick}
-      className="flex w-full flex-col gap-1 rounded-xl px-2 py-2.5 text-left transition-colors hover:bg-slate-50 dark:hover:bg-slate-700/40"
-    >
-      <span className="flex items-center justify-between gap-3">
-        <span className="flex items-center gap-2.5 min-w-0">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-500 dark:bg-slate-700 dark:text-slate-300">
-            <Icon size={15} />
-          </span>
-          <span className="truncate text-sm font-medium text-slate-600 dark:text-slate-300">{label}</span>
-        </span>
-        <span className="flex shrink-0 flex-col items-end gap-0.5">
-          <span className="text-sm font-bold text-slate-800 dark:text-white">{value}</span>
-          <span className="flex items-center gap-1.5">
-            <span className={`text-[11px] font-semibold ${TONE_TEXT[status.tone]}`}>{status.word}</span>
-            <span className={`h-1.5 w-1.5 rounded-full ${TONE_DOT[status.tone]}`} />
-          </span>
-        </span>
-      </span>
-      <p className="pl-[42px] text-[11px] text-slate-400">{description}</p>
-    </button>
-  );
-}
-
 export default function DashboardHome() {
   const navigate = useNavigate();
-  const [allBookings, setAllBookings] = useState([]);
-  const [allExpenses, setAllExpenses] = useState([]);
-  const [cashSummary, setCashSummary] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const { sessionError } = useAuth();
+  const [bookings, setBookings] = useState([]);
+  const [expenses, setExpenses] = useState([]);
+  const [cash, setCash] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+  const [now] = useState(() => new Date());
 
   useEffect(() => {
+    const controller = new AbortController();
     const load = async () => {
-      const token = localStorage.getItem("token");
-      if (!token) { setIsLoading(false); return; }
       try {
-        const headers = authHeaders();
-        const [bookingsRes, expensesRes] = await Promise.all([
-          fetch(`${API_URL}/bookings`, { headers }),
-          fetch(`${API_URL}/expenses`, { headers }),
+        const options = { headers: authHeaders(), signal: controller.signal };
+        const [bookingsRes, expensesRes, cashRes] = await Promise.all([
+          apiFetch(`${API_URL}/bookings`, options), apiFetch(`${API_URL}/expenses`, options), apiFetch(`${API_URL}/cash/summary`, options),
         ]);
-        if (bookingsRes.ok && expensesRes.ok) {
-          setAllBookings(await bookingsRes.json());
-          setAllExpenses(await expensesRes.json());
-        }
-      } catch (err) {
-        console.error("Error loading dashboard data:", err);
+        if (!bookingsRes.ok || !expensesRes.ok) throw new Error("Business records could not be loaded. Check the connection and try again.");
+        const [bookingData, expenseData] = await Promise.all([bookingsRes.json(), expensesRes.json()]);
+        if (!Array.isArray(bookingData) || !Array.isArray(expenseData)) throw new Error("The server returned an unexpected response. Try again.");
+        setBookings(bookingData); setExpenses(expenseData);
+        if (cashRes.ok) setCash(await cashRes.json());
+      } catch (error) {
+        if (!controller.signal.aborted) setLoadError(error.message);
       } finally {
-        setIsLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       }
     };
     load();
+    return () => controller.abort();
   }, []);
 
-  useEffect(() => {
-    fetch(`${API_URL}/cash/summary`, { headers: authHeaders() })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => data && setCashSummary(data))
-      .catch(() => {});
-  }, []);
-
-  const bookingById = useMemo(() => new Map(allBookings.map((b) => [b._id, b])), [allBookings]);
-
-  // Last 6 calendar months with any activity, revenue + expenses per month —
-  // backs both chart cards below.
-  const trendData = useMemo(() => buildTrendData(allBookings, allExpenses, { monthsBack: 6 }), [allBookings, allExpenses]);
-
-  const now = new Date();
-  const today = startOfDay(now);
-  const { thisMonth, revenueDeltaPct } = useMemo(() => monthlyComparison(trendData), [trendData]);
-
-  // Revenue attributed to today — same booking-date-as-transaction-date
-  // convention the Recent Payments feed already uses below.
-  const revenueToday = useMemo(
-    () => allBookings.filter((b) => startOfDay(b.date).getTime() === today.getTime()).reduce((sum, b) => sum + (b.clientPaidAmount || 0), 0),
-    [allBookings]
-  );
-
-  const upcomingCount = useMemo(
-    () => allBookings.filter((b) => startOfDay(b.date) >= today).length,
-    [allBookings]
-  );
-
-  // Recent Payments — a merged, dated feed of money in (client payments
-  // received) and money out (vendor bills paid), mirroring a real
-  // transactions list instead of two separate silos.
-  const recentPayments = useMemo(() => {
-    const inflows = allBookings
-      .filter((b) => (b.clientPaidAmount || 0) > 0)
-      .map((b) => ({
-        id: `b-${b._id}`,
-        kind: "in",
-        name: b.clientName,
-        method: b.paymentMode || "—",
-        status: deriveStatus(b.totalClientPayment, b.clientPaidAmount),
-        amount: b.clientPaidAmount,
-        date: new Date(b.date),
-        onClick: () => navigate(`/app/bookings/${b._id}`),
-      }));
-    const outflows = allExpenses
-      .filter((e) => (e.paidAmount || 0) > 0)
-      .map((e) => ({
-        id: `e-${e._id}`,
-        kind: "out",
-        name: e.vendorName,
-        method: bookingById.get(e.bookingId)?.name || "Vendor bill",
-        status: deriveStatus(e.amount, e.paidAmount),
-        amount: e.paidAmount,
-        date: new Date(e.date),
-        onClick: () => navigate(`/app/expenses`),
-      }));
-
-    return [...inflows, ...outflows].sort((a, b) => b.date - a.date).slice(0, 5);
-  }, [allBookings, allExpenses, bookingById, navigate]);
-
-  const pendingCustomers = useMemo(
-    () => allBookings
-      .map((b) => ({ b, pending: Math.max((b.totalClientPayment || 0) - (b.clientPaidAmount || 0), 0) }))
-      .filter((r) => r.pending > 0)
-      .sort((a, b) => b.pending - a.pending),
-    [allBookings]
-  );
-  const pendingVendors = useMemo(
-    () => allExpenses
-      .map((e) => ({ e, pending: Math.max((e.amount || 0) - (e.paidAmount || 0), 0) }))
-      .filter((r) => r.pending > 0)
-      .sort((a, b) => b.pending - a.pending),
-    [allExpenses]
-  );
-  const pendingCustomerTotal = useMemo(() => pendingCustomers.reduce((sum, r) => sum + r.pending, 0), [pendingCustomers]);
-  const pendingVendorTotal = useMemo(() => pendingVendors.reduce((sum, r) => sum + r.pending, 0), [pendingVendors]);
-
-  const gstThisMonth = useMemo(() => {
-    const output = taxComponents(thisMonth.revenue).totalTax;
-    const input = taxComponents(thisMonth.expenses).totalTax;
-    return output - input;
-  }, [thisMonth]);
+  const unavailable = !!sessionError || !!loadError;
+  const trend = useMemo(() => buildTrendData(bookings, expenses, { monthsBack: 6 }), [bookings, expenses]);
+  const { thisMonth, revenueDeltaPct } = monthlyComparison(trend, now);
+  const pendingCustomers = useMemo(() => bookings.map((b) => ({ ...b, pending: Math.max((b.totalClientPayment || 0) - (b.clientPaidAmount || 0), 0) })).filter((b) => b.pending > 0).sort((a,b) => b.pending-a.pending), [bookings]);
+  const pendingVendors = useMemo(() => expenses.map((e) => ({ ...e, pending: Math.max((e.amount || 0) - (e.paidAmount || 0), 0) })).filter((e) => e.pending > 0).sort((a,b) => b.pending-a.pending), [expenses]);
+  const customerTotal = pendingCustomers.reduce((sum,b) => sum+b.pending,0);
+  const vendorTotal = pendingVendors.reduce((sum,e) => sum+e.pending,0);
+  const recent = useMemo(() => [...bookings].sort((a,b) => new Date(b.date)-new Date(a.date)).slice(0,6), [bookings]);
   const gstDays = daysUntilGstDue(now);
+  const needsInvoice = bookings.filter((b) => !b.invoiceNumber && (b.clientPaidAmount || 0) > 0 && (now - new Date(b.date)) <= 30 * 86400000);
+  const departuresToday = bookings.filter((b) => new Date(b.date).setHours(0,0,0,0) === new Date(now).setHours(0,0,0,0));
+  const upcoming = bookings.filter((b) => new Date(b.date).setHours(0,0,0,0) >= new Date(now).setHours(0,0,0,0)).length;
 
-  // Today's Tasks — everything a business owner needs to act on, derived
-  // straight from real records (no invented due dates). Most urgent first,
-  // capped so the list stays a glance, not a chore.
-  const todaysTasks = useMemo(() => {
-    const tasks = [];
-
-    if (pendingCustomers.length > 0) {
-      const top = pendingCustomers[0];
-      const more = pendingCustomers.length - 1;
-      tasks.push({
-        id: "collect",
-        icon: Users,
-        tone: "amber",
-        text: `Collect ${formatMoney(top.pending)} from ${top.b.clientName}${more > 0 ? ` (+${more} more)` : ""}`,
-        onClick: () => navigate(`/app/bookings/${top.b._id}`),
-      });
-    }
-
-    if (pendingVendors.length > 0) {
-      const top = pendingVendors[0];
-      const more = pendingVendors.length - 1;
-      tasks.push({
-        id: "pay-vendor",
-        icon: Building2,
-        tone: "amber",
-        text: `Pay ${formatMoney(top.pending)} to ${top.e.vendorName}${more > 0 ? ` (+${more} more)` : ""}`,
-        onClick: () => navigate("/app/expenses"),
-      });
-    }
-
-    if (gstDays <= 10) {
-      tasks.push({
-        id: "gst",
-        icon: Percent,
-        tone: gstDays <= 3 ? "red" : "amber",
-        text: gstDays <= 0 ? "GST filing is overdue" : `GST filing due in ${gstDays} day${gstDays === 1 ? "" : "s"}`,
-        onClick: () => navigate("/app/gst"),
-      });
-    }
-
-    const needsInvoice = allBookings.filter(
-      (b) => !b.invoiceNumber && (b.clientPaidAmount || 0) > 0 && (now - new Date(b.date)) <= 30 * 86400000
-    );
-    if (needsInvoice.length > 0) {
-      tasks.push({
-        id: "invoices",
-        icon: FileText,
-        tone: "blue",
-        text: `${needsInvoice.length} booking${needsInvoice.length === 1 ? "" : "s"} need${needsInvoice.length === 1 ? "s" : ""} invoices`,
-        onClick: () => navigate("/app/bookings"),
-      });
-    }
-
-    const departuresToday = allBookings.filter((b) => startOfDay(b.date).getTime() === today.getTime());
-    if (departuresToday.length > 0) {
-      tasks.push({
-        id: "departures",
-        icon: Plane,
-        tone: "blue",
-        text: `${departuresToday.length} departure${departuresToday.length === 1 ? "" : "s"} today`,
-        onClick: () => navigate("/app/bookings"),
-      });
-    }
-
-    const order = { red: 0, amber: 1, blue: 2 };
-    return tasks.sort((a, b) => order[a.tone] - order[b.tone]).slice(0, 5);
-  }, [pendingCustomers, pendingVendors, gstDays, allBookings, navigate]);
-
-  if (isLoading) return <BookingsLoader message="Loading your business overview..." />;
-
-  const greetingHour = now.getHours();
-  const greeting = greetingHour < 12 ? "Good morning" : greetingHour < 17 ? "Good afternoon" : "Good evening";
-  const greetingEmoji = greetingHour < 12 ? "☀️" : greetingHour < 17 ? "🌤️" : "🌙";
-
-  const heroStats = [
-    { label: "Revenue Today", value: formatMoney(revenueToday) },
-    { label: "Revenue This Month", value: formatMoney(thisMonth.revenue) },
-    { label: "Pending Collections", value: formatMoney(pendingCustomerTotal), tone: pendingCustomerTotal > 0 ? "amber" : "neutral" },
-    { label: "Pending Vendor Payments", value: formatMoney(pendingVendorTotal), tone: pendingVendorTotal > 0 ? "amber" : "neutral" },
-    { label: "Cash Available", value: cashSummary ? formatMoney(cashSummary.netCashInHand) : "—", tone: cashSummary && cashSummary.netCashInHand < 0 ? "red" : "neutral" },
-    { label: "Upcoming Trips", value: String(upcomingCount) },
+  const columns = [
+    { accessorKey: "name", header: "Booking / Customer", cell: ({row}) => <div className="booking-name"><span className="record-icon"><CalendarDays size={17} /></span><span><strong>{row.original.name}</strong><small>{row.original.clientName}</small></span></div> },
+    { accessorKey: "date", header: "Travel date", meta: {className: "overview-travel-date"}, cell: ({getValue}) => <span className="whitespace-nowrap text-[var(--color-text-muted)]">{new Date(getValue()).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})}</span> },
+    { accessorKey: "totalClientPayment", header: "Amount", meta: {align:"right"}, cell: ({getValue}) => <span className="font-medium">{money(getValue())}</span> },
+    { id: "status", header: "Payment", enableSorting: false, meta: {align:"right"}, cell: ({row}) => <StatusBadge status={row.original.paymentStatus || deriveStatus(row.original.totalClientPayment,row.original.clientPaidAmount)} /> },
   ];
-
-  const cashStatus = !cashSummary
-    ? { word: "—", tone: "neutral" }
-    : cashSummary.netCashInHand >= 0
-    ? { word: "Healthy", tone: "emerald" }
-    : { word: "Low", tone: "red" };
-  const cashDesc = !cashSummary
-    ? "Loading cash position..."
-    : cashSummary.netCashInHand >= 0
-    ? "Enough liquidity for current operations"
-    : "Cash balance is negative — review pending deposits";
-
-  const custStatus = pendingCustomerTotal > 0 ? { word: "Attention", tone: "amber" } : { word: "Clear", tone: "emerald" };
-  const custDesc = pendingCustomerTotal > 0
-    ? `${pendingCustomers.length} customer${pendingCustomers.length === 1 ? "" : "s"} owe money`
-    : "All customers paid up";
-
-  const vendorStatus = pendingVendorTotal > 0 ? { word: "Attention", tone: "amber" } : { word: "Clear", tone: "emerald" };
-  const vendorDesc = pendingVendorTotal > 0
-    ? `${pendingVendors.length} vendor bill${pendingVendors.length === 1 ? "" : "s"} outstanding`
-    : "No outstanding vendor bills";
-
-  const gstDesc = gstDays <= 15 ? `Filing due in ${gstDays} day${gstDays === 1 ? "" : "s"}` : "Estimated liability for this month";
-
+  if (loading) return <BookingsLoader message="Loading your overview..." />;
   return (
-    <div className="space-y-8 p-6 pb-16 md:p-10 xl:px-14">
-      {/* HERO — the whole business at a glance in under 5 seconds. */}
-      <div>
-        <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-bold text-slate-800 dark:text-white">
-            {greeting} <span aria-hidden="true">{greetingEmoji}</span>
-          </h1>
-          <p className="text-sm text-slate-400">
-            {now.toLocaleDateString("en-IN", { weekday: "long", month: "long", day: "numeric" })}
-          </p>
-        </div>
-
-        <div className="mt-4 border-t border-[var(--color-border-subtle)]" />
-
-        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          {heroStats.map((stat) => (
-            <HeroStat key={stat.label} {...stat} />
-          ))}
-        </div>
-      </div>
-
-      {/* ROW 1 — Revenue + Today's Tasks (left) · Cash Flow (middle) · Recent Payments (right) */}
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
-        {/* LEFT: Revenue This Month + Today's Tasks */}
-        <div className="space-y-6">
-          <div className="rounded-[28px] bg-[var(--color-surface)] p-6 shadow-[var(--shadow-soft)]">
-            <p className="text-sm font-medium text-slate-500 dark:text-slate-400">Revenue This Month</p>
-            <div className="mt-2 flex items-end gap-3">
-              <h2 className="text-4xl font-bold tracking-tight text-slate-800 dark:text-white">{formatMoney(thisMonth.revenue)}</h2>
-              {revenueDeltaPct !== null && (
-                <span
-                  className={`mb-1 flex items-center gap-0.5 rounded-full px-2 py-0.5 text-xs font-bold ${
-                    revenueDeltaPct >= 0
-                      ? "bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-300"
-                      : "bg-red-50 text-red-500 dark:bg-red-900/20"
-                  }`}
-                >
-                  {revenueDeltaPct >= 0 ? <TrendingUp size={13} /> : <TrendingDown size={13} />}
-                  {Math.abs(revenueDeltaPct).toFixed(0)}%
-                </span>
-              )}
-            </div>
-            <p className="mt-1 text-xs text-slate-400">
-              {revenueDeltaPct !== null ? "Compared to last month" : "No data from last month yet"}
-            </p>
-
-            <div className="mt-5 flex gap-3">
-              <button
-                onClick={() => navigate("/app/payments", { state: { openRecord: true } })}
-                className="flex flex-1 flex-col items-center gap-2 rounded-2xl bg-slate-50 py-3 transition-colors hover:bg-slate-100 dark:bg-slate-700/40 dark:hover:bg-slate-700"
-              >
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-500 text-white">
-                  <ArrowDownLeft size={18} />
-                </span>
-                <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">Receive Payment</span>
-              </button>
-            </div>
+    <div className="app-page overview-page">
+      <PageHeader title="Overview" subtitle={now.toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"})} actions={<CreateMenu />} />
+      {loadError && !sessionError && <div role="alert" className="connection-notice local-connection-notice"><CircleAlert size={17} /><span>{loadError}</span><button onClick={() => window.location.reload()}>Retry</button></div>}
+      <section aria-label="Financial overview" className="overview-finances">
+        <article className="balance-surface customer-balance">
+          <Link to="/app/customers" className="balance-main">
+            <div className="balance-heading"><span className="balance-symbol"><ArrowDownLeft size={22} /></span><h2>Customer outstanding</h2><ChevronRight size={17} className="balance-chevron" /></div>
+            <p className="balance-value">{unavailable ? "—" : money(customerTotal)}</p>
+            <p className="balance-caption">{unavailable ? "Balance unavailable" : `${pendingCustomers.length} booking${pendingCustomers.length === 1 ? "" : "s"} to collect`}</p>
+          </Link>
+          <div className="balance-bottom">
+            {!unavailable && pendingCustomers.length > 0 ? <Link to={`/app/bookings/${pendingCustomers[0]._id}`}><Users size={15} /><span>{pendingCustomers[0].clientName}<small>{money(pendingCustomers[0].pending)} due</small></span><ChevronRight size={14} /></Link> : <Link to="/app/customers"><Users size={15} /><span>Customer ledger</span><ArrowUpRight size={15} /></Link>}
           </div>
-
-          <div className="rounded-[28px] bg-[var(--color-surface)] p-6 shadow-[var(--shadow-soft)]">
-            <h3 className="mb-1 text-sm font-bold text-slate-800 dark:text-white">Today's Tasks</h3>
-            <p className="mb-3 text-xs text-slate-400">What needs your attention</p>
-
-            {todaysTasks.length === 0 ? (
-              <div className="flex flex-col items-center gap-1 py-8 text-center">
-                <p className="text-2xl">🎉</p>
-                <p className="text-sm font-semibold text-slate-600 dark:text-slate-300">Everything looks good today.</p>
-                <p className="text-xs text-slate-400">No urgent actions.</p>
-              </div>
-            ) : (
-              <div className="space-y-0.5">
-                {todaysTasks.map((task) => (
-                  <TaskRow key={task.id} icon={task.icon} text={task.text} tone={task.tone} onClick={task.onClick} />
-                ))}
-              </div>
-            )}
+        </article>
+        <article className="balance-surface vendor-balance">
+          <Link to="/app/expenses" className="balance-main">
+            <div className="balance-heading"><span className="balance-symbol"><ArrowUpRight size={22} /></span><h2>Vendor outstanding</h2><ChevronRight size={17} className="balance-chevron" /></div>
+            <p className="balance-value">{unavailable ? "—" : money(vendorTotal)}</p>
+            <p className="balance-caption">{unavailable ? "Balance unavailable" : `${pendingVendors.length} bill${pendingVendors.length === 1 ? "" : "s"} to pay`}</p>
+          </Link>
+          <div className="balance-bottom">
+            {!unavailable && pendingVendors.length > 0 ? <Link to="/app/expenses"><Building2 size={15} /><span>{pendingVendors[0].vendorName}<small>{money(pendingVendors[0].pending)} due</small></span><ChevronRight size={14} /></Link> : <Link to="/app/vendors"><Building2 size={15} /><span>Vendor accounts</span><ArrowUpRight size={15} /></Link>}
           </div>
+        </article>
+        <div className="month-statement">
+          <div className="month-heading"><CalendarDays size={15} /><h2>{now.toLocaleDateString("en-IN",{month:"long"})}</h2><span>{now.getFullYear()}</span></div>
+          <Link to="/app/reports?tab=revenue" className="month-metric"><span>Monthly revenue<ChevronRight size={13} /></span><strong>{unavailable ? "—" : money(thisMonth.revenue)}</strong>{!unavailable && revenueDeltaPct !== null && <small>{revenueDeltaPct >= 0 ? "+" : ""}{revenueDeltaPct.toFixed(1)}% vs. last month</small>}</Link>
+          <Link to="/app/reports" className="month-metric"><span>Monthly profit<ChevronRight size={13} /></span><strong className={thisMonth.profit < 0 ? "text-red-500" : ""}>{unavailable ? "—" : money(thisMonth.profit)}</strong><small>Revenue less vendor cost</small></Link>
         </div>
-
-        {/* MIDDLE: Cash Flow */}
-        <div className="rounded-[28px] bg-[var(--color-surface)] p-6 shadow-[var(--shadow-soft)]">
-          <div className="mb-1 flex items-center justify-between">
-            <h3 className="text-sm font-bold text-slate-800 dark:text-white">Cash Flow</h3>
-            <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-500 dark:bg-slate-700/60 dark:text-slate-300">
-              This month
-            </span>
-          </div>
-          <p className={`text-2xl font-bold ${thisMonth.net >= 0 ? "text-slate-800 dark:text-white" : "text-red-500"}`}>
-            {formatMoney(thisMonth.net)}
-          </p>
-          <p className="mb-2 text-xs text-slate-400">Revenue minus vendor cost</p>
-
-          {trendData.length === 0 ? (
-            <EmptyState icon={TrendingUp} title="No activity yet" description="Add a booking to see cash flow trends." />
-          ) : (
-            <ResponsiveContainer width="100%" height={200}>
-              <AreaChart data={trendData} margin={{ left: -20 }}>
-                <defs>
-                  <linearGradient id="cashFlowGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#475569" stopOpacity={0.25} />
-                    <stop offset="100%" stopColor="#475569" stopOpacity={0} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--color-border-subtle)" />
-                <XAxis dataKey="label" tickLine={false} axisLine={false} fontSize={12} />
-                <YAxis tickLine={false} axisLine={false} fontSize={12} tickFormatter={(v) => `₹${v / 1000}k`} />
-                <Tooltip formatter={(v) => formatMoney(v)} />
-                <Area type="monotone" dataKey="net" name="Net Cash Flow" stroke="#475569" strokeWidth={1.5} fill="url(#cashFlowGrad)" />
-              </AreaChart>
-            </ResponsiveContainer>
-          )}
+      </section>
+      <section className="recent-bookings-section" aria-labelledby="recent-bookings-heading">
+        <div className="app-section-header">
+          <div className="bookings-section-title"><h2 id="recent-bookings-heading">Recent bookings</h2>{!unavailable && <span>{upcoming} upcoming{departuresToday.length > 0 ? ` · ${departuresToday.length} departing today` : ""}</span>}</div>
+          <div className="bookings-section-actions">{!unavailable && needsInvoice.length > 0 && <Link to="/app/bookings" className="invoice-reminder"><Receipt size={14} />{needsInvoice.length} awaiting invoice</Link>}<Link className="text-link" to="/app/bookings">All bookings <ChevronRight size={14} /></Link></div>
         </div>
-
-        {/* RIGHT: Recent Payments */}
-        <div className="rounded-[28px] bg-[var(--color-surface)] p-6 shadow-[var(--shadow-soft)]">
-          <div className="mb-4 flex items-center justify-between">
-            <h3 className="text-sm font-bold text-slate-800 dark:text-white">Recent Payments</h3>
-            <button onClick={() => navigate("/app/payments")} className="text-xs font-semibold text-blue-600 hover:underline">
-              See All
-            </button>
-          </div>
-
-          {recentPayments.length === 0 ? (
-            <EmptyState icon={Wallet} title="No payments yet" description="Payments in and out will show up here." />
-          ) : (
-            <div className="space-y-1.5">
-              {recentPayments.map((tx) => (
-                <button
-                  key={tx.id}
-                  onClick={tx.onClick}
-                  className="flex w-full items-center justify-between gap-3 rounded-xl p-2.5 text-left transition-colors hover:bg-slate-50 dark:hover:bg-slate-700/40"
-                >
-                  <span className="flex min-w-0 items-center gap-3">
-                    <span
-                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
-                        tx.kind === "in" ? "bg-emerald-100 text-emerald-600 dark:bg-emerald-900/30" : "bg-slate-200/70 text-slate-500 dark:bg-slate-700"
-                      }`}
-                    >
-                      {tx.kind === "in" ? <ArrowDownLeft size={16} /> : <ArrowUpRight size={16} />}
-                    </span>
-                    <span className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-slate-800 dark:text-white">{tx.name}</p>
-                      <p className="flex items-center gap-1.5 truncate text-xs text-slate-400">
-                        <span className="truncate">{tx.method}</span>
-                        <span>·</span>
-                        <span className="shrink-0">{relativeTime(tx.date)}</span>
-                      </p>
-                    </span>
-                  </span>
-                  <span className="flex shrink-0 flex-col items-end gap-1">
-                    <span className={`text-sm font-bold ${tx.kind === "in" ? "text-emerald-600" : "text-slate-500"}`}>
-                      {tx.kind === "in" ? "+" : "-"}{formatMoney(tx.amount)}
-                    </span>
-                    <StatusBadge status={tx.status} className="!text-[10px]" />
-                  </span>
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* ROW 2 — Revenue vs Expenses (large) · Business Health */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2">
-          <ChartCard
-            title="Revenue vs. Expenses"
-            subtitle="Last 6 months with activity"
-            height={300}
-            empty={trendData.length === 0}
-            emptyIcon={TrendingUp}
-            emptyDescription="Add a booking to see revenue and expenses trend."
-          >
-            <AreaChart data={trendData}>
-              <defs>
-                <linearGradient id="dashRevGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#3b82f6" stopOpacity={0.35} />
-                  <stop offset="100%" stopColor="#3b82f6" stopOpacity={0} />
-                </linearGradient>
-              </defs>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--color-border-subtle)" />
-              <XAxis dataKey="label" tickLine={false} axisLine={false} fontSize={12} />
-              <YAxis tickLine={false} axisLine={false} fontSize={12} tickFormatter={(v) => `₹${v / 1000}k`} />
-              <Tooltip formatter={(v) => formatMoney(v)} />
-              <Area type="monotone" dataKey="revenue" name="Revenue" stroke="#3b82f6" fill="url(#dashRevGrad)" strokeWidth={2} />
-              <Area type="monotone" dataKey="expenses" name="Expenses" stroke="#f97316" fill="none" strokeWidth={2} strokeDasharray="4 4" />
-            </AreaChart>
-          </ChartCard>
-        </div>
-
-        <div className="rounded-[28px] bg-[var(--color-surface)] p-6 shadow-[var(--shadow-soft)]">
-          <h3 className="mb-1 text-sm font-bold text-slate-800 dark:text-white">Business Health</h3>
-          <p className="mb-3 text-xs text-slate-400">Tap any line for the full picture</p>
-
-          <div className="divide-y divide-[var(--color-border-subtle)]">
-            <HealthRow
-              icon={Wallet}
-              label="Cash Position"
-              value={cashSummary ? formatMoney(cashSummary.netCashInHand) : "—"}
-              status={cashStatus}
-              description={cashDesc}
-              onClick={() => navigate("/app/cash")}
-            />
-            <HealthRow
-              icon={Users}
-              label="Pending Customer Payments"
-              value={formatMoney(pendingCustomerTotal)}
-              status={custStatus}
-              description={custDesc}
-              onClick={() => navigate("/app/payments")}
-            />
-            <HealthRow
-              icon={Building2}
-              label="Pending Vendor Payments"
-              value={formatMoney(pendingVendorTotal)}
-              status={vendorStatus}
-              description={vendorDesc}
-              onClick={() => navigate("/app/expenses")}
-            />
-            <HealthRow
-              icon={Percent}
-              label="Est. GST Payable (month)"
-              value={formatMoney(gstThisMonth)}
-              status={{ word: "Info", tone: "blue" }}
-              description={gstDesc}
-              onClick={() => navigate("/app/gst")}
-            />
-          </div>
-        </div>
-      </div>
+        <DataTable columns={columns} data={recent} onRowClick={(b) => navigate(`/app/bookings/${b._id}`)}
+          label="Recent bookings" pageSize={6} emptyIcon={CalendarDays} emptyTitle={unavailable ? "Bookings unavailable" : "Your next journey starts here"}
+          emptyDescription={unavailable ? "Reconnect to view recent bookings." : "Create a booking to bring its trip details, payments and expenses together."} />
+      </section>
+      <footer className="overview-footer">
+        <Link to="/app/cash"><Wallet size={15} /><span>Cash in hand</span><strong>{unavailable || !cash ? "—" : money(cash.netCashInHand)}</strong><ChevronRight size={13} /></Link>
+        <Link to="/app/gst" className={gstDays <= 10 ? "gst-reminder" : ""}><Percent size={15} /><span>{gstDays <= 0 ? "Review GST filing" : gstDays <= 10 ? `GST filing due in ${gstDays} days` : "GST & input credit"}</span><ChevronRight size={13} /></Link>
+      </footer>
     </div>
   );
 }

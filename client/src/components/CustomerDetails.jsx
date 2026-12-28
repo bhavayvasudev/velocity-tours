@@ -1,12 +1,15 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Users, Download, FileText, Calendar } from "lucide-react";
-import { API_URL as BASE_API_URL, authHeaders } from "../lib/api";
+import { API_URL as BASE_API_URL, authHeaders, apiFetch } from "../lib/api";
 import { exportLedger } from "../lib/excelExport";
 import Button from "./ui/Button";
 import { StatusBadge } from "./ui/Badge";
 import { deriveStatus } from "../lib/status";
 import EmptyState from "./ui/EmptyState";
+import LoadError from "./ui/LoadError";
+import StatWidget from "./ui/StatWidget";
+import DataTable from "./ui/DataTable";
 import BookingsLoader from "./BookingsLoader";
 
 const API_URL = `${BASE_API_URL}/api`;
@@ -16,20 +19,25 @@ export default function CustomerDetails() {
   const { name: encodedName } = useParams();
   const customerName = decodeURIComponent(encodedName);
   const [customer, setCustomer] = useState(null);
+  const [loadError, setLoadError] = useState(false);
   const [bookings, setBookings] = useState([]);
 
   const formatMoney = (amount) =>
     new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(amount || 0);
 
   useEffect(() => {
-    const fetchData = async () => {
-      const res = await fetch(`${API_URL}/customers/${encodedName}`, { headers: authHeaders() });
-      if (!res.ok) return;
-      const data = await res.json();
-      setCustomer(data.customer);
-      setBookings(data.bookings);
+    const controller = new AbortController();
+    const load = async () => {
+      try {
+        const res = await apiFetch(`${API_URL}/customers/${encodedName}`, { headers: authHeaders(), signal: controller.signal });
+        if (!res.ok) throw new Error("Customer could not be loaded");
+        const data = await res.json();
+        setCustomer(data.customer); setBookings(data.bookings);
+        setLoadError(false);
+      } catch { if (!controller.signal.aborted) setLoadError(true); }
     };
-    fetchData();
+    load();
+    return () => controller.abort();
   }, [encodedName]);
 
   // Bookings arrive date-ascending (see server route); running balance is
@@ -65,13 +73,14 @@ export default function CustomerDetails() {
     });
   };
 
+  if (loadError && !customer) return <LoadError backTo="/app/customers" title="Customer ledger unavailable" />;
   if (!customer) return <BookingsLoader />;
 
   return (
-    <div className="p-6 md:p-10 xl:px-14 pb-32 max-w-5xl mx-auto space-y-8">
-      <div className="flex justify-between items-center">
+    <div className="app-page">
+      <div className="flex flex-wrap justify-between items-center gap-4">
         <div className="flex items-center gap-4 min-w-0 flex-1">
-          <button onClick={() => navigate("/app/customers")} className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition shrink-0">
+          <button aria-label="Back to customers" onClick={() => navigate("/app/customers")} className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition shrink-0">
             <ArrowLeft size={24} className="text-slate-600 dark:text-slate-300" />
           </button>
           <div className="flex items-center gap-3 min-w-0">
@@ -88,61 +97,30 @@ export default function CustomerDetails() {
           </div>
         </div>
         <div className="flex gap-2 shrink-0">
-          <Button variant="outline" icon={Download} onPress={handleExport}>Export</Button>
+          <Button variant="outline" icon={Download} requiresData onPress={handleExport}>Export</Button>
         </div>
       </div>
 
-      <div className="grid grid-cols-3 gap-4">
-        <div className="p-4 bg-[var(--color-surface)] rounded-xl border border-[var(--color-border-subtle)] shadow-[var(--shadow-soft)]">
-          <p className="text-xs text-slate-400 font-bold uppercase">Total Billed</p>
-          <p className="text-xl font-bold mt-1 text-slate-800 dark:text-white">{formatMoney(customer.totalBilled)}</p>
-        </div>
-        <div className="p-4 bg-emerald-100 dark:bg-emerald-900/20 rounded-xl border border-emerald-100 dark:border-emerald-800 shadow-[var(--shadow-soft)]">
-          <p className="text-xs text-emerald-600 font-bold uppercase">Total Received</p>
-          <p className="text-xl font-bold mt-1 text-slate-800 dark:text-white">{formatMoney(customer.totalPaid)}</p>
-        </div>
-        <div className="p-4 bg-amber-100 dark:bg-amber-900/20 rounded-xl border border-amber-100 dark:border-amber-800 shadow-[var(--shadow-soft)]">
-          <p className="text-xs text-amber-600 font-bold uppercase">Outstanding</p>
-          <p className="text-xl font-bold mt-1 text-slate-800 dark:text-white">{formatMoney(customer.totalPending)}</p>
-        </div>
-      </div>
+      <section className="financial-summary summary-three" aria-label="Customer balance">
+        <StatWidget title="Total billed" value={formatMoney(customer.totalBilled)} />
+        <StatWidget title="Received" value={formatMoney(customer.totalPaid)} />
+        <StatWidget title="Outstanding" value={formatMoney(customer.totalPending)} tone={customer.totalPending > 0 ? "orange" : "slate"} />
+      </section>
 
-      <div className="bg-[var(--color-surface)] rounded-2xl border border-[var(--color-border-subtle)] shadow-[var(--shadow-soft)] overflow-hidden">
-        <h3 className="font-bold text-slate-800 dark:text-white p-5 border-b border-[var(--color-border-subtle)]">Booking History</h3>
-        {bookingsWithBalance.length === 0 ? (
-          <EmptyState icon={Users} title="No bookings yet" description="Bookings for this customer will appear here." />
-        ) : (
-          <div className="divide-y divide-[var(--color-border-subtle)]">
-            {bookingsWithBalance.map((booking) => (
-              <div
-                key={booking._id}
-                onClick={() => navigate(`/app/bookings/${booking._id}`)}
-                className="flex items-center justify-between p-4 hover:bg-slate-50 dark:hover:bg-slate-700/50 cursor-pointer transition-colors"
-              >
-                <div>
-                  <p className="font-semibold text-slate-700 dark:text-slate-200">{booking.name}</p>
-                  <p className="text-xs text-slate-400 flex items-center gap-1.5 flex-wrap">
-                    <Calendar size={12} />
-                    {new Date(booking.date).toLocaleDateString("en-IN", { dateStyle: "medium" })}
-                    {booking.invoiceNumber && (
-                      <>
-                        <span>•</span>
-                        <FileText size={12} />
-                        Invoice #{booking.invoiceNumber}
-                      </>
-                    )}
-                  </p>
-                </div>
-                <div className="text-right">
-                  <p className="font-bold text-slate-800 dark:text-white">{formatMoney(booking.totalClientPayment)}</p>
-                  <p className="text-xs text-amber-600">Pending: {formatMoney(booking.totalClientPayment - booking.clientPaidAmount)}</p>
-                  <p className="text-[11px] text-slate-400">Running balance: {formatMoney(booking.runningBalance)}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
+      <section>
+        <h2 className="text-sm font-semibold mb-3">Booking history</h2>
+        <DataTable label="Customer booking ledger" data={bookingsWithBalance} pageSize={15}
+          onRowClick={(booking) => navigate(`/app/bookings/${booking._id}`)}
+          columns={[
+            {accessorKey:"date",header:"Date",cell:({getValue}) => new Date(getValue()).toLocaleDateString("en-IN")},
+            {accessorKey:"name",header:"Booking",cell:({row}) => <div><p className="font-semibold">{row.original.name}</p><p className="text-xs text-[var(--color-text-muted)]">{row.original.invoiceNumber || "—"}</p></div>},
+            {accessorKey:"totalClientPayment",header:"Billed",meta:{align:"right"},cell:({getValue})=>formatMoney(getValue())},
+            {accessorKey:"clientPaidAmount",header:"Received",meta:{align:"right"},cell:({getValue})=>formatMoney(getValue())},
+            {id:"pending",header:"Outstanding",accessorFn:(b)=>b.totalClientPayment - b.clientPaidAmount,meta:{align:"right"},cell:({getValue})=><span className="summary-tone-warning">{formatMoney(getValue())}</span>},
+            {accessorKey:"runningBalance",header:"Running balance",meta:{align:"right"},cell:({getValue})=><span className="font-semibold summary-tone-warning">{formatMoney(getValue())}</span>},
+          ]}
+          emptyTitle="No bookings yet" emptyDescription="Bookings for this customer will appear here." />
+      </section>
     </div>
   );
 }

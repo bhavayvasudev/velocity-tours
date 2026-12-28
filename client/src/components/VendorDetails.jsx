@@ -1,13 +1,16 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Building2, Edit2, Save, Download, Trash2 } from "lucide-react";
-import { API_URL as BASE_API_URL, authHeaders } from "../lib/api";
+import { API_URL as BASE_API_URL, authHeaders, apiFetch } from "../lib/api";
 import { exportLedger } from "../lib/excelExport";
 import Button from "./ui/Button";
 import { TextAreaField } from "./ui/Field";
 import { StatusBadge } from "./ui/Badge";
 import { deriveStatus } from "../lib/status";
 import EmptyState from "./ui/EmptyState";
+import LoadError from "./ui/LoadError";
+import StatWidget from "./ui/StatWidget";
+import DataTable from "./ui/DataTable";
 import BookingsLoader from "./BookingsLoader";
 
 const API_URL = `${BASE_API_URL}/api`;
@@ -16,6 +19,7 @@ export default function VendorDetails() {
   const navigate = useNavigate();
   const { id: vendorId } = useParams();
   const [vendor, setVendor] = useState(null);
+  const [loadError, setLoadError] = useState(false);
   const [bills, setBills] = useState([]);
   const [isEditingNotes, setIsEditingNotes] = useState(false);
   const [notesDraft, setNotesDraft] = useState("");
@@ -23,21 +27,26 @@ export default function VendorDetails() {
   const formatMoney = (amount) =>
     new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(amount || 0);
 
-  const fetchData = async () => {
-    const res = await fetch(`${API_URL}/vendors/${vendorId}`, { headers: authHeaders() });
-    if (!res.ok) return;
-    const data = await res.json();
-    setVendor(data.vendor);
-    setBills(data.bills);
-    setNotesDraft(data.vendor.notes || "");
-  };
-
-  useEffect(() => {
-    fetchData();
+  const fetchData = useCallback(async (signal) => {
+    try {
+      const res = await apiFetch(`${API_URL}/vendors/${vendorId}`, { headers: authHeaders(), signal });
+      if (!res.ok) throw new Error("Vendor could not be loaded");
+      const data = await res.json();
+      setVendor(data.vendor); setBills(data.bills); setNotesDraft(data.vendor.notes || "");
+      setLoadError(false);
+    } catch {
+      if (!signal?.aborted) setLoadError(true);
+    }
   }, [vendorId]);
+  useEffect(() => {
+    const controller = new AbortController();
+    const load = async () => { await fetchData(controller.signal); };
+    load();
+    return () => controller.abort();
+  }, [fetchData]);
 
   const handleSaveNotes = async () => {
-    await fetch(`${API_URL}/vendors/${vendorId}`, {
+    await apiFetch(`${API_URL}/vendors/${vendorId}`, {
       method: "PUT",
       headers: authHeaders({ "Content-Type": "application/json" }),
       body: JSON.stringify({ name: vendor.name, notes: notesDraft }),
@@ -48,7 +57,7 @@ export default function VendorDetails() {
 
   const handleDeleteVendor = async () => {
     if (!window.confirm(`Delete vendor "${vendor.name}"? Existing bills will keep their vendor name text.`)) return;
-    await fetch(`${API_URL}/vendors/${vendorId}`, { method: "DELETE", headers: authHeaders() });
+    await apiFetch(`${API_URL}/vendors/${vendorId}`, { method: "DELETE", headers: authHeaders() });
     navigate("/app/vendors");
   };
 
@@ -91,6 +100,7 @@ export default function VendorDetails() {
     });
   };
 
+  if (loadError && !vendor) return <LoadError backTo="/app/vendors" title="Vendor ledger unavailable" />;
   if (!vendor) return <BookingsLoader />;
 
   const totalBilled = bills.reduce((s, b) => s + b.amount, 0);
@@ -98,10 +108,10 @@ export default function VendorDetails() {
   const totalPending = totalBilled - totalPaid;
 
   return (
-    <div className="p-6 md:p-10 xl:px-14 pb-32 max-w-5xl mx-auto space-y-8">
-      <div className="flex justify-between items-center">
+    <div className="app-page">
+      <div className="flex flex-wrap justify-between items-center gap-4">
         <div className="flex items-center gap-4 min-w-0 flex-1">
-          <button onClick={() => navigate("/app/vendors")} className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition shrink-0">
+          <button aria-label="Back to vendors" onClick={() => navigate("/app/vendors")} className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition shrink-0">
             <ArrowLeft size={24} className="text-slate-600 dark:text-slate-300" />
           </button>
           <div className="flex items-center gap-3 min-w-0">
@@ -118,25 +128,16 @@ export default function VendorDetails() {
           </div>
         </div>
         <div className="flex gap-2 shrink-0">
-          <Button variant="outline" icon={Download} onPress={handleExport}>Export</Button>
-          <Button variant="danger" icon={Trash2} onPress={handleDeleteVendor} />
+          <Button variant="outline" icon={Download} requiresData onPress={handleExport}>Export</Button>
+          <Button variant="ghost" icon={Trash2} aria-label="Delete vendor" onPress={handleDeleteVendor} />
         </div>
       </div>
 
-      <div className="grid grid-cols-3 gap-4">
-        <div className="p-4 bg-[var(--color-surface)] rounded-xl border border-[var(--color-border-subtle)] shadow-[var(--shadow-soft)]">
-          <p className="text-xs text-slate-400 font-bold uppercase">Total Billed</p>
-          <p className="text-xl font-bold mt-1 text-slate-800 dark:text-white">{formatMoney(totalBilled)}</p>
-        </div>
-        <div className="p-4 bg-emerald-100 dark:bg-emerald-900/20 rounded-xl border border-emerald-100 dark:border-emerald-800 shadow-[var(--shadow-soft)]">
-          <p className="text-xs text-emerald-600 font-bold uppercase">Total Paid</p>
-          <p className="text-xl font-bold mt-1 text-slate-800 dark:text-white">{formatMoney(totalPaid)}</p>
-        </div>
-        <div className="p-4 bg-amber-100 dark:bg-amber-900/20 rounded-xl border border-amber-100 dark:border-amber-800 shadow-[var(--shadow-soft)]">
-          <p className="text-xs text-amber-600 font-bold uppercase">Pending</p>
-          <p className="text-xl font-bold mt-1 text-slate-800 dark:text-white">{formatMoney(totalPending)}</p>
-        </div>
-      </div>
+      <section className="financial-summary summary-three" aria-label="Vendor balance">
+        <StatWidget title="Total billed" value={formatMoney(totalBilled)} />
+        <StatWidget title="Paid" value={formatMoney(totalPaid)} />
+        <StatWidget title="Outstanding" value={formatMoney(totalPending)} tone={totalPending > 0 ? "orange" : "slate"} />
+      </section>
 
       <div className="bg-[var(--color-surface)] p-6 rounded-2xl border border-[var(--color-border-subtle)] shadow-[var(--shadow-soft)]">
         <div className="flex justify-between items-center mb-3">
@@ -144,47 +145,32 @@ export default function VendorDetails() {
           {isEditingNotes ? (
             <Button size="sm" icon={Save} onPress={handleSaveNotes}>Save</Button>
           ) : (
-            <button onClick={() => setIsEditingNotes(true)} className="text-slate-400 hover:text-blue-600">
+            <button aria-label="Edit vendor notes" onClick={() => setIsEditingNotes(true)} className="text-slate-400 hover:text-blue-600">
               <Edit2 size={16} />
             </button>
           )}
         </div>
         {isEditingNotes ? (
-          <TextAreaField value={notesDraft} onChange={(e) => setNotesDraft(e.target.value)} />
+          <TextAreaField label="Vendor notes" value={notesDraft} onChange={(e) => setNotesDraft(e.target.value)} />
         ) : (
           <p className="text-sm text-slate-500 dark:text-slate-400">{vendor.notes || "No notes yet."}</p>
         )}
       </div>
 
-      <div className="bg-[var(--color-surface)] rounded-2xl border border-[var(--color-border-subtle)] shadow-[var(--shadow-soft)] overflow-hidden">
-        <h3 className="font-bold text-slate-800 dark:text-white p-5 border-b border-[var(--color-border-subtle)]">Bill History</h3>
-        {bills.length === 0 ? (
-          <EmptyState icon={Building2} title="No bills yet" description="Bills appear here as expenses are added to bookings." />
-        ) : (
-          <div className="divide-y divide-[var(--color-border-subtle)]">
-            {billsWithBalance.map((bill) => (
-              <div
-                key={bill._id}
-                onClick={() => bill.bookingId && navigate(`/app/bookings/${bill.bookingId}`)}
-                className="flex items-center justify-between p-4 hover:bg-slate-50 dark:hover:bg-slate-700/50 cursor-pointer transition-colors"
-              >
-                <div>
-                  <p className="font-semibold text-slate-700 dark:text-slate-200">{bill.booking?.name || "Unlinked booking"}</p>
-                  <p className="text-xs text-slate-400">
-                    {new Date(bill.date).toLocaleDateString("en-IN", { dateStyle: "medium" })}
-                    {bill.billNumber && ` • Bill #${bill.billNumber}`}
-                  </p>
-                </div>
-                <div className="text-right">
-                  <p className="font-bold text-slate-800 dark:text-white">{formatMoney(bill.amount)}</p>
-                  <p className="text-xs text-amber-600">Pending: {formatMoney(bill.amount - bill.paidAmount)}</p>
-                  <p className="text-[11px] text-slate-400">Running balance: {formatMoney(bill.runningBalance)}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
+      <section>
+        <h2 className="text-sm font-semibold mb-3">Bill history</h2>
+        <DataTable label="Vendor bill ledger" data={billsWithBalance} pageSize={15}
+          onRowClick={(bill) => bill.bookingId && navigate(`/app/bookings/${bill.bookingId}`)}
+          columns={[
+            {accessorKey:"date",header:"Date",cell:({getValue}) => new Date(getValue()).toLocaleDateString("en-IN")},
+            {id:"booking",header:"Booking / Bill",accessorFn:(b)=>b.booking?.name || "Unlinked booking",cell:({row})=><div><p className="font-semibold">{row.original.booking?.name || "Unlinked booking"}</p><p className="text-xs text-[var(--color-text-muted)]">{row.original.billNumber || "—"}</p></div>},
+            {accessorKey:"amount",header:"Billed",meta:{align:"right"},cell:({getValue})=>formatMoney(getValue())},
+            {accessorKey:"paidAmount",header:"Paid",meta:{align:"right"},cell:({getValue})=>formatMoney(getValue())},
+            {id:"pending",header:"Outstanding",accessorFn:(b)=>b.amount - b.paidAmount,meta:{align:"right"},cell:({getValue})=><span className="summary-tone-warning">{formatMoney(getValue())}</span>},
+            {accessorKey:"runningBalance",header:"Running balance",meta:{align:"right"},cell:({getValue})=><span className="font-semibold summary-tone-warning">{formatMoney(getValue())}</span>},
+          ]}
+          emptyTitle="No bills yet" emptyDescription="Bills appear here as expenses are added to bookings." />
+      </section>
     </div>
   );
 }

@@ -1,0 +1,439 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-28T16:39:43.379729+00:00",
+  "title": "Design System: Velocity Tours",
+  "extensions": {
+    "colorMeta": {
+      "accent-blue": {
+        "role": "primary",
+        "displayName": "Accent Blue",
+        "canonical": "#007aff",
+        "tonalRamp": [
+          "#000a21",
+          "#00215f",
+          "#003aa4",
+          "#005cde",
+          "#1583ff",
+          "#5badff",
+          "#a2d7ff",
+          "#d8f1ff"
+        ]
+      },
+      "action-blue": {
+        "role": "primary",
+        "displayName": "Action Blue",
+        "canonical": "#0071e9",
+        "tonalRamp": [
+          "#000a20",
+          "#00225a",
+          "#003d9d",
+          "#005fd5",
+          "#2585ff",
+          "#62aeff",
+          "#a5d7ff",
+          "#daf1ff"
+        ]
+      },
+      "selection-blue": {
+        "role": "primary",
+        "displayName": "Selection Blue",
+        "canonical": "#0067d7",
+        "tonalRamp": [
+          "#010a1f",
+          "#002358",
+          "#003e98",
+          "#0060cf",
+          "#2f86f9",
+          "#67afff",
+          "#a8d7ff",
+          "#dbf0ff"
+        ]
+      },
+      "link-blue": {
+        "role": "primary",
+        "displayName": "Link Blue",
+        "canonical": "#0067d7",
+        "tonalRamp": [
+          "#010a1f",
+          "#002358",
+          "#003e98",
+          "#0060cf",
+          "#2f86f9",
+          "#67afff",
+          "#a8d7ff",
+          "#dbf0ff"
+        ]
+      },
+      "workspace": {
+        "role": "neutral",
+        "displayName": "Workspace",
+        "canonical": "#f1f5fa",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#252629",
+          "#434549",
+          "#64666b",
+          "#86898f",
+          "#abaeb3",
+          "#d3d4d7",
+          "#eeeef0"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Surface",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#262626",
+          "#454545",
+          "#666666",
+          "#898989",
+          "#aeaeae",
+          "#d4d4d4",
+          "#eeeeee"
+        ]
+      },
+      "surface-muted": {
+        "role": "neutral",
+        "displayName": "Surface Muted",
+        "canonical": "#f5f7fa",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#262628",
+          "#444547",
+          "#646669",
+          "#87898c",
+          "#acaeb0",
+          "#d3d4d6",
+          "#eeeeef"
+        ]
+      },
+      "border-subtle": {
+        "role": "neutral",
+        "displayName": "Border Subtle",
+        "canonical": "#e6eaf1",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#252629",
+          "#42454a",
+          "#63666c",
+          "#868990",
+          "#abaeb4",
+          "#d2d4d8",
+          "#edeef0"
+        ]
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "Text",
+        "canonical": "#202124",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#262628",
+          "#444548",
+          "#656669",
+          "#88898d",
+          "#adaeb1",
+          "#d3d4d6",
+          "#eeeeef"
+        ]
+      },
+      "text-muted": {
+        "role": "neutral",
+        "displayName": "Text Muted",
+        "canonical": "#626d7e",
+        "tonalRamp": [
+          "#090b0e",
+          "#22272f",
+          "#3d4653",
+          "#5c6778",
+          "#7e8a9c",
+          "#a4afbe",
+          "#ced5df",
+          "#ebeff4"
+        ]
+      },
+      "blue-tint": {
+        "role": "primary",
+        "displayName": "Blue Tint",
+        "canonical": "#edf5ff",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#24272b",
+          "#40464c",
+          "#60676f",
+          "#838a93",
+          "#a8afb7",
+          "#d0d5da",
+          "#edeff1"
+        ]
+      },
+      "success": {
+        "role": "semantic",
+        "displayName": "Success",
+        "canonical": "#21824e",
+        "tonalRamp": [
+          "#020f06",
+          "#012f17",
+          "#00542b",
+          "#137946",
+          "#439e68",
+          "#77c191",
+          "#b3e2c1",
+          "#e0f5e6"
+        ]
+      },
+      "danger": {
+        "role": "semantic",
+        "displayName": "Danger",
+        "canonical": "#c43830",
+        "tonalRamp": [
+          "#1a0303",
+          "#4c0807",
+          "#830b0c",
+          "#b62924",
+          "#e05348",
+          "#ff8577",
+          "#ffbcb1",
+          "#ffe4de"
+        ]
+      },
+      "warning": {
+        "role": "semantic",
+        "displayName": "Warning",
+        "canonical": "#986018",
+        "tonalRamp": [
+          "#130901",
+          "#3a2000",
+          "#653900",
+          "#8f5809",
+          "#b57b39",
+          "#d6a36d",
+          "#f0cdab",
+          "#fcebdc"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "balance": {
+        "displayName": "Balance",
+        "purpose": "Primary outstanding financial figures."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page headings."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section headings."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Tables, inputs and general copy."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Shared form labels."
+      },
+      "reference": {
+        "displayName": "Reference",
+        "purpose": "Record references."
+      },
+      "google-sign-in": {
+        "displayName": "Google sign-in",
+        "purpose": "Official Google button only; Google Sans Medium is a brand requirement. Workspace SF/Inter stacks remain unchanged."
+      }
+    },
+    "shadows": [
+      {
+        "name": "soft-panel",
+        "value": "0 2px 4px -2px rgb(34 54 87 / 4%), 0 8px 22px -12px rgb(34 54 87 / 12%), 0 22px 44px -28px rgb(34 54 87 / 13%)",
+        "purpose": "Cards, tables and settings."
+      },
+      {
+        "name": "raised-notice",
+        "value": "0 10px 20px -12px rgb(34 54 87 / 14%), 0 25px 65px -25px rgb(34 54 87 / 25%)",
+        "purpose": "App notices."
+      },
+      {
+        "name": "menu",
+        "value": "0 8px 18px -10px #182b4540, 0 24px 64px -18px #182b4540, inset 0 1px 0 #ffffffa6",
+        "purpose": "Contextual menu overlay."
+      },
+      {
+        "name": "modal",
+        "value": "0 12px 30px -16px #10182730, 0 40px 110px -24px #10182750",
+        "purpose": "Modal dialogs."
+      }
+    ],
+    "motion": [
+      {
+        "name": "control-transition",
+        "value": "160ms",
+        "purpose": "Shared button, navigation and control changes."
+      },
+      {
+        "name": "table-hover",
+        "value": "130ms",
+        "purpose": "Table row background."
+      },
+      {
+        "name": "menu-transition",
+        "value": "140ms",
+        "purpose": "Context row color and background."
+      },
+      {
+        "name": "skeleton-pulse",
+        "value": "1.5s ease-in-out infinite",
+        "purpose": "Loading placeholders."
+      },
+      {
+        "name": "reduced-motion",
+        "value": ".01ms",
+        "purpose": "Animation and transition duration override under prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact",
+        "value": "399px"
+      },
+      {
+        "name": "mobile",
+        "value": "767px"
+      },
+      {
+        "name": "header-wrap",
+        "value": "1119px"
+      },
+      {
+        "name": "wide",
+        "value": "1700px"
+      }
+    ],
+    "backdropFilters": {
+      "header": "blur(22px)",
+      "navigation": "blur(20px)",
+      "menu": "blur(24px)"
+    },
+    "zIndex": {
+      "dropdown": 30,
+      "sticky": 40,
+      "modal": 50,
+      "toast": 60
+    },
+    "rampNote": "OKLCH-synthesized preview ramps span lightness .15 to .95 with reduced chroma at the ends; canonical source colors remain normative.",
+    "darkColors": {
+      "surface": "#23252a",
+      "workspace": "#191b1f",
+      "text": "#eceef2",
+      "text-muted": "#acb1bc",
+      "border-subtle": "#373a41"
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Shared blue action.",
+      "html": "<button class=\"ds-primary\">Save changes</button>",
+      "css": ".ds-primary{font-family:-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro Display\", \"Inter Variable\", \"Inter\", \"Segoe UI\", sans-serif;height:38px;border:0;border-radius:11px;padding:0 14px;font-size:14px;font-weight:500;cursor:pointer;transition:background 160ms;background:#0071e9;color:#fff;box-shadow:inset 0 1px 0 #ffffff30,0 3px 6px -3px #0071e947}.ds-primary:hover{background:#0066d5}.ds-primary:focus-visible{outline:3px solid #007aff;outline-offset:3px}.ds-primary:active{background:#0066d5}.ds-primary:disabled{opacity:.5;cursor:default}"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Shared secondary action.",
+      "html": "<button class=\"ds-outline\">Cancel</button>",
+      "css": ".ds-outline{font-family:-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro Display\", \"Inter Variable\", \"Inter\", \"Segoe UI\", sans-serif;height:38px;border:0;border-radius:11px;padding:0 14px;font-size:14px;font-weight:500;cursor:pointer;transition:background 160ms;background:#fff;color:#202124;box-shadow:0 1px 3px #1b26360c,inset 0 0 0 1px #e6eaf1}.ds-outline:hover{background:#f5f7fa}.ds-outline:focus-visible{outline:3px solid #007aff;outline-offset:3px}.ds-outline:active{background:#f5f7fa}.ds-outline:disabled{opacity:.5;cursor:default}"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Labelled white input.",
+      "html": "<label class=\"ds-label\">Customer name<input class=\"ds-input\" placeholder=\"Enter customer name\"></label>",
+      "css": ".ds-label{font-family:-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro Display\", \"Inter Variable\", \"Inter\", \"Segoe UI\", sans-serif;display:grid;gap:6px;font-size:13px;font-weight:500;color:#202124}.ds-input{font-family:-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro Display\", \"Inter Variable\", \"Inter\", \"Segoe UI\", sans-serif;box-sizing:border-box;min-height:40px;padding:8px 12px;border:1px solid #d8dce2;border-radius:10px;background:#fff;color:#25272d;font-size:14px}.ds-input::placeholder{color:#6b717b}.ds-input:hover{border-color:#626d7e}.ds-input:focus-visible{outline:3px solid #007aff;outline-offset:3px}.ds-input:active{border-color:#007aff}"
+    },
+    {
+      "name": "Pill Navigation",
+      "kind": "nav",
+      "refersTo": "pill-navigation",
+      "description": "Single floating primary navigation.",
+      "html": "<nav class=\"ds-pill\" aria-label=\"Primary\"><a class=\"ds-nav ds-current\" href=\"#overview\" aria-current=\"page\">Overview</a><a class=\"ds-nav\" href=\"#bookings\">Bookings</a><button class=\"ds-nav\">Accounts</button></nav>",
+      "css": ".ds-pill{font-family:-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro Display\", \"Inter Variable\", \"Inter\", \"Segoe UI\", sans-serif;display:inline-flex;gap:4px;padding:6px;background:#ffffffed;border-radius:50px;box-shadow:0 3px 5px -3px #2336560a,0 10px 24px -14px #23365640,inset 0 1px 0 #ffffffa8;backdrop-filter:blur(20px)}.ds-nav{font-family:-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro Display\", \"Inter Variable\", \"Inter\", \"Segoe UI\", sans-serif;display:inline-flex;align-items:center;height:40px;padding:0 17px;border:0;border-radius:40px;text-decoration:none;background:transparent;color:#626d7e;font-size:14px;font-weight:500}.ds-nav:hover,.ds-nav:active{background:#f5f7fa;color:#202124}.ds-nav:focus-visible{outline:3px solid #007aff;outline-offset:3px}.ds-current{background:#0067d7;color:#fff}"
+    },
+    {
+      "name": "Status Chip",
+      "kind": "chip",
+      "refersTo": "status",
+      "description": "Informational status marker.",
+      "html": "<span class=\"ds-status\">Pending</span>",
+      "css": ".ds-status{font-family:-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro Display\", \"Inter Variable\", \"Inter\", \"Segoe UI\", sans-serif;display:inline-flex;align-items:center;gap:6px;font-size:11px;line-height:1.4;font-weight:500;padding:4px 8px;border-radius:6px;color:#986018;background:#fcf5e9}.ds-status::before{content:\"\";width:5px;height:5px;border-radius:50%;background:currentColor}"
+    },
+    {
+      "name": "Balance Card",
+      "kind": "card",
+      "refersTo": "balance-card",
+      "description": "Primary outstanding amount with ledger footer.",
+      "html": "<article class=\"ds-balance\"><a class=\"ds-main\" href=\"#customers\"><h2 class=\"ds-heading\">Customer outstanding</h2><p class=\"ds-value\">?</p><p class=\"ds-caption\">Balance unavailable</p></a><a class=\"ds-footer\" href=\"#customers\">Customer ledger</a></article>",
+      "css": ".ds-balance{font-family:-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro Display\", \"Inter Variable\", \"Inter\", \"Segoe UI\", sans-serif;overflow:hidden;border-radius:26px;background:#fff;box-shadow:0 2px 4px -2px rgb(34 54 87 / 4%), 0 8px 22px -12px rgb(34 54 87 / 12%), 0 22px 44px -28px rgb(34 54 87 / 13%)}.ds-main{display:block;padding:23px 26px 20px;text-decoration:none;color:#202124}.ds-main:hover,.ds-main:active{background:#edf5ff40}.ds-main:focus-visible{outline:3px solid #007aff;outline-offset:3px}.ds-heading{margin:0;font-size:14px;font-weight:500;letter-spacing:-.25px}.ds-value{margin:24px 0 0;font-family:-apple-system, BlinkMacSystemFont, \"SF Pro Display\", \"SF Pro Text\", \"Inter Variable\", \"Inter\", \"Segoe UI\", sans-serif;font-size:38px;font-weight:600;line-height:1.15;letter-spacing:-1.2px;color:#006cdb;font-variant-numeric:lining-nums tabular-nums}.ds-caption{margin:8px 0 0;color:#626d7e;font-size:12px}.ds-footer{display:block;margin:0 9px 9px;padding:10px 18px;border-radius:18px;background:#f5f7fa;color:#626d7e;text-decoration:none;font-size:12px}.ds-footer:hover,.ds-footer:active{background:#edf5ff;color:#0067d7}.ds-footer:focus-visible{outline:3px solid #007aff;outline-offset:3px}"
+    },
+    {
+      "name": "Context Menu",
+      "kind": "custom",
+      "refersTo": "context-menu",
+      "description": "Aura-inspired inset rows shared by Accounts and Create.",
+      "html": "<div class=\"ds-menu\" role=\"menu\" aria-label=\"Create\"><button class=\"ds-row\" role=\"menuitem\"><span class=\"ds-icon\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\"><path d=\"M12 5v14M5 12h14\"/></svg></span><span><span class=\"ds-menu-label\">New Booking</span><span class=\"ds-description\">Plan a trip for a customer</span></span></button></div>",
+      "css": ".ds-menu{font-family:-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro Display\", \"Inter Variable\", \"Inter\", \"Segoe UI\", sans-serif;box-sizing:border-box;width:292px;max-width:calc(100vw - 24px);padding:7px;border-radius:24px;background:#f5f7fbf0;backdrop-filter:blur(24px);box-shadow:0 8px 18px -10px #182b4540,0 24px 64px -18px #182b4540,inset 0 1px 0 #ffffffa6}.ds-row{font-family:-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro Display\", \"Inter Variable\", \"Inter\", \"Segoe UI\", sans-serif;display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:12px 15px;border:0;border-radius:22px;background:#fff;color:#202124;text-align:left;transition:background 140ms,color 140ms}.ds-menu-label{display:block;font-size:14px;font-weight:500}.ds-description{display:block;font-size:12px;line-height:1.45;color:#626d7e;margin-top:3px}.ds-icon{display:grid;place-items:center;flex-shrink:0;width:34px;height:34px;border-radius:11px;background:#edf5ff;color:#0071e5}.ds-row:hover,.ds-row:focus-visible,.ds-row:active{background:#0067d7;color:#fff;outline:3px solid #007aff;outline-offset:-3px}.ds-row:hover .ds-description,.ds-row:focus-visible .ds-description,.ds-row:active .ds-description{color:#e5f2ff}.ds-row:hover .ds-icon,.ds-row:focus-visible .ds-icon,.ds-row:active .ds-icon{background:#ffffff24;color:#fff}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Native Financial Desk",
+    "overview": "Velocity Tours uses the user-pinned Apple-inspired productivity direction: cool neutral ground, white layered surfaces, blue actions and rounded Aura-inspired contextual menus. The visual reference is img1.webp; the native typography brief governs the system-font treatment because no separate macOS screenshot was supplied.\n\nThe shipped interface uses one floating primary navigation surface and a shared control language across business routes. Depth is soft and ambient; clear typographic hierarchy and tabular figures carry the financial information. System SF faces are used where available, with the imported Inter Variable package providing a portable fallback; proprietary Apple font files are not bundled.",
+    "keyCharacteristics": [
+      "One floating five-item pill navigation.",
+      "White rounded surfaces on a cool neutral workspace.",
+      "Blue action and selected states with soft ambient elevation.",
+      "System typography and tabular financial figures.",
+      "Shared inset-row contextual menus and labelled controls."
+    ],
+    "rules": [
+      {
+        "name": "The Blue Interaction Rule.",
+        "body": "Use blue for primary actions, navigation selection, menu focus and links; reserve green, amber and red for semantic status.",
+        "section": "colors"
+      },
+      {
+        "name": "The Financial Alignment Rule.",
+        "body": "Use lining, tabular numerals for amounts and tables, and right-align numeric table columns.",
+        "section": "typography"
+      },
+      {
+        "name": "The Soft Layer Rule.",
+        "body": "Use ambient shadows and tonal inset surfaces to distinguish panels and overlays; keep fine borders for rows, fields and separators.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do use the shared 38px controls and 40px Create pill with the 14px body foundation.",
+      "Do preserve one five-item primary pill and the common Accounts/Create menu treatment.",
+      "Do use 22px panel corners, 26px balance corners and 24px contextual-menu corners in their established roles.",
+      "Do retain visible recovery notices and unavailable amounts when business requests fail.",
+      "Do use SVG outline icons and the existing system/Inter font stacks."
+    ],
+    "donts": [
+      "Don't replace unavailable financial data with demonstration records or zero balances.",
+      "Don't bundle proprietary SF font files or replace the shared type stacks with decorative display faces.",
+      "Don't flatten the native rounded controls into square buttons or add competing primary navigation surfaces.",
+      "Don't hide the overview Amount or Payment columns to fit mobile; the Travel date column is the one hidden below 768px."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "8cc59d5f94769de755a3e01497a224e3bdd5161a338114aa5d5b5312c60eab29"
+  }
+}

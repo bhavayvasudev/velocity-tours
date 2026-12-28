@@ -1,4 +1,6 @@
-import ExcelJS from "exceljs";
+// ExcelJS is ~1MB+ and only needed when a user actually clicks an "Export
+// Excel" button, so it's dynamically imported (below) instead of bundled
+// into the initial app chunk.
 
 // Shared visual language for every "Export Excel" button in the app — one
 // bold blue banner + header (matches the button's own blue-600), thin
@@ -122,6 +124,7 @@ async function downloadWorkbook(workbook, filename) {
  *   { type: "message", sheetName, title, message }
  */
 export async function exportWorkbook(filename, sheets) {
+  const { default: ExcelJS } = await import("exceljs");
   const workbook = new ExcelJS.Workbook();
   workbook.creator = "Velocity Tours";
   workbook.created = new Date();
@@ -143,6 +146,7 @@ export async function exportLedger(filename, { sheetName = "Sheet1", title, colu
 // (Total Income / Amount / Client Output spanning SGST+CGST / Vendor Output
 // spanning CGST+SGST+IGST) that doesn't fit the generic ledger shape above.
 export async function exportServiceTaxReport(filename, rows) {
+  const { default: ExcelJS } = await import("exceljs");
   const workbook = new ExcelJS.Workbook();
   workbook.creator = "Velocity Tours";
   workbook.created = new Date();

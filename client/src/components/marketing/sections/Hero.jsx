@@ -1,12 +1,9 @@
 import { motion } from "framer-motion";
 import { ArrowRight, PlayCircle } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import Button from "../../ui/Button";
-import GoogleSignInButton from "../../GoogleSignInButton";
 
 export default function Hero() {
-  const navigate = useNavigate();
-
   const scrollToDemo = () => {
     document.getElementById("dashboard-preview")?.scrollIntoView({ behavior: "smooth" });
   };
@@ -54,7 +51,7 @@ export default function Hero() {
           transition={{ duration: 0.6, delay: 0.3, ease: "easeOut" }}
           className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-3"
         >
-          <GoogleSignInButton className="sm:w-64" onSuccess={() => navigate("/app")} />
+          <Link to="/app"><Button icon={ArrowRight}>Open Dashboard</Button></Link>
           <button
             onClick={scrollToDemo}
             className="flex items-center gap-2 text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-blue-600 transition-colors px-4 py-3.5"
@@ -64,8 +61,7 @@ export default function Hero() {
         </motion.div>
 
         <p className="mt-4 text-xs text-slate-400">
-          Staff accounts are created by your admin —{" "}
-          <Link to="/login" className="underline hover:text-blue-500">sign in</Link> with your Google account.
+          <Link to="/app" className="underline hover:text-blue-500">Open your workspace</Link> to manage Velocity Tours.
         </p>
       </div>
     </section>

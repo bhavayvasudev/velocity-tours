@@ -1,40 +1,38 @@
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import { useEffect } from "react";
-import Login from "./components/Login";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { useEffect, Suspense, lazy } from "react";
+import BookingsLoader from "./components/BookingsLoader";
+import NoticeProvider from "./components/ui/NoticeProvider";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 
 // Marketing
-import LandingPage from "./components/marketing/LandingPage";
+import Login from "./components/Login";
 
-// Admin Components
-import AdminLayout from "./components/AdminLayout";
-import DashboardHome from "./components/DashboardHome";
-import Bookings from "./components/Bookings";
-import BookingDetails from "./components/BookingDetails";
-import Payments from "./components/Payments";
-import CustomerLedger from "./components/CustomerLedger";
-import CustomerDetails from "./components/CustomerDetails";
-import Vendors from "./components/Vendors";
-import VendorDetails from "./components/VendorDetails";
-import Expenses from "./components/Expenses";
-import CashManagement from "./components/CashManagement";
-import Reports from "./components/Reports";
-import GST from "./components/GST";
-import Settings from "./components/Settings";
+// Admin Components — lazy-loaded so their code (and heavy deps like
+// recharts/exceljs) ships in separate chunks fetched only when the dashboard opens,
+// instead of bloating the initial marketing/login bundle.
+const AdminLayout = lazy(() => import("./components/AdminLayout"));
+const DashboardHome = lazy(() => import("./components/DashboardHome"));
+const Bookings = lazy(() => import("./components/Bookings"));
+const BookingDetails = lazy(() => import("./components/BookingDetails"));
+const Payments = lazy(() => import("./components/Payments"));
+const CustomerLedger = lazy(() => import("./components/CustomerLedger"));
+const CustomerDetails = lazy(() => import("./components/CustomerDetails"));
+const Vendors = lazy(() => import("./components/Vendors"));
+const VendorDetails = lazy(() => import("./components/VendorDetails"));
+const Expenses = lazy(() => import("./components/Expenses"));
+const CashManagement = lazy(() => import("./components/CashManagement"));
+const Reports = lazy(() => import("./components/Reports"));
+const GST = lazy(() => import("./components/GST"));
+const Settings = lazy(() => import("./components/Settings"));
 
-// 1. Protection Wrapper
+const RouteFallback = () => <BookingsLoader message="Loading workspace..." />;
+
+// Production access always depends on a server-verified identity.
 const RequireAuth = ({ children }) => {
   const { user, loading } = useAuth();
-
-  if (loading) return (
-  <div className="h-screen flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-900">
-    <div className="w-12 h-12 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin"></div>
-    <p className="mt-4 text-slate-500 font-medium">Verifying Session...</p>
-  </div>
-);
-
-  if (!user) return <Navigate to="/login" replace />;
-
+  const location = useLocation();
+  if (loading) return <RouteFallback />;
+  if (!user) return <Navigate to="/login" state={{ from: location.pathname + location.search }} replace />;
   return children;
 };
 
@@ -48,25 +46,13 @@ export default function App() {
     }
   }, []);
 
-  // If the browser restores an authenticated page from bfcache (e.g. via
-  // the Back button) after the user has logged out, force a hard reload so
-  // the app boots fresh instead of showing a stale, already-rendered page.
-  useEffect(() => {
-    const handlePageShow = (event) => {
-      if (event.persisted && !localStorage.getItem("token")) {
-        window.location.replace("/");
-      }
-    };
-    window.addEventListener("pageshow", handlePageShow);
-    return () => window.removeEventListener("pageshow", handlePageShow);
-  }, []);
-
   return (
     <AuthProvider>
+      <NoticeProvider>
       <BrowserRouter>
         <Routes>
           {/* Public marketing site */}
-          <Route path="/" element={<LandingPage />} />
+          <Route path="/" element={<Navigate to="/app" replace />} />
           <Route path="/login" element={<Login />} />
 
           {/* Protected app */}
@@ -74,48 +60,51 @@ export default function App() {
             path="/app"
             element={
               <RequireAuth>
-                <AdminLayout />
+                <Suspense fallback={<RouteFallback />}>
+                  <AdminLayout />
+                </Suspense>
               </RequireAuth>
             }
           >
-            <Route index element={<DashboardHome />} />
+            <Route index element={<Suspense fallback={<RouteFallback />}><DashboardHome /></Suspense>} />
 
             {/* Bookings */}
-            <Route path="bookings" element={<Bookings />} />
-            <Route path="bookings/:id" element={<BookingDetails />} />
+            <Route path="bookings" element={<Suspense fallback={<RouteFallback />}><Bookings /></Suspense>} />
+            <Route path="bookings/:id" element={<Suspense fallback={<RouteFallback />}><BookingDetails /></Suspense>} />
 
             {/* Payments */}
-            <Route path="payments" element={<Payments />} />
+            <Route path="payments" element={<Suspense fallback={<RouteFallback />}><Payments /></Suspense>} />
 
             {/* Customers */}
-            <Route path="customers" element={<CustomerLedger />} />
-            <Route path="customers/:name" element={<CustomerDetails />} />
+            <Route path="customers" element={<Suspense fallback={<RouteFallback />}><CustomerLedger /></Suspense>} />
+            <Route path="customers/:name" element={<Suspense fallback={<RouteFallback />}><CustomerDetails /></Suspense>} />
 
             {/* Vendors */}
-            <Route path="vendors" element={<Vendors />} />
-            <Route path="vendors/:id" element={<VendorDetails />} />
+            <Route path="vendors" element={<Suspense fallback={<RouteFallback />}><Vendors /></Suspense>} />
+            <Route path="vendors/:id" element={<Suspense fallback={<RouteFallback />}><VendorDetails /></Suspense>} />
 
             {/* Expenses */}
-            <Route path="expenses" element={<Expenses />} />
+            <Route path="expenses" element={<Suspense fallback={<RouteFallback />}><Expenses /></Suspense>} />
 
             {/* Cash Management — reachable via the Dashboard's Cash Position
                 card; not in the top nav, same as booking/vendor detail pages. */}
-            <Route path="cash" element={<CashManagement />} />
+            <Route path="cash" element={<Suspense fallback={<RouteFallback />}><CashManagement /></Suspense>} />
 
             {/* Reports */}
-            <Route path="reports" element={<Reports />} />
+            <Route path="reports" element={<Suspense fallback={<RouteFallback />}><Reports /></Suspense>} />
 
             {/* GST */}
-            <Route path="gst" element={<GST />} />
+            <Route path="gst" element={<Suspense fallback={<RouteFallback />}><GST /></Suspense>} />
 
             {/* Settings */}
-            <Route path="settings" element={<Settings />} />
+            <Route path="settings" element={<Suspense fallback={<RouteFallback />}><Settings /></Suspense>} />
           </Route>
 
           {/* Anything unmatched falls back to the marketing site */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
+      </NoticeProvider>
     </AuthProvider>
   );
 }

@@ -1,3 +1,4 @@
+import { useNotice } from "./ui/NoticeProvider";
 import { useState, useEffect, useMemo } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useForm, Controller } from "react-hook-form";
@@ -24,7 +25,7 @@ import {
   Eye
 } from "lucide-react";
 import BookingsLoader from "./BookingsLoader";
-import { API_URL as BASE_API_URL, authHeaders } from "../lib/api";
+import { API_URL as BASE_API_URL, authHeaders, apiFetch } from "../lib/api";
 import { openInvoice } from "../lib/invoice";
 import { deriveStatus } from "../lib/status";
 import { exportLedger, exportServiceTaxReport } from "../lib/excelExport";
@@ -37,6 +38,8 @@ import Dialog from "./ui/Dialog";
 import EmptyState from "./ui/EmptyState";
 import FilterBar from "./ui/FilterBar";
 import SearchField from "./ui/SearchField";
+import DataTable from "./ui/DataTable";
+import { StatusBadge } from "./ui/Badge";
 import { TextInput } from "./ui/Field";
 
 const API_URL = `${BASE_API_URL}/api`;
@@ -53,13 +56,6 @@ const TRIP_ICON_TONES = {
 // Payment-status pill tones for the booking card feed — a colored dot +
 // tinted background instead of the flat admin-dashboard badge, so status
 // reads at a glance the way a banking app's transaction state does.
-const PAYMENT_STATUS_PILL = {
-  paid: { dot: "bg-emerald-500", tint: "bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300", label: "Paid" },
-  partial: { dot: "bg-amber-500", tint: "bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300", label: "Partial Payment" },
-  pending: { dot: "bg-red-500", tint: "bg-red-50 text-red-700 dark:bg-red-900/30 dark:text-red-300", label: "Pending" },
-  cancelled: { dot: "bg-slate-500", tint: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300", label: "Cancelled" },
-};
-
 const formatMoney = (amount) =>
   new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(amount || 0);
 
@@ -105,87 +101,6 @@ const bookingToFormValues = (booking) => ({
   remarks: booking.remarks || "",
 });
 
-function PaymentStatusPill({ status }) {
-  const style = PAYMENT_STATUS_PILL[status] || PAYMENT_STATUS_PILL.pending;
-  return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${style.tint}`}>
-      <span className={`h-1.5 w-1.5 rounded-full ${style.dot}`} />
-      {style.label}
-    </span>
-  );
-}
-
-// One booking, one card — no columns, no header row. Grouped naturally:
-// identity + amount up top, meta (date/invoice/mode) and status in the
-// middle, quick actions below a hairline divider. Modeled on a premium
-// banking transaction feed rather than an admin table row.
-function BookingCard({ booking, onOpenDetails, onEdit, onViewInvoice, onReceivePayment, onDelete }) {
-  const { icon: TripIcon, tone } = getTripIconMeta(booking.name);
-  const status = booking.paymentStatus || "pending";
-
-  return (
-    <div className="rounded-3xl border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-5 sm:p-6 shadow-[var(--shadow-soft)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[var(--shadow-soft-lg)]">
-      <button type="button" onClick={() => onOpenDetails(booking)} className="flex w-full items-start gap-4 text-left">
-        <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${tone}`}>
-          <TripIcon size={22} />
-        </div>
-
-        <div className="min-w-0 flex-1">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <p className="truncate text-base font-bold text-slate-800 dark:text-white">{booking.name}</p>
-              <p className="truncate text-sm text-slate-500 dark:text-slate-400">{booking.clientName}</p>
-            </div>
-            <p className="shrink-0 text-lg font-bold text-slate-800 dark:text-white">{formatMoney(booking.totalClientPayment)}</p>
-          </div>
-
-          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-500 dark:text-slate-400">
-            <span className="inline-flex items-center gap-1.5">
-              <Calendar size={13} />
-              {formatDate(booking.date)}
-            </span>
-            {booking.invoiceNumber && (
-              <span className="inline-flex items-center gap-1.5">
-                <FileText size={13} />
-                Invoice #{booking.invoiceNumber}
-              </span>
-            )}
-            {booking.paymentMode && (
-              <span className="inline-flex items-center gap-1.5">
-                <CreditCard size={13} />
-                {booking.paymentMode}
-              </span>
-            )}
-          </div>
-
-          <div className="mt-3.5">
-            <PaymentStatusPill status={status} />
-          </div>
-        </div>
-      </button>
-
-      <div className="mt-5 flex items-center justify-between gap-2 border-t border-[var(--color-border-subtle)]/70 pt-4">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <Button variant="ghost" size="sm" icon={Edit2} onPress={() => onEdit(booking)}>Edit</Button>
-          <Button variant="ghost" size="sm" icon={FileText} onPress={() => onViewInvoice(booking)}>Invoice</Button>
-          <Button variant="ghost" size="sm" icon={ArrowDownLeft} onPress={() => onReceivePayment(booking)}>Receive Payment</Button>
-        </div>
-
-        <Dropdown
-          align="end"
-          trigger={
-            <Button variant="ghost" size="sm" icon={MoreHorizontal} aria-label="More actions" className="!rounded-full !px-2" />
-          }
-          items={[
-            { key: "details", label: "View Details", icon: Eye, onSelect: () => onOpenDetails(booking) },
-            { key: "delete", label: "Delete Booking", icon: Trash2, danger: true, onSelect: () => onDelete(booking) },
-          ]}
-        />
-      </div>
-    </div>
-  );
-}
-
 const bookingSchema = z.object({
   name: z.string().min(1, "Trip name is required"),
   clientName: z.string().min(1, "Customer name is required"),
@@ -202,20 +117,20 @@ const bookingSchema = z.object({
 });
 
 export default function Bookings() {
+  const notify = useNotice();
   const navigate = useNavigate();
   const location = useLocation();
 
   /* ================= STATE ================= */
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [showForm, setShowForm] = useState(false);
   const [editingBooking, setEditingBooking] = useState(null);
   const [receivingBooking, setReceivingBooking] = useState(null);
   const [receiveAmount, setReceiveAmount] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [isExporting, setIsExporting] = useState(false);
-  const [page, setPage] = useState(0);
-  const pageSize = 10;
 
   // Filters
   const [filterType, setFilterType] = useState("all");
@@ -261,15 +176,9 @@ export default function Bookings() {
   /* ================= EFFECTS ================= */
   useEffect(() => {
     const fetchBookings = async () => {
-      const token = localStorage.getItem("token");
-      if (!token) {
-        setLoading(false);
-        return;
-      }
-
       try {
         setLoading(true);
-        const res = await fetch(`${API_URL}/bookings`, {
+        const res = await apiFetch(`${API_URL}/bookings`, {
           headers: authHeaders(),
         });
 
@@ -277,10 +186,10 @@ export default function Bookings() {
 
         const data = await res.json();
         setBookings(Array.isArray(data) ? data : []);
-      } catch (error) {
-        console.error("Error fetching bookings:", error);
+      } catch {
+        setLoadError(true);
       } finally {
-        setTimeout(() => setLoading(false), 800);
+        setLoading(false);
       }
     };
 
@@ -296,20 +205,6 @@ export default function Bookings() {
       navigate(location.pathname, { replace: true, state: {} });
     }
   }, [location.state, location.pathname, navigate]);
-
-  useEffect(() => {
-    if (bookings.length > 0) {
-      setLoading(true);
-      const timer = setTimeout(() => {
-        setLoading(false);
-      }, 500);
-      return () => clearTimeout(timer);
-    }
-  }, [filterType, selectedYear, selectedMonth, selectedQuarter]);
-
-  useEffect(() => {
-    setPage(0);
-  }, [searchQuery, filterType, selectedYear, selectedMonth, selectedQuarter]);
 
   /* ================= FILTER LOGIC (unchanged) ================= */
   const filteredBookings = useMemo(() => bookings.filter((b) => {
@@ -354,12 +249,6 @@ export default function Bookings() {
     return true;
   }), [bookings, searchQuery, filterType, selectedYear, selectedMonth, selectedQuarter]);
 
-  const pageCount = Math.max(1, Math.ceil(filteredBookings.length / pageSize));
-  const pagedBookings = useMemo(
-    () => filteredBookings.slice(page * pageSize, page * pageSize + pageSize),
-    [filteredBookings, page]
-  );
-
   /* ================= EXPORT LOGIC (unchanged calculations) ================= */
 
   // 1. PAYMENT REPORT — columns extended to mirror the company's historical
@@ -393,7 +282,7 @@ export default function Bookings() {
         filteredBookings.map(async (b) => {
           let totalVendorCost = 0;
           try {
-            const res = await fetch(`${API_URL}/expenses/booking/${b._id}`, {
+            const res = await apiFetch(`${API_URL}/expenses/booking/${b._id}`, {
               headers: authHeaders(),
             });
             if (res.ok) {
@@ -423,7 +312,7 @@ export default function Bookings() {
       await exportServiceTaxReport("Service_Tax_Report.xlsx", enrichedBookings);
     } catch (error) {
       console.error("Export failed:", error);
-      alert("Failed to generate report. Please try again.");
+      notify("Failed to generate report. Please try again.");
     } finally {
       setIsExporting(false);
     }
@@ -439,21 +328,21 @@ export default function Bookings() {
       };
 
       if (editingBooking) {
-        const res = await fetch(`${API_URL}/bookings/${editingBooking._id}`, {
+        const res = await apiFetch(`${API_URL}/bookings/${editingBooking._id}`, {
           method: "PUT",
           headers: authHeaders({ "Content-Type": "application/json" }),
           body: JSON.stringify(payload),
         });
-        if (!res.ok) return;
+        if (!res.ok) { notify("This action could not be completed. Check your connection and try again."); return; }
         const updated = await res.json();
         setBookings((prev) => prev.map((b) => (b._id === updated._id ? updated : b)));
       } else {
-        const res = await fetch(`${API_URL}/bookings`, {
+        const res = await apiFetch(`${API_URL}/bookings`, {
           method: "POST",
           headers: authHeaders({ "Content-Type": "application/json" }),
           body: JSON.stringify(payload),
         });
-        if (!res.ok) return;
+        if (!res.ok) { notify("This action could not be completed. Check your connection and try again."); return; }
         const newBooking = await res.json();
         setBookings((prev) => [newBooking, ...prev]);
       }
@@ -463,6 +352,7 @@ export default function Bookings() {
       reset(defaultFormValues());
     } catch (error) {
       console.error("Error saving booking:", error);
+      notify("This action could not be completed. Check your connection and try again.");
     }
   };
 
@@ -490,7 +380,7 @@ export default function Bookings() {
 
     const newPaid = Math.min((receivingBooking.clientPaidAmount || 0) + amount, receivingBooking.totalClientPayment);
     try {
-      const res = await fetch(`${API_URL}/bookings/${receivingBooking._id}`, {
+      const res = await apiFetch(`${API_URL}/bookings/${receivingBooking._id}`, {
         method: "PUT",
         headers: authHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify({
@@ -498,42 +388,43 @@ export default function Bookings() {
           paymentStatus: deriveStatus(receivingBooking.totalClientPayment, newPaid),
         }),
       });
-      if (!res.ok) return;
+      if (!res.ok) { notify("This action could not be completed. Check your connection and try again."); return; }
       const updated = await res.json();
       setBookings((prev) => prev.map((b) => (b._id === updated._id ? updated : b)));
       setReceivingBooking(null);
       setReceiveAmount("");
     } catch (error) {
       console.error("Error recording payment:", error);
+      notify("This action could not be completed. Check your connection and try again.");
     }
   };
 
   const handleDeleteBooking = async (booking) => {
     if (!window.confirm(`Delete "${booking.name}"? This cannot be undone.`)) return;
     try {
-      const res = await fetch(`${API_URL}/bookings/${booking._id}`, {
+      const res = await apiFetch(`${API_URL}/bookings/${booking._id}`, {
         method: "DELETE",
         headers: authHeaders(),
       });
-      if (!res.ok) return;
+      if (!res.ok) { notify("This action could not be completed. Check your connection and try again."); return; }
       setBookings((prev) => prev.filter((b) => b._id !== booking._id));
     } catch (error) {
       console.error("Error deleting booking:", error);
+      notify("This action could not be completed. Check your connection and try again.");
     }
   };
 
   /* ================= RENDER ================= */
   return (
-    <div className="p-6 md:p-10 xl:px-14 space-y-8 pb-24">
+    <div className="app-page">
 
       <PageHeader
-        title="All Trips"
-        subtitle="Manage your client bookings and payments."
+        title="Bookings"
         actions={
           <>
             <Dropdown
               trigger={
-                <Button variant="outline" icon={isExporting ? Loader2 : Download} disabled={isExporting}>
+                <Button variant="outline" requiresData icon={isExporting ? Loader2 : Download} disabled={isExporting}>
                   Export <ChevronDown size={16} />
                 </Button>
               }
@@ -554,16 +445,16 @@ export default function Bookings() {
                 },
               ]}
             />
-            <Button icon={Plus} onPress={handleNewBooking}>New Trip</Button>
+            <Button icon={Plus} onPress={handleNewBooking}>New Booking</Button>
           </>
         }
       />
 
       {/* CONTROLS BAR (Filters + Search) */}
-      <div className="flex flex-col xl:flex-row gap-4 justify-between xl:items-center">
+      <div className="workspace-toolbar">
         <FilterBar label="Filter:">
           <Select
-            value={filterType}
+            ariaLabel="Reporting period" value={filterType}
             onChange={setFilterType}
             options={[
               { value: "all", label: "All Time" },
@@ -576,7 +467,7 @@ export default function Bookings() {
           {filterType !== "all" && (
             <>
               <Select
-                value={String(selectedYear)}
+                ariaLabel="Year" value={String(selectedYear)}
                 onChange={(v) => setSelectedYear(Number(v))}
                 options={yearOptions.map((y) => ({
                   value: String(y),
@@ -586,7 +477,7 @@ export default function Bookings() {
 
               {filterType === "quarterly" && (
                 <Select
-                  value={selectedQuarter}
+                  ariaLabel="Quarter" value={selectedQuarter}
                   onChange={setSelectedQuarter}
                   options={[
                     { value: "Q1", label: "Q1 (Apr–Jun)" },
@@ -599,7 +490,7 @@ export default function Bookings() {
 
               {filterType === "monthly" && (
                 <Select
-                  value={String(selectedMonth)}
+                  ariaLabel="Month" value={String(selectedMonth)}
                   onChange={(v) => setSelectedMonth(Number(v))}
                   options={Array.from({ length: 12 }, (_, i) => ({
                     value: String(i),
@@ -614,49 +505,43 @@ export default function Bookings() {
         <SearchField
           value={searchQuery}
           onChange={setSearchQuery}
-          placeholder="Search trips or clients..."
+          placeholder="Search bookings or customers..."
           className="w-full xl:w-72"
         />
       </div>
 
-      {/* BOOKING CARD FEED */}
-      {loading ? (
-        <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-8 shadow-sm min-h-[400px] flex items-center justify-center">
-            <BookingsLoader />
-        </div>
-      ) : filteredBookings.length === 0 ? (
-        <EmptyState
-          icon={Briefcase}
-          title="No trips found"
-          description="Try adjusting filters or create a new one."
-        />
-      ) : (
-        <>
-          <div className="flex flex-col gap-4">
-            {pagedBookings.map((booking) => (
-              <BookingCard
-                key={booking._id}
-                booking={booking}
-                onOpenDetails={(b) => navigate(`/app/bookings/${b._id}`)}
-                onEdit={handleEditBooking}
-                onViewInvoice={openInvoice}
-                onReceivePayment={openReceivePayment}
-                onDelete={handleDeleteBooking}
-              />
-            ))}
-          </div>
-
-          {pageCount > 1 && (
-            <div className="flex items-center justify-between pt-1 text-sm text-[var(--color-text-muted)]">
-              <span>Page {page + 1} of {pageCount}</span>
-              <div className="flex gap-2">
-                <Button variant="outline" size="sm" icon={ChevronLeft} disabled={page === 0} onPress={() => setPage((p) => Math.max(0, p - 1))} />
-                <Button variant="outline" size="sm" icon={ChevronRight} disabled={page >= pageCount - 1} onPress={() => setPage((p) => Math.min(pageCount - 1, p + 1))} />
-              </div>
-            </div>
-          )}
-        </>
-      )}
+      <DataTable
+        label="Bookings"
+        loading={loading}
+        columns={[
+          {
+            accessorKey: "name", header: "Booking / Customer",
+            cell: ({ row }) => {
+              const { icon: TripIcon } = getTripIconMeta(row.original.name);
+              return <button className="booking-name" onClick={() => navigate(`/app/bookings/${row.original._id}`)}>
+                <span className="record-icon"><TripIcon size={16} /></span>
+                <span><strong>{row.original.name}</strong><small>{row.original.clientName}</small></span>
+              </button>;
+            },
+          },
+          { accessorKey: "date", header: "Date", cell: ({getValue}) => <span className="text-xs whitespace-nowrap text-[var(--color-text-muted)]">{formatDate(getValue())}</span> },
+          { accessorKey: "totalClientPayment", header: "Amount", meta: {align:"right"}, cell: ({getValue}) => <span className="font-semibold">{formatMoney(getValue())}</span> },
+          { id: "pending", header: "Outstanding", accessorFn: (b) => b.totalClientPayment - (b.clientPaidAmount || 0), meta: {align:"right"}, cell: ({getValue}) => <span className={getValue() > 0 ? "summary-tone-warning" : "text-[var(--color-text-muted)]"}>{formatMoney(getValue())}</span> },
+          { accessorKey: "paymentStatus", header: "Status", cell: ({getValue}) => <StatusBadge status={getValue()} /> },
+          { id: "actions", header: "", enableSorting: false, meta: {align:"right"}, cell: ({row}) => <Dropdown trigger={<Button variant="ghost" size="sm" icon={MoreHorizontal} aria-label={`Actions for ${row.original.name}`} />} items={[
+            { key: "payment", label: "Receive payment", icon: ArrowDownLeft, onSelect: () => openReceivePayment(row.original) },
+            { key: "invoice", label: "View invoice", icon: FileText, onSelect: () => openInvoice(row.original) },
+            { key: "edit", label: "Edit booking", icon: Edit2, onSelect: () => handleEditBooking(row.original) },
+            { key: "details", label: "View details", icon: Eye, onSelect: () => navigate(`/app/bookings/${row.original._id}`) },
+            { key: "delete", label: "Delete booking", icon: Trash2, danger: true, onSelect: () => handleDeleteBooking(row.original) },
+          ]} /> },
+        ]}
+        data={filteredBookings}
+        onRowClick={(b) => navigate(`/app/bookings/${b._id}`)}
+        emptyIcon={Briefcase}
+        emptyTitle={loadError ? "Bookings unavailable" : searchQuery || filterType !== "all" ? "No matching bookings" : "No bookings yet"}
+        emptyDescription={loadError ? "Check the connection and try again." : "Create a booking or adjust your search and filters."}
+      />
 
       {/* NEW / EDIT BOOKING DIALOG */}
       <Dialog
@@ -665,7 +550,8 @@ export default function Bookings() {
           setShowForm(open);
           if (!open) setEditingBooking(null);
         }}
-        title={editingBooking ? "Edit Trip" : "New Trip"}
+        title={editingBooking ? "Edit Booking" : "New Booking"}
+        size="lg"
         footer={
           <Button fullWidth loading={isSubmitting} onPress={handleSubmit(onSubmit)}>
             {editingBooking ? "Save Changes" : "Create Booking"}
@@ -673,48 +559,37 @@ export default function Bookings() {
         }
       >
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          <TextInput label="Trip Name" placeholder="e.g. Dubai Family Trip" error={errors.name?.message} {...register("name")} />
-          <TextInput label="Customer Name" placeholder="e.g. Rahul Sharma" error={errors.clientName?.message} {...register("clientName")} />
-          <TextInput label="Invoice Number" placeholder="Optional" {...register("invoiceNumber")} />
-          <div className="grid grid-cols-2 gap-3">
-            <TextInput label="Invoice Amount" type="number" placeholder="0.00" error={errors.totalClientPayment?.message} {...register("totalClientPayment")} />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <TextInput label="Trip Name" placeholder="e.g. Dubai Family Trip" error={errors.name?.message} {...register("name")} />
+            <TextInput label="Customer Name" placeholder="Customer's full name" error={errors.clientName?.message} {...register("clientName")} />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <TextInput label="Invoice Number" placeholder="Optional" {...register("invoiceNumber")} />
             <TextInput label="Booking Date" type="date" error={errors.date?.message} {...register("date")} />
           </div>
           <div className="grid grid-cols-2 gap-3">
+            <TextInput label="Invoice Amount" type="number" placeholder="0.00" error={errors.totalClientPayment?.message} {...register("totalClientPayment")} />
             <TextInput label="Amount Received" type="number" placeholder="0.00" error={errors.clientPaidAmount?.message} {...register("clientPaidAmount")} />
-            <TextInput label="Pending Amount" value={formatMoney(pendingAmount)} disabled readOnly />
           </div>
           <div className="grid grid-cols-2 gap-3">
-            <Controller
-              control={control}
-              name="paymentMode"
-              render={({ field }) => (
-                <Select label="Payment Mode / Received In" value={field.value} onChange={field.onChange} options={PAYMENT_MODE_OPTIONS} placeholder="Select mode" />
-              )}
-            />
+            <TextInput label="Pending Amount" value={formatMoney(pendingAmount)} disabled readOnly />
+            <Controller control={control} name="paymentStatus" render={({field}) => <Select label="Payment Status" value={field.value} onChange={field.onChange}
+              options={[{value:"pending",label:"Pending"},{value:"partial",label:"Partial"},{value:"paid",label:"Paid"}]} />} />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <Controller control={control} name="paymentMode" render={({field}) => <Select label="Payment Mode" value={field.value} onChange={field.onChange} options={PAYMENT_MODE_OPTIONS} placeholder="Select mode" />} />
             <TextInput label="Payment Date" type="date" {...register("paymentDate")} />
           </div>
-          <Controller
-            control={control}
-            name="paymentStatus"
-            render={({ field }) => (
-              <Select
-                label="Payment Status"
-                value={field.value}
-                onChange={field.onChange}
-                options={[
-                  { value: "pending", label: "Pending" },
-                  { value: "partial", label: "Partial" },
-                  { value: "paid", label: "Paid" },
-                ]}
-              />
-            )}
-          />
-          <div className="grid grid-cols-2 gap-3">
-            <TextInput label="Bank Name" placeholder="Optional" {...register("bankName")} />
-            <TextInput label="Payment Reference" placeholder="Cheque no. / UTR (optional)" {...register("paymentReference")} />
-          </div>
-          <TextInput label="Remarks / Notes" placeholder="Optional notes" {...register("remarks")} />
+          <details className="form-section">
+            <summary>Bank details & notes</summary>
+            <div className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <TextInput label="Bank Name" placeholder="Optional" {...register("bankName")} />
+                <TextInput label="Payment Reference" placeholder="Cheque no. / UTR (optional)" {...register("paymentReference")} />
+              </div>
+              <TextInput label="Remarks / Notes" placeholder="Optional notes" {...register("remarks")} />
+            </div>
+          </details>
         </form>
       </Dialog>
 

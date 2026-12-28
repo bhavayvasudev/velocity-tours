@@ -1,23 +1,6 @@
-// Renders the raw `badge`/`badge--*` utility classes from @heroui/styles
-// directly instead of going through @heroui/react's <Badge>, because that
-// component always applies a `placement` variant (default "top-right") that
-// forces `position: absolute`. It's built for notification dots anchored to
-// an avatar/icon, not standalone status pills, and with no positioned
-// ancestor it escapes to the viewport's top-right corner. Using the static
-// classes keeps the identical look while staying in normal flex/grid flow.
-const SIZE_CLASS = { sm: "badge--sm", md: "badge--md", lg: "badge--lg" };
-const VARIANT_CLASS = { primary: "badge--primary", secondary: "badge--secondary", soft: "badge--soft" };
-const COLOR_CLASS = { accent: "badge--accent", default: "badge--default", success: "badge--success", warning: "badge--warning", danger: "badge--danger" };
-
-export default function Badge({ color = "default", variant = "soft", size = "md", className = "", children, ...rest }) {
-  const classes = ["badge", "whitespace-nowrap", SIZE_CLASS[size], VARIANT_CLASS[variant], COLOR_CLASS[color], className]
-    .filter(Boolean)
-    .join(" ");
-  return (
-    <span className={classes} {...rest}>
-      <span className="badge__label">{children}</span>
-    </span>
-  );
+// Compact inline status indicators, shared by record lists and ledgers.
+export default function Badge({ color = "default", variant: _variant, size: _size, className = "", children, ...rest }) {
+  return <span className={`app-status ${className}`} data-color={color} data-variant={_variant} data-size={_size} {...rest}>{children}</span>;
 }
 
 /**

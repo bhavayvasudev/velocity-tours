@@ -185,6 +185,7 @@ export function gstCenterData(bookings, expenses) {
   const input = expenses.reduce((sum, e) => sum + (e.inputGst || 0), 0);
   const inputCgst = expenses.reduce((sum, e) => sum + (e.inputCgst || 0), 0);
   const inputSgst = expenses.reduce((sum, e) => sum + (e.inputSgst || 0), 0);
+  const inputIgst = expenses.reduce((sum, e) => sum + (e.inputIgst || 0), 0);
   const netGst = output - input;
   return {
     output,
@@ -193,6 +194,7 @@ export function gstCenterData(bookings, expenses) {
     input,
     inputCgst,
     inputSgst,
+    inputIgst,
     netGst,
     payable: Math.max(netGst, 0),
     credit: Math.max(-netGst, 0),

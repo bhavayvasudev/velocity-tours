@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Users, Download } from "lucide-react";
-import { API_URL as BASE_API_URL, authHeaders } from "../lib/api";
+import { API_URL as BASE_API_URL, authHeaders, apiFetch } from "../lib/api";
 import { exportLedger } from "../lib/excelExport";
 import PageHeader from "./ui/PageHeader";
 import Button from "./ui/Button";
@@ -29,7 +29,7 @@ export default function CustomerLedger() {
     const fetchCustomers = async () => {
       try {
         setLoading(true);
-        const res = await fetch(`${API_URL}/customers`, { headers: authHeaders() });
+        const res = await apiFetch(`${API_URL}/customers`, { headers: authHeaders() });
         if (res.ok) setCustomers(await res.json());
       } catch (err) {
         console.error("Error fetching customers:", err);
@@ -114,17 +114,16 @@ export default function CustomerLedger() {
   if (loading) return <BookingsLoader message="Loading customer ledger..." />;
 
   return (
-    <div className="p-6 md:p-10 xl:px-14 space-y-8 pb-24">
+    <div className="app-page">
       <PageHeader
-        title="Customer Ledger"
-        subtitle="Every client's running balance and payment history, across all bookings."
-        actions={<Button variant="outline" icon={Download} onPress={handleExport}>Export</Button>}
+        title="Customers"
+        actions={<Button variant="outline" icon={Download} requiresData onPress={handleExport}>Export</Button>}
       />
 
-      <div className="flex flex-col sm:flex-row gap-4 sm:items-center justify-between">
+      <div className="workspace-toolbar">
         <FilterBar label="Status:">
           <Select
-            value={statusFilter}
+            ariaLabel="Payment status filter" value={statusFilter}
             onChange={setStatusFilter}
             options={[
               { value: "all", label: "All" },

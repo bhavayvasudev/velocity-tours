@@ -1,29 +1,28 @@
-import { Input as HeroInput, TextArea as HeroTextArea, Label } from "@heroui/react";
+import { useId } from "react";
 
-/**
- * Form-field wrappers driven by plain props (not React Aria's isInvalid/
- * FieldError context) so they slot straight into React Hook Form's
- * `register()` / `Controller` without extra glue: value+onChange in,
- * error string out, styled consistently either way.
- */
-export function TextInput({ label, error, hint, className = "", inputClassName = "", ...rest }) {
+export function TextInput({ label, error, hint, className = "", inputClassName = "", id, ...rest }) {
+  const generatedId = useId();
+  const fieldId = id || generatedId;
+  const descriptionId = `${fieldId}-description`;
   return (
-    <div className={`flex flex-col gap-1 ${className}`}>
-      {label && <Label className="text-xs font-bold text-[var(--color-text-muted)] uppercase">{label}</Label>}
-      <HeroInput fullWidth aria-label={label} className={inputClassName} {...rest} />
-      {hint && !error && <p className="text-[11px] text-[var(--color-text-muted)]">{hint}</p>}
-      {error && <p className="text-xs font-medium text-[var(--color-danger)]">{error}</p>}
+    <div className={`flex flex-col gap-1.5 ${className}`}>
+      {label && <label htmlFor={fieldId} className="field-label">{label}</label>}
+      <input id={fieldId} aria-label={label} aria-invalid={!!error} aria-describedby={error || hint ? descriptionId : undefined} step={rest.type === "number" ? "any" : undefined}
+        className={`app-input w-full border border-[var(--field-border)] bg-[var(--field-background)] px-3 py-2 text-[var(--field-foreground)] outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 disabled:opacity-60 ${inputClassName}`} {...rest} />
+      {(error || hint) && <p id={descriptionId} role={error ? "alert" : undefined} className={`text-xs ${error ? "text-[var(--color-danger)]" : "text-[var(--color-text-muted)]"}`}>{error || hint}</p>}
     </div>
   );
 }
 
-export function TextAreaField({ label, error, hint, className = "", ...rest }) {
+export function TextAreaField({ label, error, hint, className = "", id, ...rest }) {
+  const generatedId = useId();
+  const fieldId = id || generatedId;
   return (
-    <div className={`flex flex-col gap-1 ${className}`}>
-      {label && <Label className="text-xs font-bold text-[var(--color-text-muted)] uppercase">{label}</Label>}
-      <HeroTextArea fullWidth aria-label={label} {...rest} />
-      {hint && !error && <p className="text-[11px] text-[var(--color-text-muted)]">{hint}</p>}
-      {error && <p className="text-xs font-medium text-[var(--color-danger)]">{error}</p>}
+    <div className={`flex flex-col gap-1.5 ${className}`}>
+      {label && <label htmlFor={fieldId} className="field-label">{label}</label>}
+      <textarea id={fieldId} aria-label={label} aria-invalid={!!error} aria-describedby={error || hint ? `${fieldId}-description` : undefined}
+        className="app-input min-h-20 w-full resize-y border border-[var(--field-border)] bg-[var(--field-background)] px-3 py-2 text-[var(--field-foreground)] outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15" {...rest} />
+      {(error || hint) && <p id={`${fieldId}-description`} role={error ? "alert" : undefined} className={`text-xs ${error ? "text-[var(--color-danger)]" : "text-[var(--color-text-muted)]"}`}>{error || hint}</p>}
     </div>
   );
 }

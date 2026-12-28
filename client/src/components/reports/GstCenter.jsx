@@ -22,11 +22,12 @@ export default function GstCenter({ gst, gstDays, gstDueDate, periodLabel }) {
         <p>Output GST is estimated from the 18% GST already assumed inclusive in invoice amounts (9% CGST + 9% SGST) for {periodLabel}. Input GST is the actual GST recorded on each vendor bill. Confirm with your CA before filing.</p>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-5">
+      <div className="financial-summary summary-three">
         <StatWidget title="Output GST" value={formatMoney(gst.output)} subtext="Collected on client revenue" icon={TrendingUp} tone="blue" />
         <StatWidget title="Input GST" value={formatMoney(gst.input)} subtext="Paid on vendor bills" icon={TrendingDown} tone="orange" />
         <StatWidget title="Net CGST" value={formatMoney(gst.outputCgst - gst.inputCgst)} subtext="Output CGST minus input CGST" icon={Scale} tone="slate" />
         <StatWidget title="Net SGST" value={formatMoney(gst.outputSgst - gst.inputSgst)} subtext="Output SGST minus input SGST" icon={Scale} tone="slate" />
+        <StatWidget title="Input IGST" value={formatMoney(gst.inputIgst)} subtext="From inter-state vendor bills" icon={TrendingDown} tone="orange" />
         <StatWidget
           title="Net GST Payable"
           value={formatMoney(gst.payable)}
@@ -36,7 +37,7 @@ export default function GstCenter({ gst, gstDays, gstDueDate, periodLabel }) {
         />
       </div>
 
-      <div className="flex items-center gap-3 rounded-[28px] border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-6 shadow-[var(--shadow-soft)]">
+      <div className="flex items-center gap-3 rounded-[18px] border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-6 shadow-[var(--shadow-soft)]">
         <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${gstDays <= 3 ? "bg-red-50 text-red-600 dark:bg-red-900/20" : "bg-amber-50 text-amber-600 dark:bg-amber-900/20"}`}>
           <Clock size={20} />
         </span>

@@ -7,7 +7,7 @@ const userSchema = new mongoose.Schema(
     // Google OAuth is the only login method now. This field is never set for
     // new accounts; it stays optional (unrequired) only so pre-migration
     // documents that still carry a hashed password remain valid to load.
-    password: { type: String },
+    password: { type: String, select: false },
     googleId: { type: String, unique: true, sparse: true },
     role: { type: String, default: "staff" }
   },

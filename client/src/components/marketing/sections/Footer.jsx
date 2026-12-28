@@ -10,8 +10,8 @@ export default function Footer() {
         <p className="text-xs text-slate-400">
           &copy; {new Date().getFullYear()} Velocity Tours & Travel Pvt. Ltd. Internal operations platform.
         </p>
-        <Link to="/login" className="text-xs font-semibold text-blue-600 hover:underline">
-          Staff Sign In
+        <Link to="/app" className="text-xs font-semibold text-blue-600 hover:underline">
+          Open Dashboard
         </Link>
       </div>
     </footer>

@@ -1,3 +1,4 @@
+import { useNotice } from "./ui/NoticeProvider";
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useForm, Controller } from "react-hook-form";
@@ -5,7 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, Cell } from "recharts";
 import { Plus, Wallet, ArrowDownCircle, ArrowUpCircle, Landmark, Download, Edit2, Trash2 } from "lucide-react";
-import { API_URL as BASE_API_URL, authHeaders } from "../lib/api";
+import { API_URL as BASE_API_URL, authHeaders, apiFetch } from "../lib/api";
 import { exportLedger } from "../lib/excelExport";
 import PageHeader from "./ui/PageHeader";
 import Button from "./ui/Button";
@@ -51,6 +52,7 @@ const emptyDefaults = {
 };
 
 export default function CashManagement() {
+  const notify = useNotice();
   const location = useLocation();
   const navigate = useNavigate();
   const [entries, setEntries] = useState([]);
@@ -74,8 +76,8 @@ export default function CashManagement() {
     try {
       setLoading(true);
       const [entriesRes, summaryRes] = await Promise.all([
-        fetch(`${API_URL}/cash`, { headers: authHeaders() }),
-        fetch(`${API_URL}/cash/summary`, { headers: authHeaders() }),
+        apiFetch(`${API_URL}/cash`, { headers: authHeaders() }),
+        apiFetch(`${API_URL}/cash/summary`, { headers: authHeaders() }),
       ]);
       if (entriesRes.ok) setEntries(await entriesRes.json());
       if (summaryRes.ok) setSummary(await summaryRes.json());
@@ -151,12 +153,12 @@ export default function CashManagement() {
   const onSubmit = async (values) => {
     try {
       const url = editingId ? `${API_URL}/cash/${editingId}` : `${API_URL}/cash`;
-      const res = await fetch(url, {
+      const res = await apiFetch(url, {
         method: editingId ? "PUT" : "POST",
         headers: authHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify(values),
       });
-      if (!res.ok) return;
+      if (!res.ok) { notify("This action could not be completed. Check your connection and try again."); return; }
       setShowForm(false);
       reset(emptyDefaults);
       fetchAll();
@@ -167,7 +169,7 @@ export default function CashManagement() {
 
   const handleDelete = async (id) => {
     if (!window.confirm("Delete this cash entry?")) return;
-    await fetch(`${API_URL}/cash/${id}`, { method: "DELETE", headers: authHeaders() });
+    await apiFetch(`${API_URL}/cash/${id}`, { method: "DELETE", headers: authHeaders() });
     fetchAll();
   };
 
@@ -243,10 +245,10 @@ export default function CashManagement() {
       enableSorting: false,
       cell: ({ row }) => (
         <div className="flex gap-1 justify-end">
-          <button onClick={() => openEdit(row.original)} className="p-1.5 rounded-lg text-slate-400 hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-slate-700 transition-colors">
+          <button aria-label="Edit cash entry" onClick={() => openEdit(row.original)} className="p-1.5 rounded-lg text-slate-400 hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-slate-700 transition-colors">
             <Edit2 size={14} />
           </button>
-          <button onClick={() => handleDelete(row.original._id)} className="p-1.5 rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-slate-700 transition-colors">
+          <button aria-label="Delete cash entry" onClick={() => handleDelete(row.original._id)} className="p-1.5 rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-slate-700 transition-colors">
             <Trash2 size={14} />
           </button>
         </div>
@@ -258,20 +260,19 @@ export default function CashManagement() {
   if (loading) return <BookingsLoader message="Loading cash ledger..." />;
 
   return (
-    <div className="p-6 md:p-10 xl:px-14 space-y-8 pb-24">
+    <div className="app-page">
       <PageHeader
         title="Cash Management"
-        subtitle="What's been received, deposited and given to vendors in cash."
         actions={
           <>
-            <Button variant="outline" icon={Download} onPress={handleExport}>Export</Button>
+            <Button variant="outline" icon={Download} requiresData onPress={handleExport}>Export</Button>
             <Button icon={Plus} onPress={openCreate}>Add Cash Entry</Button>
           </>
         }
       />
 
       {summary && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="financial-summary">
           <StatWidget title="Cash Received" value={formatMoney(summary.totalReceived)} subtext="Lifetime" icon={ArrowDownCircle} tone="emerald" />
           <StatWidget title="Cash Deposited" value={formatMoney(summary.totalDeposited)} subtext="Into bank" icon={Landmark} tone="blue" />
           <StatWidget title="Cash Withdrawn / Given" value={formatMoney(summary.totalWithdrawn)} subtext="To vendors / office use" icon={ArrowUpCircle} tone="orange" />
@@ -295,10 +296,10 @@ export default function CashManagement() {
         </ChartCard>
       )}
 
-      <div className="flex flex-col xl:flex-row gap-4 justify-between xl:items-center">
+      <div className="workspace-toolbar">
         <FilterBar label="Type:">
           <Select
-            value={typeFilter}
+            ariaLabel="Cash entry type" value={typeFilter}
             onChange={setTypeFilter}
             options={[
               { value: "all", label: "All" },

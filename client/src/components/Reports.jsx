@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   LayoutGrid,
@@ -13,7 +13,7 @@ import {
   Trophy,
 } from "lucide-react";
 import { AreaChart, Area, BarChart, Bar, Cell, XAxis, YAxis, Tooltip, CartesianGrid } from "recharts";
-import { API_URL as BASE_API_URL, authHeaders } from "../lib/api";
+import { API_URL as BASE_API_URL, authHeaders, apiFetch } from "../lib/api";
 import {
   buildTrendData,
   topByClient,
@@ -39,6 +39,8 @@ import Button from "./ui/Button";
 import ChartCard from "./ui/ChartCard";
 import DataTable from "./ui/DataTable";
 import BookingsLoader from "./BookingsLoader";
+import EmptyState from "./ui/EmptyState";
+import { useAuth } from "../context/AuthContext";
 import KpiCard from "./reports/KpiCard";
 import MonthlyTimeline from "./reports/MonthlyTimeline";
 import CashFlowDiagram from "./reports/CashFlowDiagram";
@@ -67,6 +69,7 @@ const formatMoney = (amount) =>
 
 export default function Reports() {
   const navigate = useNavigate();
+  const { sessionError } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const activeTab = searchParams.get("tab") || "overview";
   const setActiveTab = (tab) => setSearchParams(tab === "overview" ? {} : { tab });
@@ -97,8 +100,8 @@ export default function Reports() {
       try {
         setLoading(true);
         const [bookingsRes, expensesRes] = await Promise.all([
-          fetch(`${API_URL}/bookings`, { headers: authHeaders() }),
-          fetch(`${API_URL}/expenses`, { headers: authHeaders() }),
+          apiFetch(`${API_URL}/bookings`, { headers: authHeaders() }),
+          apiFetch(`${API_URL}/expenses`, { headers: authHeaders() }),
         ]);
         if (bookingsRes.ok) setAllBookings(await bookingsRes.json());
         if (expensesRes.ok) setAllExpenses(await expensesRes.json());
@@ -116,8 +119,8 @@ export default function Reports() {
       try {
         setSecondaryLoading(true);
         const [customersRes, vendorsRes] = await Promise.all([
-          fetch(`${API_URL}/customers`, { headers: authHeaders() }),
-          fetch(`${API_URL}/vendors`, { headers: authHeaders() }),
+          apiFetch(`${API_URL}/customers`, { headers: authHeaders() }),
+          apiFetch(`${API_URL}/vendors`, { headers: authHeaders() }),
         ]);
         if (customersRes.ok) setCustomers(await customersRes.json());
         if (vendorsRes.ok) setVendors(await vendorsRes.json());
@@ -160,7 +163,7 @@ export default function Reports() {
     [allExpenses, bookingById, filters.vendor, filters.bookingType, filters.customer]
   );
 
-  const inPeriod = (dateStr) => {
+  const inPeriod = useCallback((dateStr) => {
     if (filters.periodType === "all") return true;
     const d = new Date(dateStr);
     const m = d.getMonth();
@@ -178,16 +181,16 @@ export default function Reports() {
       return m >= start && m <= end && y === fy;
     }
     return true;
-  };
+  }, [filters.periodType, filters.month, filters.year, filters.quarter]);
 
-  const filteredBookings = useMemo(() => nonTimeBookings.filter((b) => inPeriod(b.date)), [nonTimeBookings, filters.periodType, filters.year, filters.month, filters.quarter]);
+  const filteredBookings = useMemo(() => nonTimeBookings.filter((b) => inPeriod(b.date)), [nonTimeBookings, inPeriod]);
   const filteredExpenses = useMemo(
     () =>
       nonTimeExpenses.filter((e) => {
         const booking = bookingById.get(e.bookingId);
         return inPeriod(booking ? booking.date : e.billDate || e.date);
       }),
-    [nonTimeExpenses, bookingById, filters.periodType, filters.year, filters.month, filters.quarter]
+    [nonTimeExpenses, bookingById, inPeriod]
   );
 
   const periodLabel = useMemo(() => {
@@ -234,36 +237,6 @@ export default function Reports() {
     }
     return list;
   }, [comparison, categoryProfit, categoryExpense, topClients, topVendors, collectionRate]);
-
-  const aiPrompts = useMemo(
-    () => [
-      {
-        label: "Explain this month's business.",
-        context: `Revenue: ${formatMoney(comparison.thisMonth.revenue)}. Expenses: ${formatMoney(comparison.thisMonth.expenses)}. Net profit: ${formatMoney(comparison.thisMonth.profit)}. Top customer: ${topClients[0]?.name || "none"}. Top vendor: ${topVendors[0]?.name || "none"}.`,
-      },
-      {
-        label: "Why did profit decrease?",
-        context: `Revenue: ${formatMoney(comparison.thisMonth.revenue)} (${comparison.revenueDeltaPct !== null ? comparison.revenueDeltaPct.toFixed(0) + "% vs last month" : "no prior month"}). Expenses: ${formatMoney(comparison.thisMonth.expenses)} (${comparison.expensesDeltaPct !== null ? comparison.expensesDeltaPct.toFixed(0) + "% vs last month" : "no prior month"}). Largest expense category: ${categoryExpense[0]?.category || "n/a"} at ${formatMoney(categoryExpense[0]?.total || 0)}.`,
-      },
-      {
-        label: "Which customers are paying late?",
-        context: upcoming.pendingCustomers.length > 0
-          ? `Customers with outstanding balances: ${upcoming.pendingCustomers.slice(0, 5).map((c) => `${c.clientName} owes ${formatMoney(c.pending)}`).join("; ")}.`
-          : "No customers currently owe money.",
-      },
-      {
-        label: "Where can I save money?",
-        context: categoryExpense.length > 0
-          ? `Vendor spend by category: ${categoryExpense.map((c) => `${c.category} ${formatMoney(c.total)}`).join(", ")}. Top vendor: ${topVendors[0]?.name || "none"} at ${formatMoney(topVendors[0]?.spend || 0)}.`
-          : "No vendor bills recorded yet.",
-      },
-    ],
-    [comparison, topClients, topVendors, categoryExpense, upcoming]
-  );
-
-  const askAi = (item) => {
-    window.dispatchEvent(new CustomEvent("velocity:ask-ai", { detail: { prompt: `${item.label} Here is the real data from the Reports page: ${item.context}` } }));
-  };
 
   const moneyIn = useMemo(() => filteredBookings.reduce((sum, b) => sum + (b.clientPaidAmount || 0), 0), [filteredBookings]);
   const moneyOut = useMemo(() => filteredExpenses.reduce((sum, e) => sum + (e.paidAmount || 0), 0), [filteredExpenses]);
@@ -316,7 +289,7 @@ export default function Reports() {
   const handleExportWorkbook = async () => {
     setIsExportingWorkbook(true);
     try {
-      const res = await fetch(`${API_URL}/cash`, { headers: authHeaders() });
+      const res = await apiFetch(`${API_URL}/cash`, { headers: authHeaders() });
       const entries = res.ok ? await res.json() : [];
       let balance = 0;
       const cashRows = [...entries]
@@ -349,26 +322,23 @@ export default function Reports() {
   if (loading) return <BookingsLoader message="Building your Finance & Insights workspace..." />;
 
   return (
-    <div className="p-6 md:p-10 xl:px-14 space-y-8 pb-24">
+    <div className="app-page">
       <PageHeader
-        title="Finance & Insights"
-        subtitle="How much you earned, spent, owe and are owed."
+        title="Reports"
         actions={
-          <Button icon={isExportingWorkbook ? Loader2 : Download} disabled={isExportingWorkbook} onPress={handleExportWorkbook}>
-            Export Monthly Workbook
+          <Button icon={isExportingWorkbook ? Loader2 : Download} disabled={isExportingWorkbook} requiresData onPress={handleExportWorkbook}>
+            Export Workbook
           </Button>
         }
       />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex gap-1.5 overflow-x-auto rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-1.5 shadow-[var(--shadow-soft)]">
+        <div className="report-tabs" role="group" aria-label="Report sections">
           {TABS.map((t) => (
             <button
               key={t.key}
               onClick={() => setActiveTab(t.key)}
-              className={`flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold whitespace-nowrap transition-colors ${
-                activeTab === t.key ? "bg-blue-600 text-white" : "text-slate-500 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-700/40"
-              }`}
+              aria-pressed={activeTab === t.key}
             >
               <t.icon size={15} /> {t.label}
             </button>
@@ -378,12 +348,14 @@ export default function Reports() {
 
       <ReportFilterBar filters={filters} setFilters={setFilters} yearOptions={yearOptions} customerOptions={customerOptions} vendorOptions={vendorOptions} paymentModeOptions={paymentModeOptions} />
 
+      {sessionError && activeTab !== "overview" && <div className="workspace-panel"><EmptyState title="Reports unavailable" description="Reconnect to view this report." /></div>}
+
       {activeTab === "overview" && (
         <div className="space-y-8">
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
-            <KpiCard label="Revenue" value={formatMoney(comparison.thisMonth.revenue)} deltaPct={comparison.revenueDeltaPct} sparkline={trendData.map((t) => t.revenue)} icon={TrendingUp} tone="blue" />
-            <KpiCard label="Expenses" value={formatMoney(comparison.thisMonth.expenses)} deltaPct={comparison.expensesDeltaPct} sparkline={trendData.map((t) => t.expenses)} icon={Receipt} tone="amber" />
-            <KpiCard label="Net Profit" value={formatMoney(comparison.thisMonth.profit)} deltaPct={comparison.profitDeltaPct} sparkline={trendData.map((t) => t.profit)} icon={Wallet} tone={comparison.thisMonth.profit >= 0 ? "emerald" : "red"} />
+          <div className="financial-summary">
+            <KpiCard label="Monthly revenue" value={formatMoney(comparison.thisMonth.revenue)} deltaPct={comparison.revenueDeltaPct} sparkline={trendData.map((t) => t.revenue)} icon={TrendingUp} tone="blue" />
+            <KpiCard label="Monthly expenses" value={formatMoney(comparison.thisMonth.expenses)} deltaPct={comparison.expensesDeltaPct} sparkline={trendData.map((t) => t.expenses)} icon={Receipt} tone="amber" />
+            <KpiCard label="Monthly profit" value={formatMoney(comparison.thisMonth.profit)} deltaPct={comparison.profitDeltaPct} sparkline={trendData.map((t) => t.profit)} icon={Wallet} tone={comparison.thisMonth.profit >= 0 ? "emerald" : "red"} />
             <KpiCard
               label="Outstanding Amount"
               value={formatMoney(outstandingNow)}
@@ -395,9 +367,13 @@ export default function Reports() {
             />
           </div>
 
+          {sessionError ? <div className="workspace-panel"><EmptyState title="Reports unavailable" description="Reconnect to view your financial reports." /></div> : (
+            <details className="report-section-disclosure">
+              <summary>Business insights, cash flow & monthly history</summary>
+              <div className="space-y-6">
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
             <div className="lg:col-span-2">
-              <InsightsPanel insights={insights} aiPrompts={aiPrompts} onAskAi={askAi} />
+              <InsightsPanel insights={insights} />
             </div>
             <div className="lg:col-span-1">
               <CashFlowDiagram moneyIn={moneyIn} moneyOut={moneyOut} />
@@ -428,10 +404,14 @@ export default function Reports() {
               onViewAll={() => setActiveTab("expenses")}
             />
           </div>
+
+              </div>
+            </details>
+          )}
         </div>
       )}
 
-      {activeTab === "revenue" && (
+      {!sessionError && activeTab === "revenue" && (
         <div className="space-y-8">
           <ChartCard title="Revenue Over Time" subtitle="Last 12 months with activity" height={280} empty={trendData.length === 0} emptyIcon={TrendingUp} emptyDescription="Add a booking to see revenue trend.">
             <AreaChart data={trendData}>
@@ -493,7 +473,7 @@ export default function Reports() {
         </div>
       )}
 
-      {activeTab === "expenses" && (
+      {!sessionError && activeTab === "expenses" && (
         <div className="space-y-8">
           <ChartCard title="Expenses Over Time" subtitle="Last 12 months with activity" height={280} empty={trendData.length === 0} emptyIcon={Receipt} emptyDescription="Add a vendor bill to see expense trend.">
             <AreaChart data={trendData}>
@@ -551,11 +531,11 @@ export default function Reports() {
         </div>
       )}
 
-      {activeTab === "gst" && (
+      {!sessionError && activeTab === "gst" && (
         <GstCenter gst={gst} gstDays={upcoming.gstDays} gstDueDate={upcoming.gstDueDate} periodLabel={periodLabel} />
       )}
 
-      {activeTab === "payments" && (
+      {!sessionError && activeTab === "payments" && (
         <div className="space-y-8">
           <ChartCard title="Payment Methods" subtitle="Revenue by how it was received" height={Math.max(220, paymentMethodData.length * 46)} empty={paymentMethodData.length === 0} emptyIcon={Wallet} emptyDescription="Add a booking's payment mode to see the split.">
             <BarChart data={paymentMethodData} layout="vertical" margin={{ left: 8 }}>

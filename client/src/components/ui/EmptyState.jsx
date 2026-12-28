@@ -1,18 +1,16 @@
-import { EmptyState as HeroEmptyState } from "@heroui/react";
+import { CloudOff } from "lucide-react";
+import { useAuth } from "../../context/AuthContext";
 
-export default function EmptyState({ icon: Icon, title, description, action, className = "" }) {
+export default function EmptyState({ icon: Icon, title, description, action, className = "", ignoreSessionError = false }) {
+  const { sessionError } = useAuth();
+  const unavailable = !ignoreSessionError && !!sessionError;
+  const DisplayIcon = unavailable ? CloudOff : Icon;
   return (
-    <HeroEmptyState className={`py-16 ${className}`}>
-      {Icon && (
-        <div className="w-16 h-16 rounded-full bg-[var(--color-surface-muted)] flex items-center justify-center mb-4 mx-auto text-[var(--color-text-muted)]">
-          <Icon size={28} />
-        </div>
-      )}
-      <p className="text-lg font-semibold text-center">{title}</p>
-      {description && (
-        <p className="text-sm text-[var(--color-text-muted)] text-center mt-1">{description}</p>
-      )}
-      {action && <div className="mt-5 flex justify-center">{action}</div>}
-    </HeroEmptyState>
+    <div className={`app-empty ${className}`} role="status">
+      {DisplayIcon && <DisplayIcon size={26} className="app-empty-icon" aria-hidden="true" />}
+      <h3>{unavailable ? "Records unavailable" : title}</h3>
+      <p>{unavailable ? "Your business records will appear when the connection is restored." : description}</p>
+      {action && !unavailable && <div className="mt-4">{action}</div>}
+    </div>
   );
 }

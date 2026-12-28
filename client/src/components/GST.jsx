@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Download, TrendingUp, TrendingDown, Scale, Info } from "lucide-react";
-import { API_URL as BASE_API_URL, authHeaders } from "../lib/api";
+import { API_URL as BASE_API_URL, authHeaders, apiFetch } from "../lib/api";
 import { taxComponents } from "../lib/gst";
 import { exportWorkbook } from "../lib/excelExport";
 import PageHeader from "./ui/PageHeader";
@@ -9,6 +9,7 @@ import Select from "./ui/Select";
 import StatWidget from "./ui/StatWidget";
 import FilterBar from "./ui/FilterBar";
 import BookingsLoader from "./BookingsLoader";
+import DataTable from "./ui/DataTable";
 
 const API_URL = `${BASE_API_URL}/api`;
 
@@ -24,6 +25,7 @@ export default function GST() {
   const [bookings, setBookings] = useState([]);
   const [expenses, setExpenses] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [activeLedger, setActiveLedger] = useState("output");
 
   const [filterType, setFilterType] = useState("monthly");
   const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
@@ -35,8 +37,8 @@ export default function GST() {
       try {
         setLoading(true);
         const [bookingsRes, expensesRes] = await Promise.all([
-          fetch(`${API_URL}/bookings`, { headers: authHeaders() }),
-          fetch(`${API_URL}/expenses`, { headers: authHeaders() }),
+          apiFetch(`${API_URL}/bookings`, { headers: authHeaders() }),
+          apiFetch(`${API_URL}/expenses`, { headers: authHeaders() }),
         ]);
         if (bookingsRes.ok) setBookings(await bookingsRes.json());
         if (expensesRes.ok) setExpenses(await expensesRes.json());
@@ -49,7 +51,7 @@ export default function GST() {
     load();
   }, []);
 
-  const inPeriod = (dateStr) => {
+  const inPeriod = useCallback((dateStr) => {
     if (filterType === "all") return true;
     const d = new Date(dateStr);
     const m = d.getMonth(), y = d.getFullYear();
@@ -66,11 +68,11 @@ export default function GST() {
       return m >= start && m <= end && y === fy;
     }
     return true;
-  };
+  }, [filterType, selectedYear, selectedMonth, selectedQuarter]);
 
   // --- OUTPUT GST — collected on client invoices/bookings. Unchanged from
   // the original implementation. ---
-  const filteredBookings = useMemo(() => bookings.filter((b) => inPeriod(b.date)), [bookings, filterType, selectedYear, selectedMonth, selectedQuarter]);
+  const filteredBookings = useMemo(() => bookings.filter((b) => inPeriod(b.date)), [bookings, inPeriod]);
 
   const invoiceRows = useMemo(
     () => filteredBookings.map((b) => ({ ...b, tax: taxComponents(b.totalClientPayment) })),
@@ -84,12 +86,13 @@ export default function GST() {
   // --- INPUT GST — recorded directly on each vendor bill, not derived. ---
   const filteredExpenses = useMemo(
     () => expenses.filter((e) => inPeriod(e.billDate || e.date)),
-    [expenses, filterType, selectedYear, selectedMonth, selectedQuarter]
+    [expenses, inPeriod]
   );
 
   const inputGst = filteredExpenses.reduce((sum, e) => sum + (e.inputGst || 0), 0);
   const inputCgst = filteredExpenses.reduce((sum, e) => sum + (e.inputCgst || 0), 0);
   const inputSgst = filteredExpenses.reduce((sum, e) => sum + (e.inputSgst || 0), 0);
+  const inputIgst = filteredExpenses.reduce((sum, e) => sum + (e.inputIgst || 0), 0);
 
   // --- NET POSITION ---
   const netGst = outputGst - inputGst;
@@ -125,13 +128,15 @@ export default function GST() {
           { key: "billNumber", header: "Bill No", value: (r) => r.billNumber || "" },
           { key: "vendorName", header: "Vendor" },
           { key: "date", header: "Date", value: (r) => new Date(r.billDate || r.date).toLocaleDateString("en-IN") },
+          { key: "baseAmount", header: "Base Amount", align: "right", currency: true, value: (r) => r.baseAmount || 0 },
           { key: "amount", header: "Vendor Amount", align: "right", currency: true },
-          { key: "inputGst", header: "Input GST", align: "right", currency: true, value: (r) => r.inputGst || 0 },
           { key: "inputCgst", header: "Input CGST", align: "right", currency: true, value: (r) => r.inputCgst || 0 },
           { key: "inputSgst", header: "Input SGST", align: "right", currency: true, value: (r) => r.inputSgst || 0 },
+          { key: "inputIgst", header: "Input IGST", align: "right", currency: true, value: (r) => r.inputIgst || 0 },
+          { key: "inputGst", header: "Input GST", align: "right", currency: true, value: (r) => r.inputGst || 0 },
         ],
         rows: filteredExpenses,
-        totalsColumns: ["amount", "inputGst", "inputCgst", "inputSgst"],
+        totalsColumns: ["baseAmount", "amount", "inputGst", "inputCgst", "inputSgst", "inputIgst"],
       },
       {
         sheetName: "Summary",
@@ -147,6 +152,7 @@ export default function GST() {
           { metric: "Input GST", value: inputGst },
           { metric: "Input CGST", value: inputCgst },
           { metric: "Input SGST", value: inputSgst },
+          { metric: "Input IGST", value: inputIgst },
           { metric: "Net GST (Output − Input)", value: netGst },
           { metric: "GST Payable", value: gstPayable },
         ],
@@ -156,25 +162,32 @@ export default function GST() {
 
   if (loading) return <BookingsLoader message="Calculating GST..." />;
 
+  const currencyCell = ({ getValue }) => <span className="font-medium">{formatMoney(getValue())}</span>;
+  const numeric = { align: "right" };
+  const outputColumns = [
+    { accessorKey: "clientName", header: "Customer", cell: ({row}) => <div><p className="font-semibold">{row.original.clientName}</p><p className="text-xs text-[var(--color-text-muted)]">{row.original.name}</p></div> },
+    { accessorKey: "invoiceNumber", header: "Invoice", cell: ({getValue}) => getValue() || "—" },
+    { id: "base", header: "Taxable value", accessorFn: (r) => r.tax.base, meta: numeric, cell: currencyCell },
+    { id: "cgst", header: "CGST", accessorFn: (r) => r.tax.cgst, meta: numeric, cell: currencyCell },
+    { id: "sgst", header: "SGST", accessorFn: (r) => r.tax.sgst, meta: numeric, cell: currencyCell },
+    { accessorKey: "totalClientPayment", header: "Invoice total", meta: numeric, cell: currencyCell },
+  ];
+  const inputColumns = [
+    { accessorKey: "vendorName", header: "Vendor" },
+    { accessorKey: "billNumber", header: "Bill", cell: ({getValue}) => getValue() || "—" },
+    { accessorKey: "baseAmount", header: "Taxable value", meta: numeric, cell: currencyCell },
+    { accessorKey: "inputCgst", header: "CGST", meta: numeric, cell: currencyCell },
+    { accessorKey: "inputSgst", header: "SGST", meta: numeric, cell: currencyCell },
+    { accessorKey: "inputIgst", header: "IGST", meta: numeric, cell: currencyCell },
+    { accessorKey: "inputGst", header: "Total GST", meta: numeric, cell: currencyCell },
+  ];
   return (
-    <div className="p-6 md:p-10 xl:px-14 space-y-8 pb-24">
-      <PageHeader
-        title="GST"
-        subtitle="Estimated tax position for the selected period."
-        actions={<Button variant="outline" icon={Download} onPress={handleExport}>Export</Button>}
-      />
-
-      <div className="flex items-start gap-2.5 rounded-2xl border border-blue-100 bg-blue-50 p-4 text-sm text-blue-700 dark:border-blue-900/50 dark:bg-blue-900/20 dark:text-blue-300">
-        <Info size={16} className="mt-0.5 shrink-0" />
-        <p>
-          Output GST is estimated from the 18% GST already assumed inclusive in your invoice amounts (9% CGST + 9% SGST).
-          Input GST is the actual GST recorded on each vendor bill. Confirm with your CA before filing.
-        </p>
-      </div>
-
+    <div className="app-page">
+      <PageHeader title="GST" subtitle="Output tax, input credit and the records behind them."
+        actions={<Button variant="outline" icon={Download} requiresData onPress={handleExport}>Export GST Summary</Button>} />
       <FilterBar label="Period:">
         <Select
-          value={filterType}
+          ariaLabel="Reporting period" value={filterType}
           onChange={setFilterType}
           options={[
             { value: "all", label: "Lifetime" },
@@ -186,13 +199,13 @@ export default function GST() {
         {filterType !== "all" && (
           <>
             <Select
-              value={String(selectedYear)}
+              ariaLabel="Year" value={String(selectedYear)}
               onChange={(v) => setSelectedYear(Number(v))}
               options={yearOptions.map((y) => ({ value: String(y), label: filterType === "monthly" ? String(y) : `FY ${y}-${y + 1}` }))}
             />
             {filterType === "quarterly" && (
               <Select
-                value={selectedQuarter}
+                ariaLabel="Quarter" value={selectedQuarter}
                 onChange={setSelectedQuarter}
                 options={[
                   { value: "Q1", label: "Q1 (Apr-Jun)" },
@@ -204,7 +217,7 @@ export default function GST() {
             )}
             {filterType === "monthly" && (
               <Select
-                value={String(selectedMonth)}
+                ariaLabel="Month" value={String(selectedMonth)}
                 onChange={(v) => setSelectedMonth(Number(v))}
                 options={Array.from({ length: 12 }, (_, i) => ({ value: String(i), label: new Date(0, i).toLocaleString("default", { month: "long" }) }))}
               />
@@ -212,38 +225,36 @@ export default function GST() {
           </>
         )}
       </FilterBar>
-
-      <div>
-        <h3 className="mb-3 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-slate-400">
-          <TrendingUp size={13} /> Output GST — collected on client revenue
-        </h3>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <StatWidget title="Total Output GST" value={formatMoney(outputGst)} subtext="Total collected" icon={TrendingUp} tone="blue" />
-          <StatWidget title="Output CGST" value={formatMoney(outputCgst)} subtext="Half of Output GST" icon={TrendingUp} tone="blue" />
-          <StatWidget title="Output SGST" value={formatMoney(outputSgst)} subtext="Half of Output GST" icon={TrendingUp} tone="blue" />
+      <section className="financial-summary summary-three" aria-label="GST summary">
+        <StatWidget title="Output GST" value={formatMoney(outputGst)} subtext="On customer invoices" />
+        <StatWidget title="Input GST" value={formatMoney(inputGst)} subtext="Recorded on vendor bills" />
+        <StatWidget title="Net GST payable" value={formatMoney(gstPayable)}
+          subtext={gstCredit > 0 ? `${formatMoney(gstCredit)} input credit carried forward` : "Output GST less input GST"} tone={gstPayable > 0 ? "orange" : "slate"} />
+      </section>
+      <section>
+        <div className="app-section-header">
+          <div role="group" aria-label="GST ledger" className="report-tabs">
+            <button id="gst-output-tab" aria-controls="gst-ledger" aria-pressed={activeLedger === "output"} onClick={() => setActiveLedger("output")}>Output GST</button>
+            <button id="gst-input-tab" aria-controls="gst-ledger" aria-pressed={activeLedger === "input"} onClick={() => setActiveLedger("input")}>Input GST</button>
+          </div>
         </div>
-      </div>
-
-      <div>
-        <h3 className="mb-3 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-slate-400">
-          <TrendingDown size={13} /> Input GST — recorded on vendor bills
-        </h3>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <StatWidget title="Total Input GST" value={formatMoney(inputGst)} subtext="Total recorded from vendors" icon={TrendingDown} tone="orange" />
-          <StatWidget title="Input CGST" value={formatMoney(inputCgst)} subtext="As recorded on vendor bills" icon={TrendingDown} tone="orange" />
-          <StatWidget title="Input SGST" value={formatMoney(inputSgst)} subtext="As recorded on vendor bills" icon={TrendingDown} tone="orange" />
+        <div id="gst-ledger" role="region" aria-labelledby={`gst-${activeLedger}-tab`}>
+          <DataTable key={activeLedger} label={activeLedger === "output" ? "Output GST invoices" : "Input GST bills"}
+            columns={activeLedger === "output" ? outputColumns : inputColumns} data={activeLedger === "output" ? invoiceRows : filteredExpenses}
+            emptyTitle="No GST records in this period" emptyDescription="Select another period to review your invoices and bills." />
         </div>
-      </div>
-
-      <div className="grid grid-cols-1 gap-6">
-        <StatWidget
-          title="Net GST Payable"
-          value={formatMoney(gstPayable)}
-          subtext={gstCredit > 0 ? `${formatMoney(gstCredit)} input credit carried forward` : "Output GST minus Input GST"}
-          icon={Scale}
-          tone={gstPayable > 0 ? "red" : "emerald"}
-        />
-      </div>
+      </section>
+      <details className="report-disclosure">
+        <summary>Tax breakdown & calculation notes</summary>
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-5">
+          <StatWidget title="Output CGST" value={formatMoney(outputCgst)} />
+          <StatWidget title="Output SGST" value={formatMoney(outputSgst)} />
+          <StatWidget title="Input CGST" value={formatMoney(inputCgst)} />
+          <StatWidget title="Input SGST" value={formatMoney(inputSgst)} />
+          <StatWidget title="Input IGST" value={formatMoney(inputIgst)} />
+        </div>
+        <p className="mt-5 text-xs text-[var(--color-text-muted)] flex items-start gap-2"><Info size={15} className="shrink-0" />Output GST uses the existing 18% inclusive estimate (9% CGST + 9% SGST). Input credit uses the GST recorded on vendor bills. Confirm with your CA before filing.</p>
+      </details>
     </div>
   );
 }

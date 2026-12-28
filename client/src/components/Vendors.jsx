@@ -1,10 +1,11 @@
+import { useNotice } from "./ui/NoticeProvider";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Plus, Building2, Download } from "lucide-react";
-import { API_URL as BASE_API_URL, authHeaders } from "../lib/api";
+import { API_URL as BASE_API_URL, authHeaders, apiFetch } from "../lib/api";
 import { exportLedger } from "../lib/excelExport";
 import PageHeader from "./ui/PageHeader";
 import Button from "./ui/Button";
@@ -26,6 +27,7 @@ const vendorSchema = z.object({
 });
 
 export default function Vendors() {
+  const notify = useNotice();
   const navigate = useNavigate();
   const [vendors, setVendors] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -44,7 +46,7 @@ export default function Vendors() {
   const fetchVendors = async () => {
     try {
       setLoading(true);
-      const res = await fetch(`${API_URL}/vendors`, { headers: authHeaders() });
+      const res = await apiFetch(`${API_URL}/vendors`, { headers: authHeaders() });
       if (res.ok) setVendors(await res.json());
     } catch (err) {
       console.error("Error fetching vendors:", err);
@@ -67,14 +69,14 @@ export default function Vendors() {
 
   const onSubmit = async (values) => {
     try {
-      const res = await fetch(`${API_URL}/vendors`, {
+      const res = await apiFetch(`${API_URL}/vendors`, {
         method: "POST",
         headers: authHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify(values),
       });
       if (!res.ok) {
         const data = await res.json();
-        alert(data.message || "Failed to create vendor");
+        notify(data.message || "Failed to create vendor");
         return;
       }
       setShowForm(false);
@@ -151,22 +153,21 @@ export default function Vendors() {
   if (loading) return <BookingsLoader message="Loading vendors..." />;
 
   return (
-    <div className="p-6 md:p-10 xl:px-14 space-y-8 pb-24">
+    <div className="app-page">
       <PageHeader
         title="Vendors"
-        subtitle="Every vendor's bill history, across all bookings, in one place."
         actions={
           <>
-            <Button variant="outline" icon={Download} onPress={handleExport}>Export</Button>
+            <Button variant="outline" icon={Download} requiresData onPress={handleExport}>Export</Button>
             <Button icon={Plus} onPress={() => setShowForm(true)}>Add Vendor</Button>
           </>
         }
       />
 
-      <div className="flex flex-col sm:flex-row gap-4 sm:items-center justify-between">
+      <div className="workspace-toolbar">
         <FilterBar label="Status:">
           <Select
-            value={statusFilter}
+            ariaLabel="Payment status filter" value={statusFilter}
             onChange={setStatusFilter}
             options={[
               { value: "all", label: "All" },

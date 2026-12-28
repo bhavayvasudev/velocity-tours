@@ -1,10 +1,11 @@
+import { useNotice } from "./ui/NoticeProvider";
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Banknote, Download, FileText, ArrowDownLeft, Wallet, Clock } from "lucide-react";
-import { API_URL as BASE_API_URL, authHeaders } from "../lib/api";
+import { API_URL as BASE_API_URL, authHeaders, apiFetch } from "../lib/api";
 import { openInvoice } from "../lib/invoice";
 import { deriveStatus } from "../lib/status";
 import { exportLedger } from "../lib/excelExport";
@@ -31,6 +32,7 @@ const recordSchema = z.object({
 });
 
 export default function Payments() {
+  const notify = useNotice();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -51,7 +53,7 @@ export default function Payments() {
   const fetchBookings = async () => {
     try {
       setLoading(true);
-      const res = await fetch(`${API_URL}/bookings`, { headers: authHeaders() });
+      const res = await apiFetch(`${API_URL}/bookings`, { headers: authHeaders() });
       if (res.ok) setBookings(await res.json());
     } catch (err) {
       console.error("Error fetching bookings:", err);
@@ -114,17 +116,18 @@ export default function Payments() {
     if (!booking) return;
     const newPaid = Math.min((booking.clientPaidAmount || 0) + Number(values.amount), booking.totalClientPayment);
     try {
-      const res = await fetch(`${API_URL}/bookings/${booking._id}`, {
+      const res = await apiFetch(`${API_URL}/bookings/${booking._id}`, {
         method: "PUT",
         headers: authHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify({ clientPaidAmount: newPaid, paymentStatus: deriveStatus(booking.totalClientPayment, newPaid) }),
       });
-      if (!res.ok) return;
+      if (!res.ok) { notify("This action could not be completed. Check your connection and try again."); return; }
       setShowRecordForm(false);
       reset({ bookingId: "", amount: "" });
       fetchBookings();
     } catch (err) {
       console.error("Error recording payment:", err);
+      notify("This action could not be completed. Check your connection and try again.");
     }
   };
 
@@ -214,34 +217,33 @@ export default function Payments() {
         </button>
       ),
     },
-  ], []);
+  ], [navigate]);
 
   if (loading) return <BookingsLoader message="Loading payments..." />;
 
   return (
-    <div className="p-6 md:p-10 xl:px-14 space-y-8 pb-24">
+    <div className="app-page">
       <PageHeader
         title="Payments"
-        subtitle="Every client payment, across all trips, in one place."
         actions={
           <>
-            <Button variant="outline" icon={Download} onPress={handleExport}>Export</Button>
+            <Button variant="outline" icon={Download} requiresData onPress={handleExport}>Export</Button>
             <Button variant="outline" icon={FileText} onPress={() => setShowInvoicePicker(true)}>Generate Invoice</Button>
             <Button icon={ArrowDownLeft} onPress={() => setShowRecordForm(true)}>Receive Payment</Button>
           </>
         }
       />
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="financial-summary summary-three">
         <StatWidget title="Total Received" value={formatMoney(totals.received)} subtext="Lifetime" icon={Banknote} tone="emerald" />
         <StatWidget title="Received This Month" value={formatMoney(totals.receivedThisMonth)} subtext="Current calendar month" icon={ArrowDownLeft} tone="blue" />
         <StatWidget title="Total Pending" value={formatMoney(totals.pending)} subtext="Across all clients" icon={Clock} tone="orange" />
       </div>
 
-      <div className="flex flex-col sm:flex-row gap-4 sm:items-center justify-between">
+      <div className="workspace-toolbar">
         <FilterBar label="Status:">
           <Select
-            value={statusFilter}
+            ariaLabel="Payment status filter" value={statusFilter}
             onChange={setStatusFilter}
             options={[
               { value: "all", label: "All" },
@@ -317,7 +319,7 @@ export default function Payments() {
         title="Generate Invoice"
         description="Pick a booking to print a GST invoice for."
         footer={
-          <Button fullWidth disabled={!invoiceBookingId} onPress={handleGenerateInvoice}>
+          <Button fullWidth disabled={!invoiceBookingId} requiresData onPress={handleGenerateInvoice}>
             Print Invoice
           </Button>
         }

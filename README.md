@@ -1,42 +1,34 @@
-This expense tracker is a full-stack business management system designed for tour operators to manage bookings, expenses, and revenue efficiently with role-based access and reporting.
+# Velocity Tours
 
-This project was specifically built for Velocity Tours & Travel Pvt. Ltd. to support real-world operational and financial workflows.
+Private travel business management with React 19/Vite, Express 5 and MongoDB. Bookings, payments, customer/vendor ledgers, expenses, cash, GST, reports and Excel exports share the existing financial calculations and records.
 
-This project focuses on solving real-world business workflows, not just CRUD operations.
+Authentication uses Google OpenID Connect authorization code flow through `openid-client`, PKCE S256, state, nonce and signed ID token verification. Only emails explicitly listed in the server-only `ALLOWED_GOOGLE_EMAILS` setting can sign in. Existing verified identities keep their user IDs and roles; new allowlisted identities receive staff access to the same existing workspace after Google verification. Ambiguous legacy associations stop for review. There is no registration, password login or development bypass. Sessions live in MongoDB's `auth_sessions` collection; the browser receives a signed opaque HttpOnly session cookie. Cookies expire after 12 hours by default; logout deletes the server session. Role, account and allowlist checks apply on protected requests. Mutations require a trusted Origin and a session-bound CSRF header.
 
-Features:
+## Run locally
 
- - 🔐 **Role-Based Access Control**
-   - Admin and Staff roles with restricted permissions
-- 📋 **Booking Management**
-  - Add, view, update, and manage tour bookings
-- 💸 **Expense Tracking**
-  - Track operational expenses linked to tours
-- 📊 **Profit Calculation**
-  - Accurate profit calculation based on bookings and expenses with Tax deduction
-- 📤 **Excel Export**
-  - Export bookings and financial data to Excel for reporting
-- 📱 **Responsive Dashboard**
-  - Works smoothly across devices
-- ☁️ **Live Deployment**
-  - Production-ready and deployed
+Use Node.js 22.12+ (24 LTS recommended).
 
+```powershell
+npm ci --prefix server
+npm ci --prefix client
+```
 
-🛠 Tech Stack
+Copy `server/.env.example` to `server/.env` and `client/.env.example` to `client/.env` only if those files do not already exist. Preserve the existing MongoDB URI. Configure the Google client ID/secret, random session secret and email allowlist as described in [DEPLOYMENT.md](DEPLOYMENT.md). Use `http://localhost:5173` for both canonical origins locally. Never commit `.env` files.
 
-Frontend:
-- React
-- Tailwind CSS
+```powershell
+npm run dev --prefix server
+# In a second terminal:
+npm run dev --prefix client
+```
 
-Backend:
-- Node.js
-- Express.js
+Open http://localhost:5173/login. The API listens on http://127.0.0.1:5000 and Vite proxies `/api`. Missing auth configuration returns HTTP 503 and a visible login error. Unauthenticated configured APIs return 401; unauthorized accounts return 403 or an access-denied login screen. Business-data failures remain visible.
 
-Database:
-- MongoDB 
+```powershell
+npm test --prefix server
+npm run lint --prefix client
+npm run build --prefix client
+npm audit --prefix server
+npm audit --prefix client
+```
 
-Deployment
-- Vercel
-
-Tools
-- Git & GitHub
+Authentication tests use an isolated simulated Google provider, signed fixture tokens, in-memory sessions and fixture users. They never access MongoDB or prove real Google Cloud configuration. A real authorized and unauthorized account must be tested before production rollout. See [DEPLOYMENT.md](DEPLOYMENT.md) for exact URLs, environment settings, rollout and rollback.

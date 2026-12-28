@@ -52,7 +52,7 @@ export default function ReportFilterBar({ filters, setFilters, yearOptions, cust
     <div className="flex flex-wrap items-center gap-2">
       <FilterBar label="Period:">
         <Select
-          value={filters.periodType}
+          ariaLabel="Reporting period" value={filters.periodType}
           onChange={set("periodType")}
           options={[
             { value: "all", label: "Lifetime" },
@@ -63,30 +63,36 @@ export default function ReportFilterBar({ filters, setFilters, yearOptions, cust
         />
         {filters.periodType !== "all" && (
           <Select
-            value={String(filters.year)}
+            ariaLabel="Year" value={String(filters.year)}
             onChange={(v) => set("year")(Number(v))}
             options={yearOptions.map((y) => ({ value: String(y), label: filters.periodType === "monthly" ? String(y) : `FY ${y}-${y + 1}` }))}
           />
         )}
-        {filters.periodType === "quarterly" && <Select value={filters.quarter} onChange={set("quarter")} options={QUARTER_OPTIONS} />}
-        {filters.periodType === "monthly" && <Select value={String(filters.month)} onChange={(v) => set("month")(Number(v))} options={MONTH_OPTIONS} />}
+        {filters.periodType === "quarterly" && <Select ariaLabel="Quarter" value={filters.quarter} onChange={set("quarter")} options={QUARTER_OPTIONS} />}
+        {filters.periodType === "monthly" && <Select ariaLabel="Month" value={String(filters.month)} onChange={(v) => set("month")(Number(v))} options={MONTH_OPTIONS} />}
       </FilterBar>
 
+      <details className="report-filter-details">
+        <summary className="text-xs font-medium text-[var(--color-text-muted)] cursor-pointer px-2 py-2">More filters</summary>
+        <div className="flex flex-wrap gap-3 mt-3">
       <FilterBar label="Type:">
-        <Select value={filters.bookingType} onChange={set("bookingType")} options={BOOKING_TYPE_OPTIONS} />
+        <Select ariaLabel="Booking type" value={filters.bookingType} onChange={set("bookingType")} options={BOOKING_TYPE_OPTIONS} />
       </FilterBar>
 
       <FilterBar label="Customer:">
-        <Select value={filters.customer} onChange={set("customer")} options={[{ value: "all", label: "All Customers" }, ...customerOptions]} />
+        <Select ariaLabel="Customer filter" value={filters.customer} onChange={set("customer")} options={[{ value: "all", label: "All Customers" }, ...customerOptions]} />
       </FilterBar>
 
       <FilterBar label="Vendor:">
-        <Select value={filters.vendor} onChange={set("vendor")} options={[{ value: "all", label: "All Vendors" }, ...vendorOptions]} />
+        <Select ariaLabel="Vendor filter" value={filters.vendor} onChange={set("vendor")} options={[{ value: "all", label: "All Vendors" }, ...vendorOptions]} />
       </FilterBar>
 
       <FilterBar label="Payment:">
-        <Select value={filters.paymentMode} onChange={set("paymentMode")} options={[{ value: "all", label: "All Modes" }, ...paymentModeOptions]} />
+        <Select ariaLabel="Payment mode filter" value={filters.paymentMode} onChange={set("paymentMode")} options={[{ value: "all", label: "All Modes" }, ...paymentModeOptions]} />
       </FilterBar>
+
+        </div>
+      </details>
 
       {hasActiveFilters && (
         <button

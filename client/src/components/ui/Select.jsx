@@ -6,20 +6,17 @@ import { Select as HeroSelect, Label, ListBox } from "@heroui/react";
  * value/onChange shape the rest of the app already expects from the native
  * <select> it's replacing (period filters, bank/payment-mode pickers...).
  */
-export default function Select({ label, options, value, onChange, placeholder = "Select...", className = "" }) {
+export default function Select({ label, ariaLabel, options, value, onChange, placeholder = "Select...", className = "" }) {
   return (
-    <div className={`flex flex-col gap-1 ${className}`}>
-      {label && <Label className="text-xs font-bold text-[var(--color-text-muted)] uppercase">{label}</Label>}
+    <div className={`app-select flex flex-col gap-1.5 ${className}`}>
+      {label && <Label className="field-label">{label}</Label>}
       <HeroSelect
+        aria-label={label || ariaLabel || placeholder}
         placeholder={placeholder}
         selectedKey={value ?? null}
         onSelectionChange={(key) => onChange?.(key)}
       >
-        {/* Forced to a true stadium pill (HeroUI's default --radius-field
-            softens the corners but doesn't clear half the trigger's
-            height) — the reference app's selects read as full pills, not
-            soft rectangles. */}
-        <HeroSelect.Trigger className="!rounded-full !border-[var(--color-border-subtle)] !bg-[var(--color-surface)] !pl-4 !shadow-none">
+        <HeroSelect.Trigger className="app-select-trigger !border-[var(--color-border-subtle)] !bg-[var(--color-surface)]">
           <HeroSelect.Value />
           <HeroSelect.Indicator />
         </HeroSelect.Trigger>

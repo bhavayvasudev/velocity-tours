@@ -20,7 +20,7 @@ export default function Dialog({
   return (
     <Modal.Backdrop isOpen={open} onOpenChange={onOpenChange}>
       <Modal.Container>
-        <Modal.Dialog className={sizeClass}>
+        <Modal.Dialog className={`app-modal ${sizeClass}`}>
           <Modal.CloseTrigger />
           {title && (
             <Modal.Header>

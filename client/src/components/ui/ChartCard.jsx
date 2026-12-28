@@ -16,7 +16,7 @@ export default function ChartCard({
     <div className="bg-[var(--color-surface)] rounded-2xl border border-[var(--color-border-subtle)] shadow-sm p-6">
       <div className="flex justify-between items-start mb-4">
         <div>
-          <h3 className="font-bold text-slate-800 dark:text-white">{title}</h3>
+          <h3 className="text-lg font-semibold text-slate-800 dark:text-white">{title}</h3>
           {subtitle && <p className="text-xs text-slate-400 mt-0.5">{subtitle}</p>}
         </div>
         {actions}

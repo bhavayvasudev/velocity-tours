@@ -7,9 +7,9 @@ const ExpenseSchema = new mongoose.Schema({
     required: true
   },
   vendorName: { type: String, required: true }, // e.g., "Indigo Airlines"
-  amount: { type: Number, required: true },     // Total Cost
+  amount: { type: Number, required: true },     // Total Expense Amount (Base + Total GST)
   paidAmount: { type: Number, default: 0 },     // How much you have paid them so far
-  date: { type: Date, default: Date.now },
+  date: { type: Date, default: Date.now },      // Expense Date
 
   // --- Vendor module fields (Phase 5) — all optional so existing
   // documents keep working unmodified. ---
@@ -17,17 +17,25 @@ const ExpenseSchema = new mongoose.Schema({
   billDate: { type: Date },
   billNumber: { type: String, default: "" },
   paymentStatus: { type: String, enum: ["paid", "partial", "pending"], default: "pending" },
-  notes: { type: String, default: "" },
+  notes: { type: String, default: "" }, // Remarks
 
   // --- Input GST (Phase 6) — GST as actually shown on the vendor's
-  // invoice, entered manually (not derived) since vendor bills aren't
-  // reliably 18%-inclusive the way client invoices are assumed to be. ---
+  // invoice. inputGst is derived (CGST + SGST + IGST), not entered
+  // directly, once a baseAmount is present — see routes/expenses.js. ---
   paymentMode: { type: String, default: "" }, // e.g. ICICI, PNB, Cash, ICICI Cash, PNB Cash, TBO CC, Cheque, Other
   bankName: { type: String, default: "" }, // Bank account used to pay this bill
   paymentDate: { type: Date },
-  inputGst: { type: Number, default: 0 },
+  inputGst: { type: Number, default: 0 },   // Total GST = inputCgst + inputSgst + inputIgst
   inputCgst: { type: Number, default: 0 },
-  inputSgst: { type: Number, default: 0 }
+  inputSgst: { type: Number, default: 0 },
+
+  // --- Expense redesign (Phase 7) — itemized fields so reports/Excel
+  // exports can match the accounting workbook without a Notes catch-all. ---
+  category: { type: String, default: "" },
+  description: { type: String, default: "" },
+  baseAmount: { type: Number, default: 0 }, // Taxable amount before GST
+  inputIgst: { type: Number, default: 0 },  // Only applicable for inter-state vendor bills
+  transactionRef: { type: String, default: "" } // Transaction reference / UTR
 });
 
 module.exports = mongoose.model('Expense', ExpenseSchema);
