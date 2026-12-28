@@ -1,5 +1,7 @@
 # Google-only authentication rollout
 
+> **Production incident update, 28 December 2026:** the rollout notes below are historical. Live requests now confirm a malformed frontend API base, a statically published backend, and a service-worker callback interception issue. Use [OAUTH_HOTFIX.md](OAUTH_HOTFIX.md) for the current diagnosis, verified local fixes, exact production settings and post-deployment checks. Nothing from the hotfix investigation has been pushed or deployed.
+
 Implementation and read-only verification completed on 28 December 2026. **Real local Google sign-in and refresh persistence have now been verified for one approved existing admin account. Production OAuth and the remaining account scenarios still require verification. Do not push until the production configuration and rollout gates below are satisfied.** Nothing has been pushed or deployed by this task.
 
 ## Verified infrastructure
@@ -75,7 +77,7 @@ node -e "console.log(require('node:crypto').randomBytes(48).toString('base64url'
 
 The application fails closed when a required setting is missing or invalid. Allowlist entries are exact normalized emails, not domains or patterns. Every protected request checks the allowlist and reloads the original user/role. Removing an email revokes its access on the next request; logout destroys the stored session. Rotating `SESSION_SECRET` invalidates all cookies. Server sessions have an absolute expiry, independent of MongoDB TTL cleanup.
 
-If intentionally running the frontend against a different API origin without the proxy, set that exact `API_ORIGIN`, adjust the registered callback to that API's `/api/auth/google/callback`, and use `SESSION_COOKIE_SAMESITE=none` for cross-site HTTPS requests. Frontend requests already include credentials and CSRF headers, and CORS accepts only configured origins. Third-party-cookie blocking can still prevent that topology from working; the supplied same-origin proxy is the verified design direction for these actual Vercel domains.
+The hotfix enforces same-origin frontend requests and ignores the retired `VITE_API_URL`; delete that setting from the frontend project. Use the supplied proxy and canonical frontend callback. Keep production `APP_ORIGIN` and `API_ORIGIN` set to `https://velocitytours.vercel.app`, with `SESSION_COOKIE_SAMESITE=lax`. CORS still accepts only the configured origins, and frontend requests include credentials and CSRF headers.
 
 ## 3. Existing users and multiple Google accounts
 
