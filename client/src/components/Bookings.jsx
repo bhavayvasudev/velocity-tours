@@ -5,6 +5,7 @@ import { useVendorHistory } from '../lib/useVendorHistory';
 import { bookingListParams } from '../lib/bookingListParams';
 import { useFinancialRefresh } from '../lib/useFinancialRefresh';
 import BookingDeletionDialog from "./BookingDeletionDialog";
+import { useAuth } from '../context/AuthContext';
 import { useNotice } from "./ui/NoticeProvider";
 import { useState, useEffect, useMemo, Suspense, lazy } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
@@ -72,6 +73,7 @@ const getTripIconMeta = (name) => {
 };
 
 export default function Bookings() {
+  const { user } = useAuth();
   const vendorHistory = useVendorHistory();
   const refreshRevision = useFinancialRefresh();
   const notify = useNotice();
@@ -434,7 +436,7 @@ export default function Bookings() {
             { key: "invoice", label: "View invoice", icon: FileText, onSelect: () => openInvoice(row.original) },
             { key: "edit", label: "Edit booking", icon: Edit2, onSelect: () => handleEditBooking(row.original) },
             { key: "details", label: "View details", icon: Eye, onSelect: () => navigate(`/app/bookings/${row.original._id}`) },
-            { key: "delete", label: "Delete booking", icon: Trash2, danger: true, onSelect: () => handleDeleteBooking(row.original) },
+            ...(user?.role === 'admin' ? [{ key: "delete", label: "Delete booking", icon: Trash2, danger: true, onSelect: () => handleDeleteBooking(row.original) }] : []),
           ]} /> },
         ]}
         data={bookings}

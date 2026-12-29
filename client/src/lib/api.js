@@ -27,7 +27,7 @@ export async function apiFetch(url, options = {}) {
     }
   }
   if (response.ok && !["GET", "HEAD", "OPTIONS"].includes((options.method || "GET").toUpperCase()) &&
-      /\/api\/(bookings|expenses|vendors|cash|gst)(\/|$)/.test(String(url))) {
+      /\/api\/(bookings|expenses|vendors|cash|gst|data-cleanup\/(execute|recalculate))(\/|$)/.test(String(url))) {
     clearQueryCache();
     window.dispatchEvent(new CustomEvent('velocity:finance-changed', { detail: { remote: false } }));
     window.dispatchEvent(new Event('velocity:query-refresh'));

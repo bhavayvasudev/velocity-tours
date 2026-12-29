@@ -3,6 +3,9 @@ const { createHash } = require('node:crypto');
 const Booking = require('../models/Booking');
 const Expense = require('../models/Expense');
 const Vendor = require('../models/Vendor');
+const CashEntry = require('../models/CashEntry');
+const CleanupLog = require('../models/CleanupLog');
+const { linkedPayments, paymentChange } = require('./bookingRelations');
 const { parseMoney, sumMoney, taxComponents } = require('./money');
 
 class FinanceError extends Error {
@@ -58,18 +61,15 @@ async function lockBooking(bookingId, session) {
   return booking;
 }
 
-function impactFor(booking, expenses) {
+function impactFor(booking, expenses, payments = []) {
   const b = booking.toObject ? booking.toObject() : booking;
   const rows = expenses.map((e) => e.toObject ? e.toObject() : e).sort((a, c) => String(a._id).localeCompare(String(c._id)));
-  const reasons = [];
-  if (protectedBooking(b)) reasons.push('Customer receipts, payment history or an invoice are recorded. A confirmed cancellation/refund or document reversal is required.');
-  if (rows.some(protectedExpense)) reasons.push('Vendor payments, payment history or bills are recorded. A confirmed cancellation or reversal is required.');
-  if (rows.some((e) => e.source !== 'booking-generated')) reasons.push('Independent or legacy costs are linked. Reconcile their ownership before cancelling this booking.');
   const sum = (field) => money(rows.reduce((total, e) => total + (Number(e[field]) || 0), 0));
   const vendorCost = sum('amount');
   const vendorPaid = sum('paidAmount');
   // Hashing is only for optimistic confirmation of the exact reviewed snapshot.
-  const confirmationToken = createHash('sha256').update(JSON.stringify({ booking: b, expenses: rows })).digest('hex');
+  const confirmationToken = createHash('sha256').update(JSON.stringify({ booking: b, expenses: rows,
+    payments: payments.slice().sort((a, c) => String(a._id).localeCompare(String(c._id))) })).digest('hex');
   return {
     bookingId: String(b._id), bookingName: b.name, bookingValue: money(b.totalClientPayment),
     vendorCost, customerPaymentsReceived: money(b.clientPaidAmount || 0), vendorPaymentsMade: vendorPaid,
@@ -79,8 +79,9 @@ function impactFor(booking, expenses) {
     profit: money(b.totalClientPayment - vendorCost),
     costs: rows.map((e) => ({ id: String(e._id), vendorId: e.vendorId ? String(e.vendorId) : null,
       vendorName: e.vendorName, amount: e.amount, paidAmount: e.paidAmount || 0, source: e.source || 'legacy', inputGst: e.inputGst || 0 })),
-    canDelete: reasons.length === 0, blockers: reasons, confirmationToken,
-    action: 'Permanently remove this booking and its listed unpaid booking-generated costs. Customer/vendor balances, GST and profit reports will recalculate from the remaining records.',
+    canDelete: true, blockers: [], confirmationToken,
+    hasPaymentsOrDocuments: Boolean(protectedBooking(b) || rows.some(protectedExpense) || payments.length),
+    action: 'Permanently delete this booking and its associated internal financial entries.',
   };
 }
 
@@ -89,22 +90,34 @@ async function deletionImpact(bookingId) {
     const booking = await Booking.findById(id(bookingId)).session(session);
     if (!booking) fail(404, 'BOOKING_NOT_FOUND', 'Booking not found.');
     const expenses = await Expense.find({ bookingId: booking._id }).session(session);
-    return impactFor(booking, expenses);
+    const payments = await linkedPayments([booking._id], expenses.map((e) => e._id), session);
+    return impactFor(booking, expenses, payments);
   });
 }
 
-async function deleteBooking(bookingId, confirmationToken) {
+async function deleteBooking(bookingId, confirmationToken, administrator = {}) {
   return atomic(async (session) => {
     const booking = await lockBooking(bookingId, session);
     const expenses = await Expense.find({ bookingId: booking._id }).session(session);
-    const impact = impactFor(booking, expenses);
-    if (!impact.canDelete) fail(409, 'CANCELLATION_REQUIRED', 'Ordinary deletion is blocked. Preserve these records and arrange an explicitly confirmed cancellation/reversal with your accountant.', impact);
+    const payments = await linkedPayments([booking._id], expenses.map((e) => e._id), session);
+    const impact = impactFor(booking, expenses, payments);
     if (!confirmationToken || confirmationToken !== impact.confirmationToken) {
-      fail(409, 'IMPACT_CHANGED', 'Review the latest financial impact and confirm deletion again.', impact);
+      fail(409, 'IMPACT_CHANGED', 'This booking changed. Confirm deletion again.', impact);
     }
-    await Expense.deleteMany({ bookingId: booking._id, source: 'booking-generated', _id: { $in: expenses.map((e) => e._id) } }, { session });
+    const affectedRecords = [
+      { collection: 'bookings', id: String(booking._id), action: 'delete' },
+      ...expenses.map((e) => ({ collection: 'expenses', id: String(e._id), action: 'delete' })),
+    ];
+    for (const payment of payments) {
+      const change = paymentChange(payment, new Set([String(booking._id)]), new Set(expenses.map((e) => String(e._id))));
+      if (change.action === 'delete') await CashEntry.deleteOne({ _id: payment._id }, { session });
+      else await CashEntry.updateOne({ _id: payment._id }, { $set: change.set, $unset: change.unset }, { session });
+      affectedRecords.push(change);
+    }
+    await Expense.deleteMany({ bookingId: booking._id }, { session });
     await Booking.deleteOne({ _id: booking._id }, { session });
-    return { message: 'Booking and unpaid booking-generated costs deleted.', impact };
+    await CleanupLog.create([{ action: 'delete-booking', administrator: { id: String(administrator._id || administrator.id || ''), email: administrator.email || '' }, affectedRecords }], { session });
+    return { message: 'Booking and associated financial entries deleted.', impact };
   });
 }
 
@@ -191,12 +204,13 @@ async function saveExpense(expenseId, data, source = 'independent', retriedVendo
     if (Object.hasOwn(data, field)) parseMoney(data[field], field);
   }
   return atomic(async (session) => {
-    const expense = expenseId ? await Expense.findById(id(expenseId)).session(session) : new Expense({ bookingId: id(data.bookingId), source });
+    const expense = expenseId ? await Expense.findById(id(expenseId)).session(session) : new Expense({ bookingId: data.bookingId ? id(data.bookingId) : undefined, source });
     if (!expense) fail(404, 'EXPENSE_NOT_FOUND', 'Expense not found.');
     if (expenseId && data.bookingId !== undefined && String(expense.bookingId) !== String(data.bookingId)) {
       fail(409, 'IMMUTABLE_LINK', 'A financial record cannot be moved to another booking.');
     }
-    await lockBooking(expense.bookingId, session);
+    if (expense.bookingId) await lockBooking(expense.bookingId, session);
+    else if (source === 'booking-generated') fail(400, 'BOOKING_REQUIRED', 'A booking is required for booking costs.');
     const history = expenseId && protectedExpense(expense);
     if (expenseId && data.paidAmount !== undefined && Number(data.paidAmount) < Number(expense.paidAmount || 0)) {
       fail(409, 'PAYMENT_REVERSAL_REQUIRED', 'Recorded vendor payments cannot be reduced through editing. Use an explicitly confirmed reversal workflow.');
@@ -238,10 +252,50 @@ async function deleteExpense(expenseId) {
   return atomic(async (session) => {
     const expense = await Expense.findById(id(expenseId)).session(session);
     if (!expense) fail(404, 'EXPENSE_NOT_FOUND', 'Expense not found.');
-    await lockBooking(expense.bookingId, session);
+    if (expense.bookingId) await lockBooking(expense.bookingId, session);
     if (protectedExpense(expense)) fail(409, 'CANCELLATION_REQUIRED', 'Payments or bills are recorded. An explicitly confirmed cancellation/reversal is required.');
     await Expense.deleteOne({ _id: expense._id }, { session });
     return { message: 'Expense deleted.' };
+  });
+}
+
+async function saveCashEntry(entryId, data) {
+  return atomic(async (session) => {
+    const entry = entryId ? await CashEntry.findById(id(entryId)).session(session) : new CashEntry();
+    if (!entry) fail(404, 'PAYMENT_NOT_FOUND', 'Cash entry not found.');
+    const originalLinks = [entry, ...(entry.allocations || [])].map((link) => ({ bookingId: link.bookingId, expenseId: link.expenseId }));
+    const fields = ['type', 'amount', 'date', 'depositDate', 'receivedFrom', 'depositedTo', 'receivedBy', 'bank', 'remarks'];
+    if (data.amount !== undefined) data = { ...data, amount: parseMoney(data.amount, 'Cash amount', { positive: true }) };
+    entry.set(pick(data, fields));
+    // Link ownership is immutable through ordinary cash editing. The cash UI
+    // has no link editor; initial links are validated and locked here.
+    if (!entryId) {
+      for (const field of ['bookingId', 'expenseId']) if (data[field]) entry[field] = id(data[field]);
+      if (data.allocations !== undefined) {
+        if (!Array.isArray(data.allocations) || data.allocations.length > 500) fail(400, 'INVALID_ALLOCATIONS', 'Provide valid payment allocations.');
+        entry.allocations = data.allocations.map((a) => {
+          if (!a.bookingId && !a.expenseId) fail(400, 'INVALID_ALLOCATIONS', 'Every allocation needs a booking or expense ID.');
+          return { ...(a.bookingId ? { bookingId: id(a.bookingId) } : {}), ...(a.expenseId ? { expenseId: id(a.expenseId) } : {}), amount: parseMoney(a.amount, 'Allocation', { positive: true }) };
+        });
+      }
+    }
+    if (sumMoney(...(entry.allocations || []).map((a) => a.amount)) > entry.amount) fail(400, 'INVALID_ALLOCATIONS', 'Allocations cannot exceed the payment amount.');
+    const lockIds = new Set();
+    for (const link of [...originalLinks, entry, ...(entry.allocations || [])]) {
+      if (link.bookingId) lockIds.add(String(link.bookingId));
+      if (link.expenseId) {
+        const expense = await Expense.findById(id(link.expenseId)).session(session);
+        if (!expense) fail(400, 'EXPENSE_NOT_FOUND', 'Linked expense not found.');
+        // Touch the expense as well as its parent to serialize standalone
+        // expense cleanup with insertion of a linked payment.
+        await Expense.updateOne({ _id: expense._id }, { $inc: { __v: 1 } }, { session });
+        if (link.bookingId && String(link.bookingId) !== String(expense.bookingId)) fail(400, 'INVALID_ALLOCATIONS', 'Payment booking and expense references do not match.');
+        if (expense.bookingId) lockIds.add(String(expense.bookingId));
+      }
+    }
+    for (const bookingId of [...lockIds].sort()) await lockBooking(bookingId, session);
+    await entry.save({ session });
+    return entry;
   });
 }
 
@@ -252,4 +306,4 @@ function sendFinanceError(res, error) {
     ...(error.impact ? { impact: error.impact } : {}) });
 }
 
-module.exports = { deletionImpact, deleteBooking, saveBooking, saveExpense, deleteExpense, markInvoiceIssued, sendFinanceError, impactFor };
+module.exports = { deletionImpact, deleteBooking, saveBooking, saveExpense, deleteExpense, saveCashEntry, markInvoiceIssued, sendFinanceError, impactFor, atomic, lockBooking };

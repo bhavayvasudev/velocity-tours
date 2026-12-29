@@ -7,6 +7,7 @@ import VendorAutocomplete from './VendorAutocomplete';
 import ExpenseAmountFields from './ExpenseAmountFields';
 import { useFinancialRefresh } from '../lib/useFinancialRefresh';
 import BookingDeletionDialog from "./BookingDeletionDialog";
+import { useAuth } from '../context/AuthContext';
 import { useNotice } from "./ui/NoticeProvider";
 import { useState, useEffect, useCallback } from "react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -44,6 +45,7 @@ import { bookingAmountError } from '../lib/bookingAmount';
 const API_URL = `${BASE_API_URL}/api`;
 
 export default function BookingDetails() {
+  const { user } = useAuth();
   const vendorHistory = useVendorHistory();
   const refreshRevision = useFinancialRefresh();
   const navigate = useNavigate();
@@ -301,7 +303,7 @@ export default function BookingDetails() {
             <><Button variant="ghost" disabled={savingBooking} onPress={() => { setIsEditingBooking(false); setEditBookingData(booking); }}>Cancel</Button>
             <Button icon={Save} loading={savingBooking} onPress={handleUpdateBooking}>Save</Button></>
           ) : (
-            <Dropdown trigger={<Button variant="outline">More actions</Button>} items={[{key:"delete", label:"Delete booking", icon:Trash2, danger:true, onSelect:handleDeleteBooking}]} />
+            user?.role === 'admin' && <Dropdown trigger={<Button variant="outline">More actions</Button>} items={[{key:"delete", label:"Delete booking", icon:Trash2, danger:true, onSelect:handleDeleteBooking}]} />
           )}
         </div>
       </div>

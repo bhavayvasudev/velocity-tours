@@ -229,13 +229,13 @@ test('direct vendor cost edits retain directly entered amounts', async () => {
   assert.equal((await finance.deletionImpact(b._id)).profit, 5300);
 });
 
-test('customer receipts and vendor payments block deletion; edits cannot erase actual payments', async () => {
+test('administrators can delete paid bookings after confirmation; ordinary edits retain payment safeguards', async () => {
   for (const kind of ['customer', 'vendor']) {
     const b = await booking(kind === 'customer' ? { clientPaidAmount: 100 } : {});
     const e = await cost(b, kind === 'vendor' ? { paidAmount: 100 } : {});
     const res = await request(`/bookings/${b._id}`, 'DELETE');
     assert.equal(res.status, 409);
-    assert.equal(res.data.code, 'CANCELLATION_REQUIRED');
+    assert.equal(res.data.code, 'IMPACT_CHANGED');
     if (kind === 'customer') {
       await assert.rejects(finance.saveBooking(b._id, { clientPaidAmount: 0, hasFinancialActivity: false }), { code: 'PAYMENT_REVERSAL_REQUIRED' });
       assert.equal((await Booking.findById(b._id)).clientPaidAmount, 100);
@@ -243,34 +243,37 @@ test('customer receipts and vendor payments block deletion; edits cannot erase a
       await assert.rejects(finance.saveExpense(e._id, { paidAmount: 0, hasFinancialActivity: false, source: 'independent' }), { code: 'PAYMENT_REVERSAL_REQUIRED' });
       assert.equal((await Expense.findById(e._id)).paidAmount, 100);
     }
-    await assert.rejects(remove(b), { code: 'CANCELLATION_REQUIRED' });
-    assert.ok(await Booking.findById(b._id));
-    assert.ok(await Expense.findById(e._id));
+    assert.equal((await finance.deletionImpact(b._id)).hasPaymentsOrDocuments, true);
+    await remove(b);
+    assert.equal(await Booking.findById(b._id), null);
+    assert.equal(await Expense.findById(e._id), null);
   }
 });
 
-test('invoices, vendor bills and payment references block deletion; issuance without invoice number is persisted', async () => {
+test('invoices and vendor documents warn without blocking confirmed administrator deletion', async () => {
   const b = await booking();
   assert.equal((await request(`/bookings/${b._id}/issue-invoice`, 'POST')).status, 200);
-  await assert.rejects(remove(b), { code: 'CANCELLATION_REQUIRED' });
   await finance.saveBooking(b._id, { invoiceIssuedAt: null, hasFinancialActivity: false });
   assert.ok((await Booking.findById(b._id)).invoiceIssuedAt);
+  assert.equal((await finance.deletionImpact(b._id)).hasPaymentsOrDocuments, true);
+  await remove(b);
   for (const data of [{ billNumber: 'BILL-1' }, { transactionRef: 'UTR-1' }, { billDate: '2026-12-01' }]) {
     const other = await booking();
     const e = await cost(other, data);
-    await assert.rejects(remove(other), { code: 'CANCELLATION_REQUIRED' });
     await assert.rejects(finance.deleteExpense(e._id), { code: 'CANCELLATION_REQUIRED' });
+    await remove(other);
+    assert.equal(await Expense.findById(e._id), null);
   }
 });
 
-test('independent and ambiguous legacy costs are preserved and block booking deletion', async () => {
+test('explicit booking links identify independent and legacy costs for complete deletion', async () => {
   for (const source of ['independent', 'legacy']) {
     const b = await booking();
     const e = await finance.saveExpense(null, { bookingId: b._id, vendorName: 'Vendor', amount: 100 }, source);
     const preview = await finance.deletionImpact(b._id);
-    assert.equal(preview.canDelete, false);
-    await assert.rejects(finance.deleteBooking(b._id, preview.confirmationToken), { code: 'CANCELLATION_REQUIRED' });
-    assert.ok(await Expense.findById(e._id));
+    assert.equal(preview.canDelete, true);
+    await finance.deleteBooking(b._id, preview.confirmationToken);
+    assert.equal(await Expense.findById(e._id), null);
   }
 });
 

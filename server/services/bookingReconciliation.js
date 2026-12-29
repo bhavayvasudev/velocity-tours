@@ -17,7 +17,7 @@ function reconcile({ bookings, expenses, vendors = [], otherEntries = [] }) {
     billNumber: e.billNumber || '',
     protected: Boolean(e.hasFinancialActivity || cents(e.paidAmount) || e.billNumber || e.billDate || e.paymentDate || e.transactionRef || ['paid', 'partial'].includes(e.paymentStatus)),
   });
-  const orphans = expenses.filter((e) => !bookingById.has(key(e.bookingId)));
+  const orphans = expenses.filter((e) => e.bookingId && !bookingById.has(key(e.bookingId)));
   const fingerprints = new Map();
   for (const e of expenses) {
     // Matching values only flag possible duplicates; multiple genuine costs per

@@ -115,7 +115,7 @@ test("Google sessions and authorization (isolated provider and in-memory user/se
     }
   });
   await t.test("CSRF and Origin protect mutations, including logout", async () => {
-    for (const path of ["/api/bookings", "/api/expenses", "/api/vendors", "/api/cash", "/api/auth/logout", "/api/expenses/cleanup/ghosts"]) {
+    for (const path of ["/api/bookings", "/api/expenses", "/api/vendors", "/api/cash", "/api/auth/logout", "/api/expenses/cleanup/ghosts", "/api/data-cleanup/backup", "/api/data-cleanup/execute", "/api/data-cleanup/recalculate"]) {
       const response = await f.request(path, { method: "POST", cookie }); assert.equal(response.status, 403, path);
       assert.equal((await response.json()).code, "CSRF_INVALID");
     }
@@ -162,7 +162,7 @@ test("Google sessions and authorization (isolated provider and in-memory user/se
     assert.equal((await f.request("/api/auth/session", { cookie: authCookie })).status, 401); f.records[0].googleId = "google-owner";
   });
   await t.test("all business routes reject missing cookies and obsolete bearer/dev credentials", async () => {
-    for (const path of ["bookings", "expenses", "vendors", "vendors?directory=1", "customers", "cash", "cash/summary", "gst/filings", "auth/users", "auth/session"]) {
+    for (const path of ["bookings", "expenses", "vendors", "vendors?directory=1", "customers", "cash", "cash/summary", "gst/filings", "auth/users", "auth/session", "data-cleanup/scan"]) {
       const response = await f.request(`/api/${path}`, { headers: { Authorization: "Bearer obsolete", "X-Velocity-Dev-Access": "1" } }); assert.equal(response.status, 401, path); assert.equal(response.headers.get("cache-control"), "no-store");
     }
   });

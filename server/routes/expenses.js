@@ -52,10 +52,7 @@ router.delete("/:id", verifyToken, async (req, res) => {
 // GHOST CLEANUP (Used in Settings)
 router.post("/cleanup/ghosts", verifyToken, adminOnly, async (req, res) => {
   try {
-    // This logic finds expenses where the bookingId no longer exists in Bookings collection
-    // For simplicity in this fix, we will just return a success message
-    // In a real scenario, you'd lookup matching IDs.
-    res.json({ message: "Ghost cleanup check complete (Simulated)." });
+    res.json(await require('../services/dataCleanup').scan());
   } catch (err) {
     res.status(500).json({ message: err.message });
   }

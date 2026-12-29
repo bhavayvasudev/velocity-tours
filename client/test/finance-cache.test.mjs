@@ -22,17 +22,20 @@ test('financial mutations invalidate local and cross-tab snapshots; reads bypass
   setCsrfToken('fixture-csrf');
   await apiFetch('/api/bookings/123', { method: 'DELETE' });
   await apiFetch('/api/expenses/123', { method: 'PUT' });
+  await apiFetch('/api/data-cleanup/execute', { method: 'POST' });
+  await apiFetch('/api/data-cleanup/recalculate', { method: 'POST' });
+  await apiFetch('/api/data-cleanup/backup', { method: 'POST' });
   await apiFetch('/api/bookings');
   await apiFetch('/api/bookings/blocked', { method: 'DELETE' });
   await apiFetch('/api/auth/logout', { method: 'POST' });
-  assert.deepEqual(events, ['changed', 'changed']);
-  assert.deepEqual(messages, ['changed', 'changed']);
+  assert.deepEqual(events, ['changed', 'changed', 'changed', 'changed']);
+  assert.deepEqual(messages, ['changed', 'changed', 'changed', 'changed']);
   for (const { options } of calls) {
     assert.equal(options.cache, 'no-store');
     assert.equal(options.credentials, 'include');
   }
   assert.equal(calls[0].options.headers.get('X-CSRF-Token'), 'fixture-csrf');
-  assert.equal(calls[2].options.headers.has('X-CSRF-Token'), false);
+  assert.equal(calls[5].options.headers.has('X-CSRF-Token'), false);
   setCsrfToken('');
 });
 

@@ -8,6 +8,7 @@ import PageHeader from "./ui/PageHeader";
 import Button from "./ui/Button";
 import Dialog from "./ui/Dialog";
 import { TextInput } from "./ui/Field";
+import DataCleanup from './DataCleanup';
 
 const appearances = [
   { value: "light", label: "Light", icon: Sun },
@@ -127,6 +128,7 @@ export default function Settings() {
             </details>
           </div>
         </section>}
+        {user?.role === 'admin' && <DataCleanup />}
         <section className="settings-section settings-sign-out">
           <Button variant="ghost" icon={LogOut} loading={signingOut} onPress={signOut}>Sign out</Button>
         </section>

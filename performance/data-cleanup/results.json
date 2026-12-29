@@ -1,0 +1,10 @@
+{
+  "environment": "Disposable synthetic MongoDB replica set; headless Chrome; production client build",
+  "checks": [
+    "Paid booking deletion warns, fits mobile and removes its associated expense.",
+    "Read-only scan, individual selection, orphan selection, backup download, cleanup and refreshed counts work in the production build.",
+    "Manual booking deletion and recalculation work; unrelated standalone expenses survive.",
+    "Staff settings do not expose Data Cleanup. Light, OLED dark and narrow layouts have no horizontal overflow."
+  ],
+  "errors": []
+}

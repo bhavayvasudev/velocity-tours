@@ -16,11 +16,12 @@ export default function Dialog({
   children,
 }) {
   const sizeClass = { sm: "sm:max-w-sm", md: "sm:max-w-md", lg: "sm:max-w-lg", xl: "sm:max-w-2xl" }[size];
+  const dialogWidth = { sm: '24rem', md: '28rem', lg: '32rem', xl: '42rem' }[size] || '28rem';
 
   return (
     <Modal.Backdrop isOpen={open} onOpenChange={onOpenChange}>
       <Modal.Container>
-        <Modal.Dialog className={`app-modal ${sizeClass}`}>
+        <Modal.Dialog className={`app-modal ${sizeClass}`} style={{ '--app-dialog-width': dialogWidth }}>
           <Modal.CloseTrigger />
           {title && (
             <Modal.Header>

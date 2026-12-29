@@ -2,6 +2,7 @@ const router = require("express").Router();
 const CashEntry = require("../models/CashEntry");
 const { verifyToken } = require("../middleware/authMiddleware");
 const { parseMoney, sumMoney } = require('../services/money');
+const finance = require('../services/bookingFinance');
 
 // ==========================================
 // 1. GET ALL CASH ENTRIES (with optional filters)
@@ -68,7 +69,10 @@ router.get("/summary", verifyToken, async (req, res) => {
 // ==========================================
 router.post("/", verifyToken, async (req, res) => {
   try {
-    const entry = await CashEntry.create({
+    const entry = await finance.saveCashEntry(null, {
+      bookingId: req.body.bookingId,
+      expenseId: req.body.expenseId,
+      allocations: req.body.allocations,
       type: req.body.type,
       amount: parseMoney(req.body.amount, 'Cash amount', { positive: true }),
       date: req.body.date || undefined,
@@ -90,8 +94,7 @@ router.post("/", verifyToken, async (req, res) => {
 // ==========================================
 router.put("/:id", verifyToken, async (req, res) => {
   try {
-    if (Object.hasOwn(req.body, 'amount')) req.body.amount = parseMoney(req.body.amount, 'Cash amount', { positive: true });
-    const entry = await CashEntry.findByIdAndUpdate(req.params.id, req.body, { returnDocument: 'after', runValidators: true });
+    const entry = await finance.saveCashEntry(req.params.id, req.body);
     res.json(entry);
   } catch (err) {
     res.status(400).json({ message: err.message });

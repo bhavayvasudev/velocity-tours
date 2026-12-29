@@ -2,6 +2,14 @@ const mongoose = require('mongoose');
 
 const CashEntrySchema = new mongoose.Schema(
   {
+    // Optional stable links. Ordinary cash entries remain standalone.
+    bookingId: { type: mongoose.Schema.Types.ObjectId, ref: 'Booking' },
+    expenseId: { type: mongoose.Schema.Types.ObjectId, ref: 'Expense' },
+    allocations: { type: [{
+      bookingId: { type: mongoose.Schema.Types.ObjectId, ref: 'Booking' },
+      expenseId: { type: mongoose.Schema.Types.ObjectId, ref: 'Expense' },
+      amount: { type: Number, required: true },
+    }], default: undefined },
     type: { type: String, enum: ["received", "deposited", "withdrawn"], required: true },
     amount: { type: Number, required: true },
     date: { type: Date, default: Date.now },

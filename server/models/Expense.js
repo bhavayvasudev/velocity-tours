@@ -8,7 +8,7 @@ const ExpenseSchema = new mongoose.Schema({
   bookingId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Booking',
-    required: true
+    required: false
   },
   vendorName: { type: String, required: true }, // e.g., "Indigo Airlines"
   amount: { type: Number, required: true },     // Business whole amount: base + GST + TDS

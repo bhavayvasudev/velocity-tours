@@ -62,13 +62,13 @@ router.post("/:id/issue-invoice", verifyToken, async (req, res) => {
   catch (err) { finance.sendFinanceError(res, err); }
 });
 
-router.get("/:id/deletion-impact", verifyToken, async (req, res) => {
+router.get("/:id/deletion-impact", verifyToken, adminOnly, async (req, res) => {
   try { res.json(await finance.deletionImpact(req.params.id)); }
   catch (err) { finance.sendFinanceError(res, err); }
 });
 
-router.delete("/:id", verifyToken, async (req, res) => {
-  try { res.json(await finance.deleteBooking(req.params.id, req.body?.confirmationToken)); }
+router.delete("/:id", verifyToken, adminOnly, async (req, res) => {
+  try { res.json(await finance.deleteBooking(req.params.id, req.body?.confirmationToken, req.user)); }
   catch (err) { finance.sendFinanceError(res, err); }
 });
 
