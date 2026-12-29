@@ -1,0 +1,48 @@
+// Private, bounded, account-scoped memory only. No persistent browser storage.
+const entries = new Map();
+const pending = new Map();
+let account = null;
+let generation = 0;
+const TTL = 15_000;
+const MAX_ENTRIES = 40;
+
+export function clearQueryCache() {
+  generation++;
+  entries.clear();
+  pending.clear();
+}
+export function setQueryAccount(id) {
+  if (account !== id) { clearQueryCache(); account = id; }
+}
+
+function withSignal(promise, signal) {
+  if (!signal) return promise;
+  if (signal.aborted) return Promise.reject(signal.reason || new DOMException('Aborted', 'AbortError'));
+  return new Promise((resolve, reject) => {
+    const abort = () => reject(signal.reason || new DOMException('Aborted', 'AbortError'));
+    signal.addEventListener('abort', abort, { once: true });
+    promise.then(resolve, reject).finally(() => signal.removeEventListener('abort', abort));
+  });
+}
+
+export function cachedRequest(key, fetcher, { signal, fresh = false } = {}) {
+  if (!account) return fetcher(signal);
+  const cached = entries.get(key);
+  if (!fresh && cached && Date.now() - cached.time < TTL) return withSignal(Promise.resolve(cached.response.clone()), signal);
+  let request = pending.get(key);
+  if (!request) {
+    const version = generation;
+    request = fetcher().then((response) => {
+      // Reads begun before an edit/sign-out cannot refill the new cache.
+      if (version !== generation) throw new DOMException('Data changed while this request was loading. Retry the request.', 'AbortError');
+      if (response.ok) {
+        if (entries.size >= MAX_ENTRIES) entries.delete(entries.keys().next().value);
+        entries.set(key, { response: response.clone(), time: Date.now() });
+      }
+      return response;
+    }).finally(() => { if (pending.get(key) === request) pending.delete(key); });
+    pending.set(key, request);
+  }
+  // Independent bodies/cancellation keep StrictMode aborts from cancelling peers.
+  return withSignal(request.then((response) => response.clone()), signal);
+}

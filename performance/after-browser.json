@@ -1,0 +1,327 @@
+{
+  "measuredAt": "2026-12-29T07:54:28.169Z",
+  "environment": "local Chrome; production build; synthetic authenticated fixture; 40 ms latency, 1.6 Mbps down, CPU x4; service worker blocked for reproducibility",
+  "initialReadyMs": 5826.3158,
+  "initial": {
+    "lcp": 5604,
+    "cls": 0,
+    "events": [],
+    "routePaints": [],
+    "navigation": {
+      "name": "http://127.0.0.1:4173/app",
+      "entryType": "navigation",
+      "startTime": 0,
+      "duration": 2563.7999999523163,
+      "navigationId": 831,
+      "initiatorType": "navigation",
+      "deliveryType": "",
+      "nextHopProtocol": "http/1.1",
+      "renderBlockingStatus": "non-blocking",
+      "contentType": "text/html",
+      "contentEncoding": "",
+      "workerStart": 0,
+      "workerRouterEvaluationStart": 0,
+      "workerCacheLookupStart": 0,
+      "workerMatchedRouterSource": "",
+      "workerFinalRouterSource": "",
+      "workerMatchedSourceType": "",
+      "workerFinalSourceType": "",
+      "redirectStart": 0,
+      "redirectEnd": 0,
+      "fetchStart": 0.6000000238418579,
+      "domainLookupStart": 0.6000000238418579,
+      "domainLookupEnd": 0.6000000238418579,
+      "connectStart": 0.6000000238418579,
+      "secureConnectionStart": 0,
+      "connectEnd": 0.6000000238418579,
+      "requestStart": 1.899999976158142,
+      "responseStart": 42.199999928474426,
+      "firstInterimResponseStart": 0,
+      "finalResponseHeadersStart": 42.199999928474426,
+      "responseEnd": 66.10000002384186,
+      "transferSize": 1730,
+      "encodedBodySize": 1430,
+      "decodedBodySize": 1430,
+      "responseStatus": 200,
+      "serverTiming": [],
+      "unloadEventStart": 0,
+      "unloadEventEnd": 0,
+      "domInteractive": 2323.7999999523163,
+      "domContentLoadedEventStart": 2561,
+      "domContentLoadedEventEnd": 2561.600000023842,
+      "domComplete": 2562.100000023842,
+      "loadEventStart": 2562.2999999523163,
+      "loadEventEnd": 2563.7999999523163,
+      "type": "navigate",
+      "redirectCount": 0,
+      "activationStart": 0,
+      "criticalCHRestart": 0,
+      "notRestoredReasons": null,
+      "confidence": {
+        "randomizedTriggerRate": 0.4994798,
+        "value": "low"
+      }
+    },
+    "resources": [
+      {
+        "name": "/assets/index-qOP1BElX.js",
+        "duration": 384.7999999523163,
+        "transferSize": 16700
+      },
+      {
+        "name": "/assets/react-vendor-XAuiaRzI.js",
+        "duration": 2377,
+        "transferSize": 233696
+      },
+      {
+        "name": "/assets/icons-Cz6Ha1Ev.js",
+        "duration": 335.39999997615814,
+        "transferSize": 13082
+      },
+      {
+        "name": "/assets/index-CAghJiY8.css",
+        "duration": 2171.100000023842,
+        "transferSize": 194863
+      },
+      {
+        "name": "/registerSW.js",
+        "duration": 81.60000002384186,
+        "transferSize": 434
+      },
+      {
+        "name": "/logo.png",
+        "duration": 482.89999997615814,
+        "transferSize": 35648
+      },
+      {
+        "name": "/assets/inter-latin-wght-normal-CYcOjjCb.woff2",
+        "duration": 725.3000000715256,
+        "transferSize": 49384
+      },
+      {
+        "name": "/api/auth/session",
+        "duration": 57.299999952316284,
+        "transferSize": 724
+      },
+      {
+        "name": "/logo.png",
+        "duration": 418.09999990463257,
+        "transferSize": 300
+      },
+      {
+        "name": "/assets/AdminLayout-DGWtJNUw.js",
+        "duration": 183.29999995231628,
+        "transferSize": 5081
+      },
+      {
+        "name": "/assets/Button-CmcES5Fs.js",
+        "duration": 69.89999997615814,
+        "transferSize": 838
+      },
+      {
+        "name": "/assets/ui-vendor-Cr8i6BjR.js",
+        "duration": 1584.3999999761581,
+        "transferSize": 234621
+      },
+      {
+        "name": "/assets/Dropdown-Bvq3B4gy.js",
+        "duration": 130.59999990463257,
+        "transferSize": 1497
+      },
+      {
+        "name": "/logo.png",
+        "duration": 310.2000000476837,
+        "transferSize": 300
+      },
+      {
+        "name": "/assets/DashboardHome-DTO2IS93.js",
+        "duration": 186.29999995231628,
+        "transferSize": 8193
+      },
+      {
+        "name": "/assets/EmptyState-CLgmwJ2u.js",
+        "duration": 62.10000002384186,
+        "transferSize": 1437
+      },
+      {
+        "name": "/assets/analytics-DaPawUvV.js",
+        "duration": 106.30000007152557,
+        "transferSize": 2710
+      },
+      {
+        "name": "/assets/gst-X5m7tF6x.js",
+        "duration": 75.70000004768372,
+        "transferSize": 673
+      },
+      {
+        "name": "/assets/status-CY5Hg9h8.js",
+        "duration": 90,
+        "transferSize": 380
+      },
+      {
+        "name": "/assets/PageHeader-f0T4_tpz.js",
+        "duration": 89.29999995231628,
+        "transferSize": 597
+      },
+      {
+        "name": "/assets/DataTable-AJqJXsc4.js",
+        "duration": 417.5,
+        "transferSize": 53779
+      },
+      {
+        "name": "/assets/Badge-CLLwHzVv.js",
+        "duration": 132.89999997615814,
+        "transferSize": 1008
+      },
+      {
+        "name": "/api/bookings/overview",
+        "duration": 93.39999997615814,
+        "transferSize": 2795
+      },
+      {
+        "name": "/api/cash/summary",
+        "duration": 58,
+        "transferSize": 466
+      }
+    ]
+  },
+  "initialApiRequests": [
+    {
+      "method": "GET",
+      "path": "/api/auth/session"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings/overview"
+    },
+    {
+      "method": "GET",
+      "path": "/api/cash/summary"
+    }
+  ],
+  "bookingsNavigationMs": 594.8606,
+  "cachedBookingsNavigationMs": 322.4923999999992,
+  "repeatApiRequests": [],
+  "interactions": [
+    {
+      "name": "pointerdown",
+      "duration": 64
+    },
+    {
+      "name": "pointerup",
+      "duration": 64
+    },
+    {
+      "name": "click",
+      "duration": 64
+    },
+    {
+      "name": "pointerdown",
+      "duration": 40
+    },
+    {
+      "name": "pointerup",
+      "duration": 40
+    },
+    {
+      "name": "click",
+      "duration": 40
+    },
+    {
+      "name": "pointerdown",
+      "duration": 32
+    },
+    {
+      "name": "pointerup",
+      "duration": 32
+    },
+    {
+      "name": "click",
+      "duration": 32
+    },
+    {
+      "name": "pointerdown",
+      "duration": 88
+    },
+    {
+      "name": "pointerup",
+      "duration": 88
+    },
+    {
+      "name": "click",
+      "duration": 88
+    },
+    {
+      "name": "pointerdown",
+      "duration": 56
+    },
+    {
+      "name": "pointerup",
+      "duration": 56
+    },
+    {
+      "name": "click",
+      "duration": 56
+    },
+    {
+      "name": "pointerdown",
+      "duration": 72
+    },
+    {
+      "name": "pointerup",
+      "duration": 72
+    },
+    {
+      "name": "click",
+      "duration": 72
+    }
+  ],
+  "interactionSampleMaxMs": 88,
+  "routePaints": [
+    {
+      "path": "/app/bookings",
+      "ms": 493.89999997615814
+    },
+    {
+      "path": "/app",
+      "ms": 226.60000002384186
+    },
+    {
+      "path": "/app/bookings",
+      "ms": 235.60000002384186
+    }
+  ],
+  "desktopCachedRoutePaintMs": [
+    35.299999952316284,
+    27.300000071525574,
+    34
+  ],
+  "editTest": "passed: prefill, overpayment rejection, decimal update, feedback, reload persistence, payment preservation",
+  "crossTabTest": "passed: balance revalidation after edits and sign-out in both tabs",
+  "mutationPreservedDom": true,
+  "serviceWorkerPrivateCaching": false,
+  "cachedStaticPaths": [
+    "/assets/index-qOP1BElX.js",
+    "/assets/react-vendor-XAuiaRzI.js",
+    "/assets/icons-Cz6Ha1Ev.js",
+    "/google-g.png",
+    "/index.html",
+    "/logo.png",
+    "/vite.svg",
+    "/assets/index-CAghJiY8.css",
+    "/manifest.webmanifest",
+    "/assets/AdminLayout-DGWtJNUw.js",
+    "/assets/Button-CmcES5Fs.js",
+    "/assets/Dropdown-Bvq3B4gy.js",
+    "/assets/ui-vendor-Cr8i6BjR.js",
+    "/assets/DashboardHome-DTO2IS93.js",
+    "/assets/EmptyState-CLgmwJ2u.js",
+    "/assets/analytics-DaPawUvV.js",
+    "/assets/gst-X5m7tF6x.js",
+    "/assets/status-CY5Hg9h8.js",
+    "/assets/PageHeader-f0T4_tpz.js",
+    "/assets/DataTable-AJqJXsc4.js",
+    "/assets/Badge-CLLwHzVv.js"
+  ],
+  "errors": []
+}

@@ -1,0 +1,126 @@
+{
+  "measuredAt": "2026-12-29T07:40:56.627Z",
+  "note": "Existing deployment, unchanged by this task. First observation is not proof of a cold function. Timings include this machine/network.",
+  "probes": [
+    {
+      "origin": "https://velocitytours.vercel.app",
+      "pathname": "/api/health",
+      "sample": 1,
+      "ms": 2199.2399,
+      "status": 200,
+      "vercelId": "bom1:bom1:bom1::iad1::9nfg4-1798530055746-7d094f7f9f86",
+      "serverTiming": null,
+      "cacheControl": "no-store"
+    },
+    {
+      "origin": "https://velocitytours.vercel.app",
+      "pathname": "/api/health",
+      "sample": 2,
+      "ms": 497.30070000000023,
+      "status": 200,
+      "vercelId": "bom1:bom1:bom1::iad1::w2ntj-1798530057846-11d6b7891fcc",
+      "serverTiming": null,
+      "cacheControl": "no-store"
+    },
+    {
+      "origin": "https://velocitytours.vercel.app",
+      "pathname": "/api/health",
+      "sample": 3,
+      "ms": 445.7871,
+      "status": 200,
+      "vercelId": "bom1:bom1:bom1::iad1::f2l7n-1798530058137-72e47cb9fc1d",
+      "serverTiming": null,
+      "cacheControl": "no-store"
+    },
+    {
+      "origin": "https://velocitytours.vercel.app",
+      "pathname": "/api/auth/session",
+      "sample": 1,
+      "ms": 615.0823,
+      "status": 401,
+      "vercelId": "bom1:bom1:bom1::iad1::q6rng-1798530058591-a6ab216c56bc",
+      "serverTiming": null,
+      "cacheControl": "no-store"
+    },
+    {
+      "origin": "https://velocitytours.vercel.app",
+      "pathname": "/api/auth/session",
+      "sample": 2,
+      "ms": 386.5256999999997,
+      "status": 401,
+      "vercelId": "bom1:bom1:bom1::iad1::9nfg4-1798530059206-658ab6dfe9d5",
+      "serverTiming": null,
+      "cacheControl": "no-store"
+    },
+    {
+      "origin": "https://velocitytours.vercel.app",
+      "pathname": "/api/auth/session",
+      "sample": 3,
+      "ms": 279.89900000000034,
+      "status": 401,
+      "vercelId": "bom1:bom1:bom1::iad1::7nxbg-1798530059586-f65ebec47cc0",
+      "serverTiming": null,
+      "cacheControl": "no-store"
+    },
+    {
+      "origin": "https://velocity-tours.vercel.app",
+      "pathname": "/api/health",
+      "sample": 1,
+      "ms": 620.1840999999995,
+      "status": 200,
+      "vercelId": "bom1::iad1::sgt5z-1798530060178-e532d7361d2d",
+      "serverTiming": null,
+      "cacheControl": "no-store"
+    },
+    {
+      "origin": "https://velocity-tours.vercel.app",
+      "pathname": "/api/health",
+      "sample": 2,
+      "ms": 540.1396999999997,
+      "status": 200,
+      "vercelId": "bom1::iad1::lmzv4-1798530060721-5937d8dbc648",
+      "serverTiming": null,
+      "cacheControl": "no-store"
+    },
+    {
+      "origin": "https://velocity-tours.vercel.app",
+      "pathname": "/api/health",
+      "sample": 3,
+      "ms": 331.71720000000005,
+      "status": 200,
+      "vercelId": "bom1::iad1::k2d7z-1798530061063-69163b69f101",
+      "serverTiming": null,
+      "cacheControl": "no-store"
+    },
+    {
+      "origin": "https://velocity-tours.vercel.app",
+      "pathname": "/api/auth/session",
+      "sample": 1,
+      "ms": 324.0748000000003,
+      "status": 401,
+      "vercelId": "bom1::iad1::fj6cw-1798530061397-2cd94ac57df9",
+      "serverTiming": null,
+      "cacheControl": "no-store"
+    },
+    {
+      "origin": "https://velocity-tours.vercel.app",
+      "pathname": "/api/auth/session",
+      "sample": 2,
+      "ms": 309.03130000000056,
+      "status": 401,
+      "vercelId": "bom1::iad1::p5rhb-1798530061713-e89073c7aa2a",
+      "serverTiming": null,
+      "cacheControl": "no-store"
+    },
+    {
+      "origin": "https://velocity-tours.vercel.app",
+      "pathname": "/api/auth/session",
+      "sample": 3,
+      "ms": 310.1205,
+      "status": 401,
+      "vercelId": "bom1::iad1::xmj7s-1798530062011-b9cf19cbba5f",
+      "serverTiming": null,
+      "cacheControl": "no-store"
+    }
+  ]
+}

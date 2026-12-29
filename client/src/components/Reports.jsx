@@ -1,3 +1,5 @@
+import { formatMoney } from '../lib/money';
+import { useFinancialRefresh } from '../lib/useFinancialRefresh';
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import {
@@ -64,10 +66,10 @@ const TABS = [
   { key: "payments", label: "Payments", icon: Wallet },
 ];
 
-const formatMoney = (amount) =>
-  new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(amount || 0);
+
 
 export default function Reports() {
+  const refreshRevision = useFinancialRefresh();
   const navigate = useNavigate();
   const { sessionError } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -98,7 +100,6 @@ export default function Reports() {
   useEffect(() => {
     const load = async () => {
       try {
-        setLoading(true);
         const [bookingsRes, expensesRes] = await Promise.all([
           apiFetch(`${API_URL}/bookings`, { headers: authHeaders() }),
           apiFetch(`${API_URL}/expenses`, { headers: authHeaders() }),
@@ -112,12 +113,11 @@ export default function Reports() {
       }
     };
     load();
-  }, []);
+  }, [refreshRevision]);
 
   useEffect(() => {
     const load = async () => {
       try {
-        setSecondaryLoading(true);
         const [customersRes, vendorsRes] = await Promise.all([
           apiFetch(`${API_URL}/customers`, { headers: authHeaders() }),
           apiFetch(`${API_URL}/vendors`, { headers: authHeaders() }),
@@ -131,7 +131,7 @@ export default function Reports() {
       }
     };
     load();
-  }, []);
+  }, [refreshRevision]);
 
   const bookingById = useMemo(() => new Map(allBookings.map((b) => [b._id, b])), [allBookings]);
 

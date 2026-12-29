@@ -1,4 +1,5 @@
 import { taxComponents } from "./gst";
+import { API_URL, apiFetch } from './api';
 
 const formatMoney = (amount) =>
   new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(amount || 0);
@@ -14,11 +15,24 @@ const escapeHtml = (str) =>
  * browser print dialog (Save as PDF works from there) — no PDF-generation
  * dependency needed for a one-off printable document.
  */
-export function openInvoice(booking) {
+export async function openInvoice(booking) {
+  const win = window.open("", "_blank", "width=800,height=900");
+  if (!win) return;
+  win.opener = null;
+  // Persist document issuance before allowing printing, even with no invoice number.
+  // A previously printed invoice must prevent ordinary booking deletion.
+  try {
+    const res = await apiFetch(`${API_URL}/api/bookings/${booking._id}/issue-invoice`, { method: 'POST' });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || 'Invoice could not be recorded.');
+    booking = data;
+  } catch (error) {
+    win.close();
+    window.alert(error.message);
+    return;
+  }
   const { base, cgst, sgst } = taxComponents(booking.totalClientPayment);
   const balanceDue = (booking.totalClientPayment || 0) - (booking.clientPaidAmount || 0);
-  const win = window.open("", "_blank", "noopener,noreferrer,width=800,height=900");
-  if (!win) return;
 
   win.document.write(`
     <!doctype html>

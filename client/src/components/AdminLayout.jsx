@@ -6,6 +6,9 @@ import { useNotice } from "./ui/NoticeProvider";
 import PillNav from "./ui/PillNav";
 import Dropdown from "./ui/Dropdown";
 import Button from "./ui/Button";
+import { useEffect } from 'react';
+import { clearQueryCache, setQueryAccount } from '../lib/api';
+import { MotionConfig } from 'framer-motion';
 
 const workspaceItems = [
   { name: "Payments", description: "Collections & payment history", icon: Wallet, path: "/app/payments", group: "People & payments" },
@@ -27,8 +30,25 @@ export default function AdminLayout() {
   const navigate = useNavigate();
   const notify = useNotice();
   const { pathname } = useLocation();
+  useEffect(() => {
+    // Local handlers apply committed records without destroying active forms.
+    let channel = null;
+    try { if (typeof BroadcastChannel !== 'undefined') channel = new BroadcastChannel('velocity-finance'); }
+    catch { /* Focus revalidation remains available if browser storage is blocked. */ }
+    if (channel) channel.onmessage = (event) => {
+      clearQueryCache();
+      if (event.data === 'signed-out') {
+        setQueryAccount(null);
+        window.dispatchEvent(new CustomEvent('velocity:session-ended'));
+      } else window.dispatchEvent(new Event('velocity:query-refresh'));
+    };
+    return () => {
+      channel?.close();
+    };
+  }, []);
   const handleLogout = async () => { try { await logout(); navigate("/login", { replace: true }); } catch (error) { notify(error.message); } };
   return (
+    <MotionConfig reducedMotion="user">
     <div className="app-shell">
       <a href="#main-content" className="skip-link">Skip to content</a>
       <header className="app-header">
@@ -59,8 +79,9 @@ export default function AdminLayout() {
           <span><strong>Business data is unavailable.</strong> {sessionError}</span>
           <button onClick={() => window.location.reload()}>Retry</button>
         </div>}
-        <div key={pathname}><Outlet /></div>
+        <div key={`${pathname}:${user?.id}`}><Outlet /></div>
       </main>
     </div>
+    </MotionConfig>
   );
 }

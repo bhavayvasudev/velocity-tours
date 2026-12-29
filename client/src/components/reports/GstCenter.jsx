@@ -1,8 +1,8 @@
+import { formatMoney } from '../../lib/money';
 import { TrendingUp, TrendingDown, Scale, Percent, Info, Clock } from "lucide-react";
 import StatWidget from "../ui/StatWidget";
 
-const formatMoney = (amount) =>
-  new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(amount || 0);
+
 
 /**
  * GST Center — output/input/CGST/SGST/net payable in one place, plus the

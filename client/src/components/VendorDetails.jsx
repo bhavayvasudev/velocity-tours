@@ -1,3 +1,5 @@
+import { formatMoney } from '../lib/money';
+import { useFinancialRefresh } from '../lib/useFinancialRefresh';
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Building2, Edit2, Save, Download, Trash2 } from "lucide-react";
@@ -16,6 +18,7 @@ import BookingsLoader from "./BookingsLoader";
 const API_URL = `${BASE_API_URL}/api`;
 
 export default function VendorDetails() {
+  const refreshRevision = useFinancialRefresh();
   const navigate = useNavigate();
   const { id: vendorId } = useParams();
   const [vendor, setVendor] = useState(null);
@@ -24,15 +27,14 @@ export default function VendorDetails() {
   const [isEditingNotes, setIsEditingNotes] = useState(false);
   const [notesDraft, setNotesDraft] = useState("");
 
-  const formatMoney = (amount) =>
-    new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(amount || 0);
+
 
   const fetchData = useCallback(async (signal) => {
     try {
       const res = await apiFetch(`${API_URL}/vendors/${vendorId}`, { headers: authHeaders(), signal });
       if (!res.ok) throw new Error("Vendor could not be loaded");
       const data = await res.json();
-      setVendor(data.vendor); setBills(data.bills); setNotesDraft(data.vendor.notes || "");
+      setVendor(data.vendor); setBills(data.bills);
       setLoadError(false);
     } catch {
       if (!signal?.aborted) setLoadError(true);
@@ -43,7 +45,7 @@ export default function VendorDetails() {
     const load = async () => { await fetchData(controller.signal); };
     load();
     return () => controller.abort();
-  }, [fetchData]);
+  }, [fetchData, refreshRevision]);
 
   const handleSaveNotes = async () => {
     await apiFetch(`${API_URL}/vendors/${vendorId}`, {
@@ -145,7 +147,7 @@ export default function VendorDetails() {
           {isEditingNotes ? (
             <Button size="sm" icon={Save} onPress={handleSaveNotes}>Save</Button>
           ) : (
-            <button aria-label="Edit vendor notes" onClick={() => setIsEditingNotes(true)} className="text-slate-400 hover:text-blue-600">
+            <button aria-label="Edit vendor notes" onClick={() => { setNotesDraft(vendor.notes || ''); setIsEditingNotes(true); }} className="text-slate-400 hover:text-blue-600">
               <Edit2 size={16} />
             </button>
           )}

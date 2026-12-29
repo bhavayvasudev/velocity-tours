@@ -1,3 +1,5 @@
+import { formatMoney } from '../lib/money';
+import { useFinancialRefresh } from '../lib/useFinancialRefresh';
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Users, Download, FileText, Calendar } from "lucide-react";
@@ -15,6 +17,7 @@ import BookingsLoader from "./BookingsLoader";
 const API_URL = `${BASE_API_URL}/api`;
 
 export default function CustomerDetails() {
+  const refreshRevision = useFinancialRefresh();
   const navigate = useNavigate();
   const { name: encodedName } = useParams();
   const customerName = decodeURIComponent(encodedName);
@@ -22,8 +25,7 @@ export default function CustomerDetails() {
   const [loadError, setLoadError] = useState(false);
   const [bookings, setBookings] = useState([]);
 
-  const formatMoney = (amount) =>
-    new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(amount || 0);
+
 
   useEffect(() => {
     const controller = new AbortController();
@@ -38,7 +40,7 @@ export default function CustomerDetails() {
     };
     load();
     return () => controller.abort();
-  }, [encodedName]);
+  }, [encodedName, refreshRevision]);
 
   // Bookings arrive date-ascending (see server route); running balance is
   // the cumulative outstanding amount (billed minus received) through each

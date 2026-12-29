@@ -9,9 +9,7 @@ const { verifyToken, adminOnly } = require("../middleware/authMiddleware");
 // ==========================================
 router.get("/", verifyToken, async (req, res) => {
   try {
-    const vendors = await Vendor.find().sort({ name: 1 });
-
-    const totals = await Expense.aggregate([
+    const [vendors, totals] = await Promise.all([Vendor.find().sort({ name: 1 }).lean(), Expense.aggregate([
       { $match: { vendorId: { $ne: null } } },
       {
         $group: {
@@ -22,7 +20,7 @@ router.get("/", verifyToken, async (req, res) => {
           lastActivity: { $max: "$date" },
         },
       },
-    ]);
+    ])]);
     const totalsByVendor = new Map(totals.map((t) => [String(t._id), t]));
 
     const result = vendors.map((v) => {
@@ -52,16 +50,16 @@ router.get("/", verifyToken, async (req, res) => {
 // ==========================================
 router.get("/:id", verifyToken, async (req, res) => {
   try {
-    const vendor = await Vendor.findById(req.params.id);
+    const vendor = await Vendor.findById(req.params.id).lean();
     if (!vendor) return res.status(404).json({ message: "Vendor not found" });
 
-    const bills = await Expense.find({ vendorId: vendor._id }).sort({ date: -1 });
+    const bills = await Expense.find({ vendorId: vendor._id }).sort({ date: -1 }).lean();
     const bookingIds = bills.map((b) => b.bookingId);
-    const bookings = await Booking.find({ _id: { $in: bookingIds } }).select("name date");
+    const bookings = await Booking.find({ _id: { $in: bookingIds } }).select("name date").lean();
     const bookingById = new Map(bookings.map((b) => [String(b._id), b]));
 
     const billsWithBooking = bills.map((bill) => ({
-      ...bill.toObject(),
+      ...bill,
       booking: bookingById.get(String(bill.bookingId)) || null,
     }));
 

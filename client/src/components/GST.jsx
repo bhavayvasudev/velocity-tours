@@ -1,3 +1,5 @@
+import { formatMoney } from '../lib/money';
+import { useFinancialRefresh } from '../lib/useFinancialRefresh';
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Download, TrendingUp, TrendingDown, Scale, Info } from "lucide-react";
 import { API_URL as BASE_API_URL, authHeaders, apiFetch } from "../lib/api";
@@ -13,8 +15,7 @@ import DataTable from "./ui/DataTable";
 
 const API_URL = `${BASE_API_URL}/api`;
 
-const formatMoney = (amount) =>
-  new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(amount || 0);
+
 
 // The GST page is a summary/dashboard only — Output GST is still the
 // 18%-inclusive estimate derived from client invoice amounts (unchanged
@@ -22,6 +23,7 @@ const formatMoney = (amount) =>
 // same way: it's whatever was recorded on each vendor bill's own Input
 // GST/CGST/SGST fields, summed as-is. No manual entry happens on this page.
 export default function GST() {
+  const refreshRevision = useFinancialRefresh();
   const [bookings, setBookings] = useState([]);
   const [expenses, setExpenses] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -35,7 +37,6 @@ export default function GST() {
   useEffect(() => {
     const load = async () => {
       try {
-        setLoading(true);
         const [bookingsRes, expensesRes] = await Promise.all([
           apiFetch(`${API_URL}/bookings`, { headers: authHeaders() }),
           apiFetch(`${API_URL}/expenses`, { headers: authHeaders() }),
@@ -49,7 +50,7 @@ export default function GST() {
       }
     };
     load();
-  }, []);
+  }, [refreshRevision]);
 
   const inPeriod = useCallback((dateStr) => {
     if (filterType === "all") return true;

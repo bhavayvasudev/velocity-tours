@@ -47,7 +47,7 @@ router.get("/", verifyToken, async (req, res) => {
 router.get("/:name", verifyToken, async (req, res) => {
   try {
     const name = decodeURIComponent(req.params.name);
-    const bookings = await Booking.find({ clientName: name }).sort({ date: 1 });
+    const bookings = await Booking.find({ clientName: name }).sort({ date: 1 }).lean();
     if (bookings.length === 0) return res.status(404).json({ message: "Customer not found" });
 
     const totalBilled = bookings.reduce((s, b) => s + (b.totalClientPayment || 0), 0);

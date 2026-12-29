@@ -1,7 +1,7 @@
+import { formatMoney } from '../../lib/money';
 import { ArrowDownLeft, ArrowUpRight, ArrowRight, ArrowDown, Building2 } from "lucide-react";
 
-const formatMoney = (amount) =>
-  new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(amount || 0);
+
 
 function FlowNode({ icon: Icon, label, value, tone }) {
   const toneClasses = {

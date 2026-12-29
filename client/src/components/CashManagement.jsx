@@ -1,3 +1,5 @@
+import { formatMoney } from '../lib/money';
+import { useFinancialRefresh } from '../lib/useFinancialRefresh';
 import { useNotice } from "./ui/NoticeProvider";
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -52,6 +54,7 @@ const emptyDefaults = {
 };
 
 export default function CashManagement() {
+  const refreshRevision = useFinancialRefresh();
   const notify = useNotice();
   const location = useLocation();
   const navigate = useNavigate();
@@ -69,12 +72,10 @@ export default function CashManagement() {
   });
   const watchedType = watch("type");
 
-  const formatMoney = (amount) =>
-    new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(amount || 0);
+
 
   const fetchAll = async () => {
     try {
-      setLoading(true);
       const [entriesRes, summaryRes] = await Promise.all([
         apiFetch(`${API_URL}/cash`, { headers: authHeaders() }),
         apiFetch(`${API_URL}/cash/summary`, { headers: authHeaders() }),
@@ -90,7 +91,7 @@ export default function CashManagement() {
 
   useEffect(() => {
     fetchAll();
-  }, []);
+  }, [refreshRevision]);
 
   // The dashboard FAB's "Cash Entry" quick action lands here with a state
   // flag so the create dialog opens immediately instead of requiring an

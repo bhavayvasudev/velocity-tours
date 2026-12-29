@@ -1,7 +1,7 @@
+import { formatMoney } from '../../lib/money';
 import { Users, Building2, Percent, FileText } from "lucide-react";
 
-const formatMoney = (amount) =>
-  new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(amount || 0);
+
 
 function DueColumn({ icon: Icon, tone, title, rows, emptyText }) {
   const toneClasses = {

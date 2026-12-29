@@ -1,3 +1,5 @@
+import { formatMoney } from '../lib/money';
+import { useFinancialRefresh } from '../lib/useFinancialRefresh';
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Users, Download } from "lucide-react";
@@ -15,10 +17,10 @@ import BookingsLoader from "./BookingsLoader";
 
 const API_URL = `${BASE_API_URL}/api`;
 
-const formatMoney = (amount) =>
-  new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(amount || 0);
+
 
 export default function CustomerLedger() {
+  const refreshRevision = useFinancialRefresh();
   const navigate = useNavigate();
   const [customers, setCustomers] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -28,7 +30,6 @@ export default function CustomerLedger() {
   useEffect(() => {
     const fetchCustomers = async () => {
       try {
-        setLoading(true);
         const res = await apiFetch(`${API_URL}/customers`, { headers: authHeaders() });
         if (res.ok) setCustomers(await res.json());
       } catch (err) {
@@ -38,7 +39,7 @@ export default function CustomerLedger() {
       }
     };
     fetchCustomers();
-  }, []);
+  }, [refreshRevision]);
 
   const filteredCustomers = useMemo(
     () =>

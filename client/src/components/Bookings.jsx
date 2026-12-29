@@ -1,16 +1,16 @@
+import { bookingToFormValues } from '../lib/bookingFormValues';
+import { formatMoney } from '../lib/money';
+import { bookingListParams } from '../lib/bookingListParams';
+import { useFinancialRefresh } from '../lib/useFinancialRefresh';
+import BookingDeletionDialog from "./BookingDeletionDialog";
 import { useNotice } from "./ui/NoticeProvider";
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, Suspense, lazy } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { useForm, Controller } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
 import {
   Plus,
   Briefcase,
   Download,
   ChevronDown,
-  ChevronLeft,
-  ChevronRight,
   FileText,
   CreditCard,
   Loader2,
@@ -24,24 +24,23 @@ import {
   Trash2,
   Eye
 } from "lucide-react";
-import BookingsLoader from "./BookingsLoader";
 import { API_URL as BASE_API_URL, authHeaders, apiFetch } from "../lib/api";
 import { openInvoice } from "../lib/invoice";
 import { deriveStatus } from "../lib/status";
 import { exportLedger, exportServiceTaxReport } from "../lib/excelExport";
-import { PAYMENT_MODE_OPTIONS } from "../lib/paymentModes";
 import PageHeader from "./ui/PageHeader";
 import Button from "./ui/Button";
 import Select from "./ui/Select";
 import Dropdown from "./ui/Dropdown";
 import Dialog from "./ui/Dialog";
-import EmptyState from "./ui/EmptyState";
 import FilterBar from "./ui/FilterBar";
 import SearchField from "./ui/SearchField";
 import DataTable from "./ui/DataTable";
 import { StatusBadge } from "./ui/Badge";
 import { TextInput } from "./ui/Field";
+import { bookingAmountError } from '../lib/bookingAmount';
 
+const BookingEditor = lazy(() => import('./BookingEditor'));
 const API_URL = `${BASE_API_URL}/api`;
 
 // Soft pastel icon-chip tones per trip type — echoes the reference app's
@@ -56,8 +55,7 @@ const TRIP_ICON_TONES = {
 // Payment-status pill tones for the booking card feed — a colored dot +
 // tinted background instead of the flat admin-dashboard badge, so status
 // reads at a glance the way a banking app's transaction state does.
-const formatMoney = (amount) =>
-  new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(amount || 0);
+
 
 const formatDate = (dateString) =>
   new Date(dateString).toLocaleDateString("en-IN", { month: "short", day: "numeric", year: "numeric" });
@@ -71,58 +69,20 @@ const getTripIconMeta = (name) => {
   return TRIP_ICON_TONES.default;
 };
 
-const defaultFormValues = () => ({
-  name: "",
-  clientName: "",
-  totalClientPayment: "",
-  clientPaidAmount: "",
-  date: new Date().toISOString().split("T")[0],
-  invoiceNumber: "",
-  paymentStatus: "pending",
-  paymentMode: "",
-  paymentDate: "",
-  bankName: "",
-  paymentReference: "",
-  remarks: "",
-});
-
-const bookingToFormValues = (booking) => ({
-  name: booking.name || "",
-  clientName: booking.clientName || "",
-  totalClientPayment: booking.totalClientPayment ?? "",
-  clientPaidAmount: booking.clientPaidAmount ?? "",
-  date: booking.date ? new Date(booking.date).toISOString().split("T")[0] : "",
-  invoiceNumber: booking.invoiceNumber || "",
-  paymentStatus: booking.paymentStatus || "pending",
-  paymentMode: booking.paymentMode || "",
-  paymentDate: booking.paymentDate ? new Date(booking.paymentDate).toISOString().split("T")[0] : "",
-  bankName: booking.bankName || "",
-  paymentReference: booking.paymentReference || "",
-  remarks: booking.remarks || "",
-});
-
-const bookingSchema = z.object({
-  name: z.string().min(1, "Trip name is required"),
-  clientName: z.string().min(1, "Customer name is required"),
-  totalClientPayment: z.coerce.number().positive("Enter a valid amount"),
-  clientPaidAmount: z.coerce.number().min(0, "Cannot be negative").optional(),
-  date: z.string().min(1, "Date is required"),
-  invoiceNumber: z.string().optional(),
-  paymentStatus: z.enum(["paid", "partial", "pending"]).default("pending"),
-  paymentMode: z.string().optional(),
-  paymentDate: z.string().optional(),
-  bankName: z.string().optional(),
-  paymentReference: z.string().optional(),
-  remarks: z.string().optional(),
-});
-
 export default function Bookings() {
+  const refreshRevision = useFinancialRefresh();
   const notify = useNotice();
   const navigate = useNavigate();
   const location = useLocation();
 
   /* ================= STATE ================= */
   const [bookings, setBookings] = useState([]);
+  const [totalBookings, setTotalBookings] = useState(0);
+  const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
+  const [sorting, setSorting] = useState([]);
+  const [reloadVersion, setReloadVersion] = useState(0);
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [deletingBookingId, setDeletingBookingId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [showForm, setShowForm] = useState(false);
@@ -138,21 +98,20 @@ export default function Bookings() {
   const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth());
   const [selectedQuarter, setSelectedQuarter] = useState("Q1");
 
-  const {
-    register,
-    handleSubmit,
-    control,
-    reset,
-    watch,
-    formState: { errors, isSubmitting },
-  } = useForm({
-    resolver: zodResolver(bookingSchema),
-    defaultValues: defaultFormValues(),
-  });
-
-  const watchedTotal = watch("totalClientPayment");
-  const watchedPaid = watch("clientPaidAmount");
-  const pendingAmount = Math.max((Number(watchedTotal) || 0) - (Number(watchedPaid) || 0), 0);
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(searchQuery), 200);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+  const filterQuery = useMemo(() => bookingListParams({ search: debouncedSearch, filterType, year: selectedYear,
+    month: selectedMonth, quarter: selectedQuarter, sorting }).toString(),
+    [debouncedSearch, filterType, selectedYear, selectedMonth, selectedQuarter, sorting]);
+  const listUrl = `${API_URL}/bookings?${filterQuery}${filterQuery ? '&' : ''}page=${pagination.pageIndex + 1}&limit=${pagination.pageSize}`;
+  const resetPage = () => setPagination((value) => ({ ...value, pageIndex: 0 }));
+  const exportBookings = async () => {
+    const response = await apiFetch(`${API_URL}/bookings${filterQuery ? '?' + filterQuery : ''}`, { fresh: true });
+    if (!response.ok) throw new Error('Bookings could not be loaded for export.');
+    return response.json();
+  };
 
   /* ================= HELPERS ================= */
   // Tax Calculation (Inclusive 18%)
@@ -175,26 +134,29 @@ export default function Bookings() {
 
   /* ================= EFFECTS ================= */
   useEffect(() => {
+    const controller = new AbortController();
     const fetchBookings = async () => {
       try {
-        setLoading(true);
-        const res = await apiFetch(`${API_URL}/bookings`, {
-          headers: authHeaders(),
-        });
+        const res = await apiFetch(listUrl, { headers: authHeaders(), signal: controller.signal });
 
         if (!res.ok) throw new Error("Failed to fetch");
 
         const data = await res.json();
-        setBookings(Array.isArray(data) ? data : []);
+        if (controller.signal.aborted) return;
+        setBookings(data.items);
+        setTotalBookings(data.total);
+        if (data.items.length === 0 && data.total > 0) setPagination((value) => ({ ...value, pageIndex: Math.max(0, Math.ceil(data.total / value.pageSize) - 1) }));
+        setLoadError(false);
       } catch {
-        setLoadError(true);
+        if (!controller.signal.aborted) setLoadError(true);
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       }
     };
 
     fetchBookings();
-  }, []);
+    return () => controller.abort();
+  }, [refreshRevision, reloadVersion, listUrl]);
 
   // The floating nav's "New Booking" pill lands here with a state flag so
   // the create dialog opens immediately instead of requiring an extra click
@@ -206,56 +168,16 @@ export default function Bookings() {
     }
   }, [location.state, location.pathname, navigate]);
 
-  /* ================= FILTER LOGIC (unchanged) ================= */
-  const filteredBookings = useMemo(() => bookings.filter((b) => {
-    const matchesSearch =
-      b.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      b.clientName.toLowerCase().includes(searchQuery.toLowerCase());
-
-    if (!matchesSearch) return false;
-
-    if (filterType === "all") return true;
-
-    const d = new Date(b.date);
-    const m = d.getMonth();
-    const y = d.getFullYear();
-
-    if (filterType === "monthly") {
-      return m === selectedMonth && y === selectedYear;
-    }
-
-    if (filterType === "yearly") {
-      const fyStart = new Date(selectedYear, 3, 1);
-      const fyEnd = new Date(selectedYear + 1, 2, 31);
-      return d >= fyStart && d <= fyEnd;
-    }
-
-    if (filterType === "quarterly") {
-      const ranges = {
-        Q1: [3, 5],
-        Q2: [6, 8],
-        Q3: [9, 11],
-        Q4: [0, 2],
-      };
-      const [start, end] = ranges[selectedQuarter];
-      const fy = selectedQuarter === "Q4" && m <= 2 ? selectedYear + 1 : selectedYear;
-
-      if (selectedQuarter === "Q4") {
-         return (m >= 0 && m <= 2 && y === selectedYear + 1);
-      }
-      return m >= start && m <= end && y === fy;
-    }
-
-    return true;
-  }), [bookings, searchQuery, filterType, selectedYear, selectedMonth, selectedQuarter]);
-
   /* ================= EXPORT LOGIC (unchanged calculations) ================= */
 
   // 1. PAYMENT REPORT — columns extended to mirror the company's historical
   // ledger layout (invoice no / date / amount / name / bank received /
   // amount received / pending / remarks).
-  const handleExportPayment = () => {
-    exportLedger("Payment_Report.xlsx", {
+  const handleExportPayment = async () => {
+    setIsExporting(true);
+    try {
+    const rows = await exportBookings();
+    await exportLedger("Payment_Report.xlsx", {
       sheetName: "Payment Report",
       title: "Velocity Tours — Payment Report",
       columns: [
@@ -268,9 +190,11 @@ export default function Bookings() {
         { key: "pending", header: "Pending", align: "right", currency: true, pendingHighlight: true, value: (b) => b.totalClientPayment - (b.clientPaidAmount || 0) },
         { key: "remarks", header: "Remarks", value: (b) => b.remarks || "" },
       ],
-      rows: filteredBookings,
+      rows,
       totalsColumns: ["totalClientPayment", "clientPaidAmount", "pending"],
     });
+    } catch (error) { notify(error.message || 'Payment report could not be exported.'); }
+    finally { setIsExporting(false); }
   };
 
   // 2. SERVICE TAX REPORT (unchanged)
@@ -278,21 +202,11 @@ export default function Bookings() {
     setIsExporting(true);
 
     try {
-      const enrichedBookings = await Promise.all(
-        filteredBookings.map(async (b) => {
-          let totalVendorCost = 0;
-          try {
-            const res = await apiFetch(`${API_URL}/expenses/booking/${b._id}`, {
-              headers: authHeaders(),
-            });
-            if (res.ok) {
-              const expenses = await res.json();
-              totalVendorCost = expenses.reduce((sum, exp) => sum + exp.amount, 0);
-            }
-          } catch (e) {
-            console.error("Failed to fetch expenses for export", e);
-          }
-
+      const [rows, costResponse] = await Promise.all([exportBookings(), apiFetch(`${API_URL}/expenses?groupBy=booking`, { fresh: true })]);
+      if (!costResponse.ok) throw new Error('Vendor costs could not be loaded. Export was cancelled.');
+      const costs = new Map((await costResponse.json()).map((row) => [row._id, row.totalVendorCost]));
+      const enrichedBookings = rows.map((b) => {
+          const totalVendorCost = costs.get(b._id) || 0;
           const netProfit = b.totalClientPayment - totalVendorCost;
           const clientTax = calculateTaxComponents(b.totalClientPayment);
           const vendorTax = calculateTaxComponents(totalVendorCost);
@@ -306,8 +220,7 @@ export default function Bookings() {
             vendorSGST: vendorTax.sgst,
             vendorIGST: 0
           };
-        })
-      );
+      });
 
       await exportServiceTaxReport("Service_Tax_Report.xlsx", enrichedBookings);
     } catch (error) {
@@ -328,12 +241,18 @@ export default function Bookings() {
       };
 
       if (editingBooking) {
+        const error = bookingAmountError(values.totalClientPayment, editingBooking.clientPaidAmount);
+        if (error) { notify(error); return; }
+        // Date inputs show only the day. Omit unchanged fields so a value edit
+        // cannot truncate existing travel/payment timestamps or reset metadata.
+        const initial = bookingToFormValues(editingBooking);
+        const changes = Object.fromEntries(Object.entries(payload).filter(([field, value]) => String(value ?? '') !== String(initial[field] ?? '')));
         const res = await apiFetch(`${API_URL}/bookings/${editingBooking._id}`, {
           method: "PUT",
           headers: authHeaders({ "Content-Type": "application/json" }),
-          body: JSON.stringify(payload),
+          body: JSON.stringify({ ...changes, financeRevision: editingBooking.financeRevision || 0 }),
         });
-        if (!res.ok) { notify("This action could not be completed. Check your connection and try again."); return; }
+        if (!res.ok) { const data = await res.json(); notify(data.message || "Booking could not be saved."); return; }
         const updated = await res.json();
         setBookings((prev) => prev.map((b) => (b._id === updated._id ? updated : b)));
       } else {
@@ -349,7 +268,8 @@ export default function Bookings() {
 
       setShowForm(false);
       setEditingBooking(null);
-      reset(defaultFormValues());
+      setReloadVersion((value) => value + 1);
+      notify(editingBooking ? 'Booking updated successfully.' : 'Booking created successfully.', 'success');
     } catch (error) {
       console.error("Error saving booking:", error);
       notify("This action could not be completed. Check your connection and try again.");
@@ -358,13 +278,11 @@ export default function Bookings() {
 
   const handleNewBooking = () => {
     setEditingBooking(null);
-    reset(defaultFormValues());
     setShowForm(true);
   };
 
   const handleEditBooking = (booking) => {
     setEditingBooking(booking);
-    reset(bookingToFormValues(booking));
     setShowForm(true);
   };
 
@@ -399,24 +317,13 @@ export default function Bookings() {
     }
   };
 
-  const handleDeleteBooking = async (booking) => {
-    if (!window.confirm(`Delete "${booking.name}"? This cannot be undone.`)) return;
-    try {
-      const res = await apiFetch(`${API_URL}/bookings/${booking._id}`, {
-        method: "DELETE",
-        headers: authHeaders(),
-      });
-      if (!res.ok) { notify("This action could not be completed. Check your connection and try again."); return; }
-      setBookings((prev) => prev.filter((b) => b._id !== booking._id));
-    } catch (error) {
-      console.error("Error deleting booking:", error);
-      notify("This action could not be completed. Check your connection and try again.");
-    }
-  };
+  const handleDeleteBooking = (booking) => setDeletingBookingId(booking._id);
 
   /* ================= RENDER ================= */
   return (
     <div className="app-page">
+      <BookingDeletionDialog bookingId={deletingBookingId} onClose={() => setDeletingBookingId(null)}
+        onDeleted={(id) => { setBookings((rows) => rows.filter((b) => b._id !== id)); setDeletingBookingId(null); setReloadVersion((value) => value + 1); }} />
 
       <PageHeader
         title="Bookings"
@@ -455,7 +362,7 @@ export default function Bookings() {
         <FilterBar label="Filter:">
           <Select
             ariaLabel="Reporting period" value={filterType}
-            onChange={setFilterType}
+            onChange={(value) => { setFilterType(value); resetPage(); }}
             options={[
               { value: "all", label: "All Time" },
               { value: "monthly", label: "Monthly" },
@@ -468,7 +375,7 @@ export default function Bookings() {
             <>
               <Select
                 ariaLabel="Year" value={String(selectedYear)}
-                onChange={(v) => setSelectedYear(Number(v))}
+                onChange={(v) => { setSelectedYear(Number(v)); resetPage(); }}
                 options={yearOptions.map((y) => ({
                   value: String(y),
                   label: filterType === "monthly" ? String(y) : `FY ${y}-${y + 1}`,
@@ -478,7 +385,7 @@ export default function Bookings() {
               {filterType === "quarterly" && (
                 <Select
                   ariaLabel="Quarter" value={selectedQuarter}
-                  onChange={setSelectedQuarter}
+                  onChange={(value) => { setSelectedQuarter(value); resetPage(); }}
                   options={[
                     { value: "Q1", label: "Q1 (Apr–Jun)" },
                     { value: "Q2", label: "Q2 (Jul–Sep)" },
@@ -491,7 +398,7 @@ export default function Bookings() {
               {filterType === "monthly" && (
                 <Select
                   ariaLabel="Month" value={String(selectedMonth)}
-                  onChange={(v) => setSelectedMonth(Number(v))}
+                  onChange={(v) => { setSelectedMonth(Number(v)); resetPage(); }}
                   options={Array.from({ length: 12 }, (_, i) => ({
                     value: String(i),
                     label: new Date(0, i).toLocaleString("default", { month: "long" }),
@@ -504,7 +411,7 @@ export default function Bookings() {
 
         <SearchField
           value={searchQuery}
-          onChange={setSearchQuery}
+          onChange={(value) => { setSearchQuery(value); resetPage(); }}
           placeholder="Search bookings or customers..."
           className="w-full xl:w-72"
         />
@@ -536,62 +443,18 @@ export default function Bookings() {
             { key: "delete", label: "Delete booking", icon: Trash2, danger: true, onSelect: () => handleDeleteBooking(row.original) },
           ]} /> },
         ]}
-        data={filteredBookings}
+        data={bookings}
+        serverPagination={{ state: pagination, total: totalBookings, onChange: setPagination }}
+        serverSorting={{ state: sorting, onChange: (update) => { setSorting(update); resetPage(); } }}
         onRowClick={(b) => navigate(`/app/bookings/${b._id}`)}
         emptyIcon={Briefcase}
         emptyTitle={loadError ? "Bookings unavailable" : searchQuery || filterType !== "all" ? "No matching bookings" : "No bookings yet"}
         emptyDescription={loadError ? "Check the connection and try again." : "Create a booking or adjust your search and filters."}
       />
 
-      {/* NEW / EDIT BOOKING DIALOG */}
-      <Dialog
-        open={showForm}
-        onOpenChange={(open) => {
-          setShowForm(open);
-          if (!open) setEditingBooking(null);
-        }}
-        title={editingBooking ? "Edit Booking" : "New Booking"}
-        size="lg"
-        footer={
-          <Button fullWidth loading={isSubmitting} onPress={handleSubmit(onSubmit)}>
-            {editingBooking ? "Save Changes" : "Create Booking"}
-          </Button>
-        }
-      >
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <TextInput label="Trip Name" placeholder="e.g. Dubai Family Trip" error={errors.name?.message} {...register("name")} />
-            <TextInput label="Customer Name" placeholder="Customer's full name" error={errors.clientName?.message} {...register("clientName")} />
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <TextInput label="Invoice Number" placeholder="Optional" {...register("invoiceNumber")} />
-            <TextInput label="Booking Date" type="date" error={errors.date?.message} {...register("date")} />
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            <TextInput label="Invoice Amount" type="number" placeholder="0.00" error={errors.totalClientPayment?.message} {...register("totalClientPayment")} />
-            <TextInput label="Amount Received" type="number" placeholder="0.00" error={errors.clientPaidAmount?.message} {...register("clientPaidAmount")} />
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            <TextInput label="Pending Amount" value={formatMoney(pendingAmount)} disabled readOnly />
-            <Controller control={control} name="paymentStatus" render={({field}) => <Select label="Payment Status" value={field.value} onChange={field.onChange}
-              options={[{value:"pending",label:"Pending"},{value:"partial",label:"Partial"},{value:"paid",label:"Paid"}]} />} />
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <Controller control={control} name="paymentMode" render={({field}) => <Select label="Payment Mode" value={field.value} onChange={field.onChange} options={PAYMENT_MODE_OPTIONS} placeholder="Select mode" />} />
-            <TextInput label="Payment Date" type="date" {...register("paymentDate")} />
-          </div>
-          <details className="form-section">
-            <summary>Bank details & notes</summary>
-            <div className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <TextInput label="Bank Name" placeholder="Optional" {...register("bankName")} />
-                <TextInput label="Payment Reference" placeholder="Cheque no. / UTR (optional)" {...register("paymentReference")} />
-              </div>
-              <TextInput label="Remarks / Notes" placeholder="Optional notes" {...register("remarks")} />
-            </div>
-          </details>
-        </form>
-      </Dialog>
+      {showForm && <Suspense fallback={<Dialog open title={editingBooking ? 'Edit Booking' : 'New Booking'} onOpenChange={(open) => { if (!open) setShowForm(false); }}><p role="status">Loading booking form...</p></Dialog>}>
+        <BookingEditor booking={editingBooking} onSave={onSubmit} onClose={() => { setShowForm(false); setEditingBooking(null); }} />
+      </Suspense>}
 
       {/* RECEIVE PAYMENT DIALOG */}
       <Dialog

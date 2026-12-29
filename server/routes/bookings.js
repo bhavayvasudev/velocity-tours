@@ -1,7 +1,9 @@
 const router = require("express").Router();
 const Booking = require("../models/Booking");
-const Expense = require("../models/Expense");
 // 1. Correct Import: Must match the names in authMiddleware.js
+const finance = require("../services/bookingFinance");
+const { bookingOverview } = require('../services/bookingOverview');
+const { bookingList } = require('../services/bookingList');
 const { verifyToken, adminOnly } = require("../middleware/authMiddleware"); 
 
 // ==========================================
@@ -9,10 +11,11 @@ const { verifyToken, adminOnly } = require("../middleware/authMiddleware");
 // ==========================================
 router.get("/", verifyToken, async (req, res) => {
   try {
-    const bookings = await Booking.find().sort({ date: -1 });
+    if (Object.keys(req.query).length) return res.json(await bookingList(req.query));
+    const bookings = await Booking.find().sort({ date: -1 }).lean();
     res.json(bookings);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(err.status || 500).json({ message: err.message });
   }
 });
 
@@ -20,35 +23,25 @@ router.get("/", verifyToken, async (req, res) => {
 // 2. CREATE BOOKING
 // ==========================================
 router.post("/", verifyToken, async (req, res) => {
-  const booking = new Booking({
-    name: req.body.name,
-    clientName: req.body.clientName,
-    totalClientPayment: req.body.totalClientPayment,
-    clientPaidAmount: req.body.clientPaidAmount || 0,
-    date: req.body.date,
-    invoiceNumber: req.body.invoiceNumber || "",
-    paymentStatus: req.body.paymentStatus || "pending",
-    paymentMode: req.body.paymentMode || "",
-    paymentDate: req.body.paymentDate || undefined,
-    bankName: req.body.bankName || "",
-    paymentReference: req.body.paymentReference || "",
-    remarks: req.body.remarks || ""
-  });
-
   try {
-    const newBooking = await booking.save();
-    res.status(201).json(newBooking);
-  } catch (err) {
-    res.status(400).json({ message: err.message });
-  }
+    res.status(201).json(await finance.saveBooking(null, req.body));
+  } catch (err) { finance.sendFinanceError(res, err); }
 });
 
 // ==========================================
 // 3. GET SINGLE BOOKING
 // ==========================================
+router.get('/overview', verifyToken, async (req, res) => {
+  const timeZone = req.query.timeZone || 'UTC';
+  try { new Intl.DateTimeFormat('en', { timeZone }); }
+  catch { return res.status(400).json({ message: 'A valid time zone is required.' }); }
+  try { res.json(await bookingOverview({ timeZone })); }
+  catch { res.status(500).json({ message: 'The overview could not be loaded. Please try again.' }); }
+});
+
 router.get("/:id", verifyToken, async (req, res) => {
   try {
-    const booking = await Booking.findById(req.params.id);
+    const booking = await Booking.findById(req.params.id).lean();
     if (!booking) return res.status(404).json({ message: "Booking not found" });
     res.json(booking);
   } catch (err) {
@@ -60,41 +53,30 @@ router.get("/:id", verifyToken, async (req, res) => {
 // 4. UPDATE BOOKING
 // ==========================================
 router.put("/:id", verifyToken, async (req, res) => {
-  try {
-    const updatedBooking = await Booking.findByIdAndUpdate(
-      req.params.id,
-      req.body,
-      { new: true }
-    );
-    res.json(updatedBooking);
-  } catch (err) {
-    res.status(400).json({ message: err.message });
-  }
+  try { res.json(await finance.saveBooking(req.params.id, req.body)); }
+  catch (err) { finance.sendFinanceError(res, err); }
 });
 
-// ==========================================
-// 5. DELETE BOOKING
-// ==========================================
+router.post("/:id/issue-invoice", verifyToken, async (req, res) => {
+  try { res.json(await finance.markInvoiceIssued(req.params.id)); }
+  catch (err) { finance.sendFinanceError(res, err); }
+});
+
+router.get("/:id/deletion-impact", verifyToken, async (req, res) => {
+  try { res.json(await finance.deletionImpact(req.params.id)); }
+  catch (err) { finance.sendFinanceError(res, err); }
+});
+
 router.delete("/:id", verifyToken, async (req, res) => {
-  try {
-    await Booking.findByIdAndDelete(req.params.id);
-    res.json({ message: "Booking deleted" });
-  } catch (err) {
-    res.status(500).json({ message: err.message });
-  }
+  try { res.json(await finance.deleteBooking(req.params.id, req.body?.confirmationToken)); }
+  catch (err) { finance.sendFinanceError(res, err); }
 });
 
 // ==========================================
 // 6. DANGER: RESET DATABASE (Used in Settings)
 // ==========================================
 router.delete("/database/reset", verifyToken, adminOnly, async (req, res) => {
-  try {
-    await Booking.deleteMany({});
-    await Expense.deleteMany({});
-    res.json({ message: "Database reset complete. All data deleted." });
-  } catch (err) {
-    res.status(500).json({ message: "Reset failed", error: err.message });
-  }
+  res.status(409).json({ code: 'RECONCILIATION_REQUIRED', message: 'Bulk financial deletion is disabled. Review each booking and use an approved reconciliation for historical records.' });
 });
 
 module.exports = router;

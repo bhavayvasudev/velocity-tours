@@ -1,0 +1,527 @@
+{
+  "measuredAt": "2026-12-29T07:54:46.126Z",
+  "environment": "local synthetic replica set; 1000 bookings, 2000 expenses, 1000 cash entries; MemoryStore sessions",
+  "connectionMs": 24.224199999999882,
+  "warmConnectionMs": 0.27959999999984575,
+  "fixtureStartupMs": 1086.1907,
+  "endpoints": {
+    "/api/auth/session": {
+      "firstRequestMs": 34.05510000000004,
+      "warmMedianMs": 3.121900000000096,
+      "warmP95Ms": 5.935999999999922,
+      "responseBytes": 424
+    },
+    "/api/bookings": {
+      "firstRequestMs": 19.84069999999997,
+      "warmMedianMs": 14.907500000000027,
+      "warmP95Ms": 21.760999999999967,
+      "responseBytes": 382791
+    },
+    "/api/bookings?page=1&limit=10": {
+      "firstRequestMs": 8.84699999999998,
+      "warmMedianMs": 5.46569999999997,
+      "warmP95Ms": 6.3596,
+      "responseBytes": 3874
+    },
+    "/api/bookings/overview": {
+      "firstRequestMs": 60.531000000000176,
+      "warmMedianMs": 53.213500000000295,
+      "warmP95Ms": 74.55119999999988,
+      "responseBytes": 2495
+    },
+    "/api/expenses": {
+      "firstRequestMs": 30.754099999999653,
+      "warmMedianMs": 27.872199999999793,
+      "warmP95Ms": 40.54539999999997,
+      "responseBytes": 964001
+    },
+    "/api/expenses?groupBy=booking": {
+      "firstRequestMs": 8.11790000000019,
+      "warmMedianMs": 7.589199999999892,
+      "warmP95Ms": 9.287199999999757,
+      "responseBytes": 58001
+    },
+    "/api/cash/summary": {
+      "firstRequestMs": 3.7978000000002794,
+      "warmMedianMs": 3.9915000000000873,
+      "warmP95Ms": 4.505099999999857,
+      "responseBytes": 166
+    },
+    "/api/vendors": {
+      "firstRequestMs": 5.770800000000236,
+      "warmMedianMs": 5.414999999999964,
+      "warmP95Ms": 10.962600000000293,
+      "responseBytes": 196
+    },
+    "/api/bookings/:id": {
+      "firstRequestMs": 5.29989999999998,
+      "warmMedianMs": 3.865099999999984,
+      "warmP95Ms": 4.946000000000367,
+      "responseBytes": 379
+    }
+  },
+  "mongoSessionStoreInitializationMs": 18.14330000000018,
+  "mongoSessionStoreReuseMs": 0.014900000000125146,
+  "queryPlans": {
+    "bookingDate": {
+      "executionSuccess": true,
+      "nReturned": 1000,
+      "executionTimeMillis": 2,
+      "totalKeysExamined": 0,
+      "totalDocsExamined": 1000,
+      "executionStages": {
+        "stage": "SORT",
+        "nReturned": 1000,
+        "executionTimeMillisEstimate": 0,
+        "works": 2002,
+        "advanced": 1000,
+        "needTime": 1001,
+        "needYield": 0,
+        "saveState": 2,
+        "restoreState": 2,
+        "isEOF": 1,
+        "sortPattern": {
+          "date": -1
+        },
+        "memLimit": 104857600,
+        "type": "simple",
+        "totalDataSizeSorted": 382790,
+        "usedDisk": false,
+        "spills": 0,
+        "spilledDataStorageSize": 0,
+        "inputStage": {
+          "stage": "COLLSCAN",
+          "nReturned": 1000,
+          "executionTimeMillisEstimate": 0,
+          "works": 1001,
+          "advanced": 1000,
+          "needTime": 0,
+          "needYield": 0,
+          "saveState": 2,
+          "restoreState": 2,
+          "isEOF": 1,
+          "direction": "forward",
+          "docsExamined": 1000
+        }
+      }
+    },
+    "bookingExpenses": {
+      "executionSuccess": true,
+      "nReturned": 2,
+      "executionTimeMillis": 1,
+      "totalKeysExamined": 0,
+      "totalDocsExamined": 2000,
+      "executionStages": {
+        "stage": "COLLSCAN",
+        "filter": {
+          "bookingId": {
+            "$eq": "6b336745bddebc6b938165a5"
+          }
+        },
+        "nReturned": 2,
+        "executionTimeMillisEstimate": 0,
+        "works": 2001,
+        "advanced": 2,
+        "needTime": 1998,
+        "needYield": 0,
+        "saveState": 2,
+        "restoreState": 2,
+        "isEOF": 1,
+        "direction": "forward",
+        "docsExamined": 2000
+      }
+    }
+  },
+  "queryPlansWithProposedLocalIndexes": {
+    "bookingDate": {
+      "executionSuccess": true,
+      "nReturned": 1000,
+      "executionTimeMillis": 1,
+      "totalKeysExamined": 1000,
+      "totalDocsExamined": 1000,
+      "executionStages": {
+        "stage": "FETCH",
+        "nReturned": 1000,
+        "executionTimeMillisEstimate": 0,
+        "works": 1001,
+        "advanced": 1000,
+        "needTime": 0,
+        "needYield": 0,
+        "saveState": 1,
+        "restoreState": 1,
+        "isEOF": 1,
+        "docsExamined": 1000,
+        "alreadyHasObj": 0,
+        "inputStage": {
+          "stage": "IXSCAN",
+          "nReturned": 1000,
+          "executionTimeMillisEstimate": 0,
+          "works": 1001,
+          "advanced": 1000,
+          "needTime": 0,
+          "needYield": 0,
+          "saveState": 1,
+          "restoreState": 1,
+          "isEOF": 1,
+          "keyPattern": {
+            "date": -1,
+            "_id": -1
+          },
+          "indexName": "date_-1__id_-1",
+          "isMultiKey": false,
+          "multiKeyPaths": {
+            "date": [],
+            "_id": []
+          },
+          "isUnique": false,
+          "isSparse": false,
+          "isPartial": false,
+          "indexVersion": 2,
+          "direction": "forward",
+          "indexBounds": {
+            "date": [
+              "[MaxKey, MinKey]"
+            ],
+            "_id": [
+              "[MaxKey, MinKey]"
+            ]
+          },
+          "keysExamined": 1000,
+          "seeks": 1,
+          "dupsTested": 0,
+          "dupsDropped": 0
+        }
+      }
+    },
+    "bookingExpenses": {
+      "executionSuccess": true,
+      "nReturned": 2,
+      "executionTimeMillis": 1,
+      "totalKeysExamined": 2,
+      "totalDocsExamined": 2,
+      "executionStages": {
+        "stage": "FETCH",
+        "nReturned": 2,
+        "executionTimeMillisEstimate": 0,
+        "works": 3,
+        "advanced": 2,
+        "needTime": 0,
+        "needYield": 0,
+        "saveState": 0,
+        "restoreState": 0,
+        "isEOF": 1,
+        "docsExamined": 2,
+        "alreadyHasObj": 0,
+        "inputStage": {
+          "stage": "IXSCAN",
+          "nReturned": 2,
+          "executionTimeMillisEstimate": 0,
+          "works": 3,
+          "advanced": 2,
+          "needTime": 0,
+          "needYield": 0,
+          "saveState": 0,
+          "restoreState": 0,
+          "isEOF": 1,
+          "keyPattern": {
+            "bookingId": 1
+          },
+          "indexName": "bookingId_1",
+          "isMultiKey": false,
+          "multiKeyPaths": {
+            "bookingId": []
+          },
+          "isUnique": false,
+          "isSparse": false,
+          "isPartial": false,
+          "indexVersion": 2,
+          "direction": "forward",
+          "indexBounds": {
+            "bookingId": [
+              "[ObjectId('6b336745bddebc6b938165a5'), ObjectId('6b336745bddebc6b938165a5')]"
+            ]
+          },
+          "keysExamined": 2,
+          "seeks": 1,
+          "dupsTested": 0,
+          "dupsDropped": 0
+        }
+      }
+    }
+  },
+  "bundles": [
+    {
+      "name": "AdminLayout-DGWtJNUw.js",
+      "bytes": 4781,
+      "gzipBytes": 1989,
+      "initial": false
+    },
+    {
+      "name": "analytics-DaPawUvV.js",
+      "bytes": 2410,
+      "gzipBytes": 990,
+      "initial": false
+    },
+    {
+      "name": "Badge-CLLwHzVv.js",
+      "bytes": 708,
+      "gzipBytes": 380,
+      "initial": false
+    },
+    {
+      "name": "bookingAmount-DpXXnZ7O.js",
+      "bytes": 3409,
+      "gzipBytes": 1644,
+      "initial": false
+    },
+    {
+      "name": "BookingDetails-Di1cnngL.js",
+      "bytes": 17429,
+      "gzipBytes": 5075,
+      "initial": false
+    },
+    {
+      "name": "BookingEditor-CieZqqS-.js",
+      "bytes": 4425,
+      "gzipBytes": 1730,
+      "initial": false
+    },
+    {
+      "name": "Bookings-CN_GTBv4.js",
+      "bytes": 13915,
+      "gzipBytes": 5256,
+      "initial": false
+    },
+    {
+      "name": "Button-CmcES5Fs.js",
+      "bytes": 538,
+      "gzipBytes": 367,
+      "initial": false
+    },
+    {
+      "name": "CashManagement-CTt1bNg7.js",
+      "bytes": 9291,
+      "gzipBytes": 3702,
+      "initial": false
+    },
+    {
+      "name": "ChartCard-DgAVcvKV.js",
+      "bytes": 937,
+      "gzipBytes": 515,
+      "initial": false
+    },
+    {
+      "name": "charts-CWudrzjS.js",
+      "bytes": 383384,
+      "gzipBytes": 111484,
+      "initial": false
+    },
+    {
+      "name": "coerce-DB_-b8Cl.js",
+      "bytes": 88,
+      "gzipBytes": 102,
+      "initial": false
+    },
+    {
+      "name": "CustomerDetails-BYL0pnap.js",
+      "bytes": 4860,
+      "gzipBytes": 1933,
+      "initial": false
+    },
+    {
+      "name": "CustomerLedger-dSuhrsMC.js",
+      "bytes": 3819,
+      "gzipBytes": 1602,
+      "initial": false
+    },
+    {
+      "name": "DashboardHome-DTO2IS93.js",
+      "bytes": 7893,
+      "gzipBytes": 2835,
+      "initial": false
+    },
+    {
+      "name": "DataTable-AJqJXsc4.js",
+      "bytes": 53479,
+      "gzipBytes": 14626,
+      "initial": false
+    },
+    {
+      "name": "Dialog-B29HUiQz.js",
+      "bytes": 651,
+      "gzipBytes": 382,
+      "initial": false
+    },
+    {
+      "name": "Dropdown-Bvq3B4gy.js",
+      "bytes": 1197,
+      "gzipBytes": 601,
+      "initial": false
+    },
+    {
+      "name": "EmptyState-CLgmwJ2u.js",
+      "bytes": 1137,
+      "gzipBytes": 626,
+      "initial": false
+    },
+    {
+      "name": "excelExport-CzfQo7oh.js",
+      "bytes": 4402,
+      "gzipBytes": 1751,
+      "initial": false
+    },
+    {
+      "name": "exceljs-C38v8F53.js",
+      "bytes": 936989,
+      "gzipBytes": 270747,
+      "initial": false
+    },
+    {
+      "name": "Expenses-C3wyQTby.js",
+      "bytes": 12953,
+      "gzipBytes": 4193,
+      "initial": false
+    },
+    {
+      "name": "Field-DSc8P7L7.js",
+      "bytes": 1582,
+      "gzipBytes": 593,
+      "initial": false
+    },
+    {
+      "name": "FilterBar-Dz6oCCUO.js",
+      "bytes": 306,
+      "gzipBytes": 240,
+      "initial": false
+    },
+    {
+      "name": "GST-C5_Sj5Mi.js",
+      "bytes": 8279,
+      "gzipBytes": 2964,
+      "initial": false
+    },
+    {
+      "name": "gst-X5m7tF6x.js",
+      "bytes": 373,
+      "gzipBytes": 225,
+      "initial": false
+    },
+    {
+      "name": "icons-Cz6Ha1Ev.js",
+      "bytes": 12782,
+      "gzipBytes": 4625,
+      "initial": true
+    },
+    {
+      "name": "index-qOP1BElX.js",
+      "bytes": 16400,
+      "gzipBytes": 5996,
+      "initial": true
+    },
+    {
+      "name": "invoice-BIZnqluF.js",
+      "bytes": 3630,
+      "gzipBytes": 1513,
+      "initial": false
+    },
+    {
+      "name": "LoadError-6MGD2j4_.js",
+      "bytes": 704,
+      "gzipBytes": 436,
+      "initial": false
+    },
+    {
+      "name": "PageHeader-f0T4_tpz.js",
+      "bytes": 297,
+      "gzipBytes": 197,
+      "initial": false
+    },
+    {
+      "name": "paymentModes-Bp6YqE-1.js",
+      "bytes": 280,
+      "gzipBytes": 138,
+      "initial": false
+    },
+    {
+      "name": "Payments-Btq_JFNJ.js",
+      "bytes": 8180,
+      "gzipBytes": 3231,
+      "initial": false
+    },
+    {
+      "name": "react-vendor-XAuiaRzI.js",
+      "bytes": 233396,
+      "gzipBytes": 74954,
+      "initial": true
+    },
+    {
+      "name": "Reports-7mSMgyh_.js",
+      "bytes": 41019,
+      "gzipBytes": 10773,
+      "initial": false
+    },
+    {
+      "name": "schemas-Dsg7j37x.js",
+      "bytes": 120634,
+      "gzipBytes": 36892,
+      "initial": false
+    },
+    {
+      "name": "SearchField-Dlq-V-n3.js",
+      "bytes": 403,
+      "gzipBytes": 294,
+      "initial": false
+    },
+    {
+      "name": "Select-CL9JMlCl.js",
+      "bytes": 826,
+      "gzipBytes": 462,
+      "initial": false
+    },
+    {
+      "name": "Settings-C7inskXt.js",
+      "bytes": 4915,
+      "gzipBytes": 1961,
+      "initial": false
+    },
+    {
+      "name": "status-CY5Hg9h8.js",
+      "bytes": 80,
+      "gzipBytes": 95,
+      "initial": false
+    },
+    {
+      "name": "StatWidget-Bz-tw32N.js",
+      "bytes": 470,
+      "gzipBytes": 325,
+      "initial": false
+    },
+    {
+      "name": "ui-vendor-Cr8i6BjR.js",
+      "bytes": 234321,
+      "gzipBytes": 74467,
+      "initial": false
+    },
+    {
+      "name": "VendorDetails-DmiNjWdq.js",
+      "bytes": 6704,
+      "gzipBytes": 2539,
+      "initial": false
+    },
+    {
+      "name": "Vendors-B2bh_idi.js",
+      "bytes": 4958,
+      "gzipBytes": 2131,
+      "initial": false
+    }
+  ],
+  "initialBytes": 262578,
+  "initialGzipBytes": 85575,
+  "stylesheets": [
+    {
+      "name": "index-CAghJiY8.css",
+      "bytes": 194563,
+      "gzipBytes": 30761
+    }
+  ]
+}

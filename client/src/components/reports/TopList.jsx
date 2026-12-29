@@ -1,7 +1,7 @@
+import { formatMoney } from '../../lib/money';
 import EmptyState from "../ui/EmptyState";
 
-const formatMoney = (amount) =>
-  new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(amount || 0);
+
 
 /**
  * Condensed ranked list — Overview's quick preview of top customers/vendors,

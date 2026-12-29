@@ -22,7 +22,7 @@ router.get("/", verifyToken, async (req, res) => {
       query.$or = [{ receivedFrom: re }, { depositedTo: re }, { receivedBy: re }, { remarks: re }];
     }
 
-    const entries = await CashEntry.find(query).sort({ date: -1 });
+    const entries = await CashEntry.find(query).sort({ date: -1 }).lean();
     res.json(entries);
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -34,16 +34,18 @@ router.get("/", verifyToken, async (req, res) => {
 // ==========================================
 router.get("/summary", verifyToken, async (req, res) => {
   try {
-    const entries = await CashEntry.find();
+    const entries = await CashEntry.aggregate([
+      { $group: { _id: { bank: '$bank', type: '$type' }, amount: { $sum: '$amount' } } },
+    ]);
 
     const totals = { received: 0, deposited: 0, withdrawn: 0 };
-    const byBank = {};
+    const byBank = Object.create(null);
 
     entries.forEach((e) => {
-      totals[e.type] += e.amount;
-      const bankKey = e.bank || "Unassigned";
+      totals[e._id.type] += e.amount;
+      const bankKey = e._id.bank || "Unassigned";
       byBank[bankKey] = byBank[bankKey] || { received: 0, deposited: 0, withdrawn: 0 };
-      byBank[bankKey][e.type] += e.amount;
+      byBank[bankKey][e._id.type] += e.amount;
     });
 
     const netCashInHand = totals.received - totals.deposited - totals.withdrawn;

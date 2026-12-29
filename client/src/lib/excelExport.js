@@ -14,7 +14,7 @@ const HEADER_TEXT = "FFFFFFFF";
 const ZEBRA_FILL = "FFF8FAFC";
 const PENDING_FILL = "FFFEE2E2";
 const BORDER_COLOR = "FFE2E8F0";
-const CURRENCY_FORMAT = '"₹" #,##0';
+const CURRENCY_FORMAT = '"₹" #,##0.00';
 
 const thinBorder = () => ({
   top: { style: "thin", color: { argb: BORDER_COLOR } },

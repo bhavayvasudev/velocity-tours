@@ -1,6 +1,9 @@
 const mongoose = require('mongoose');
 
 const BookingSchema = new mongoose.Schema({
+  financeRevision: { type: Number, default: 0 },
+  hasFinancialActivity: { type: Boolean, default: false },
+  invoiceIssuedAt: { type: Date },
   // Matches: name = db.Column(db.String(200), nullable=False)
   name: { 
     type: String, 

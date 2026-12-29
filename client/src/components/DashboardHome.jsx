@@ -1,9 +1,11 @@
-﻿import { useEffect, useMemo, useState } from "react";
+import { formatMoney as money } from '../lib/money';
+import { useFinancialRefresh } from '../lib/useFinancialRefresh';
+import { useEffect, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { ArrowDownLeft, ArrowUpRight, ChevronRight, Receipt, Users, Building2, Wallet, Percent, CalendarDays, CircleAlert } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { API_URL as BASE_API_URL, authHeaders, apiFetch } from "../lib/api";
-import { buildTrendData, monthlyComparison } from "../lib/analytics";
+import { monthlyComparison } from "../lib/analytics";
 import { daysUntilGstDue } from "../lib/gst";
 import { deriveStatus } from "../lib/status";
 import PageHeader from "./ui/PageHeader";
@@ -12,30 +14,32 @@ import DataTable from "./ui/DataTable";
 import { StatusBadge } from "./ui/Badge";
 import BookingsLoader from "./BookingsLoader";
 
-const money = (value) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(value || 0);
+
 const API_URL = `${BASE_API_URL}/api`;
 export default function DashboardHome() {
+  const refreshRevision = useFinancialRefresh();
   const navigate = useNavigate();
   const { sessionError } = useAuth();
-  const [bookings, setBookings] = useState([]);
-  const [expenses, setExpenses] = useState([]);
+  const [overview, setOverview] = useState(null);
   const [cash, setCash] = useState(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [now] = useState(() => new Date());
+  const [retry, setRetry] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
     const load = async () => {
+      setLoadError('');
       try {
         const options = { headers: authHeaders(), signal: controller.signal };
-        const [bookingsRes, expensesRes, cashRes] = await Promise.all([
-          apiFetch(`${API_URL}/bookings`, options), apiFetch(`${API_URL}/expenses`, options), apiFetch(`${API_URL}/cash/summary`, options),
+        const [overviewRes, cashRes] = await Promise.all([
+          apiFetch(`${API_URL}/bookings/overview?timeZone=${encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone)}`, options), apiFetch(`${API_URL}/cash/summary`, options),
         ]);
-        if (!bookingsRes.ok || !expensesRes.ok) throw new Error("Business records could not be loaded. Check the connection and try again.");
-        const [bookingData, expenseData] = await Promise.all([bookingsRes.json(), expensesRes.json()]);
-        if (!Array.isArray(bookingData) || !Array.isArray(expenseData)) throw new Error("The server returned an unexpected response. Try again.");
-        setBookings(bookingData); setExpenses(expenseData);
+        if (!overviewRes.ok) throw new Error("Business records could not be loaded. Check the connection and try again.");
+        const data = await overviewRes.json();
+        if (controller.signal.aborted) return;
+        setOverview(data);
         if (cashRes.ok) setCash(await cashRes.json());
       } catch (error) {
         if (!controller.signal.aborted) setLoadError(error.message);
@@ -45,20 +49,22 @@ export default function DashboardHome() {
     };
     load();
     return () => controller.abort();
-  }, []);
+  }, [retry, refreshRevision]);
 
   const unavailable = !!sessionError || !!loadError;
-  const trend = useMemo(() => buildTrendData(bookings, expenses, { monthsBack: 6 }), [bookings, expenses]);
+  const trend = overview?.trend || [];
   const { thisMonth, revenueDeltaPct } = monthlyComparison(trend, now);
-  const pendingCustomers = useMemo(() => bookings.map((b) => ({ ...b, pending: Math.max((b.totalClientPayment || 0) - (b.clientPaidAmount || 0), 0) })).filter((b) => b.pending > 0).sort((a,b) => b.pending-a.pending), [bookings]);
-  const pendingVendors = useMemo(() => expenses.map((e) => ({ ...e, pending: Math.max((e.amount || 0) - (e.paidAmount || 0), 0) })).filter((e) => e.pending > 0).sort((a,b) => b.pending-a.pending), [expenses]);
-  const customerTotal = pendingCustomers.reduce((sum,b) => sum+b.pending,0);
-  const vendorTotal = pendingVendors.reduce((sum,e) => sum+e.pending,0);
-  const recent = useMemo(() => [...bookings].sort((a,b) => new Date(b.date)-new Date(a.date)).slice(0,6), [bookings]);
+  const pendingCustomers = overview?.customers.top || [];
+  const pendingVendors = overview?.vendors.top || [];
+  const customerCount = overview?.customers.count || 0;
+  const vendorCount = overview?.vendors.count || 0;
+  const customerTotal = overview?.customers.total || 0;
+  const vendorTotal = overview?.vendors.total || 0;
+  const recent = overview?.recent || [];
   const gstDays = daysUntilGstDue(now);
-  const needsInvoice = bookings.filter((b) => !b.invoiceNumber && (b.clientPaidAmount || 0) > 0 && (now - new Date(b.date)) <= 30 * 86400000);
-  const departuresToday = bookings.filter((b) => new Date(b.date).setHours(0,0,0,0) === new Date(now).setHours(0,0,0,0));
-  const upcoming = bookings.filter((b) => new Date(b.date).setHours(0,0,0,0) >= new Date(now).setHours(0,0,0,0)).length;
+  const needsInvoice = overview?.needsInvoice || 0;
+  const departuresToday = overview?.departuresToday || 0;
+  const upcoming = overview?.upcoming || 0;
 
   const columns = [
     { accessorKey: "name", header: "Booking / Customer", cell: ({row}) => <div className="booking-name"><span className="record-icon"><CalendarDays size={17} /></span><span><strong>{row.original.name}</strong><small>{row.original.clientName}</small></span></div> },
@@ -70,13 +76,13 @@ export default function DashboardHome() {
   return (
     <div className="app-page overview-page">
       <PageHeader title="Overview" subtitle={now.toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"})} actions={<CreateMenu />} />
-      {loadError && !sessionError && <div role="alert" className="connection-notice local-connection-notice"><CircleAlert size={17} /><span>{loadError}</span><button onClick={() => window.location.reload()}>Retry</button></div>}
+      {loadError && !sessionError && <div role="alert" className="connection-notice local-connection-notice"><CircleAlert size={17} /><span>{loadError}</span><button onClick={() => setRetry((value) => value + 1)}>Retry</button></div>}
       <section aria-label="Financial overview" className="overview-finances">
         <article className="balance-surface customer-balance">
           <Link to="/app/customers" className="balance-main">
             <div className="balance-heading"><span className="balance-symbol"><ArrowDownLeft size={22} /></span><h2>Customer outstanding</h2><ChevronRight size={17} className="balance-chevron" /></div>
             <p className="balance-value">{unavailable ? "—" : money(customerTotal)}</p>
-            <p className="balance-caption">{unavailable ? "Balance unavailable" : `${pendingCustomers.length} booking${pendingCustomers.length === 1 ? "" : "s"} to collect`}</p>
+            <p className="balance-caption">{unavailable ? "Balance unavailable" : `${customerCount} booking${customerCount === 1 ? "" : "s"} to collect`}</p>
           </Link>
           <div className="balance-bottom">
             {!unavailable && pendingCustomers.length > 0 ? <Link to={`/app/bookings/${pendingCustomers[0]._id}`}><Users size={15} /><span>{pendingCustomers[0].clientName}<small>{money(pendingCustomers[0].pending)} due</small></span><ChevronRight size={14} /></Link> : <Link to="/app/customers"><Users size={15} /><span>Customer ledger</span><ArrowUpRight size={15} /></Link>}
@@ -86,7 +92,7 @@ export default function DashboardHome() {
           <Link to="/app/expenses" className="balance-main">
             <div className="balance-heading"><span className="balance-symbol"><ArrowUpRight size={22} /></span><h2>Vendor outstanding</h2><ChevronRight size={17} className="balance-chevron" /></div>
             <p className="balance-value">{unavailable ? "—" : money(vendorTotal)}</p>
-            <p className="balance-caption">{unavailable ? "Balance unavailable" : `${pendingVendors.length} bill${pendingVendors.length === 1 ? "" : "s"} to pay`}</p>
+            <p className="balance-caption">{unavailable ? "Balance unavailable" : `${vendorCount} bill${vendorCount === 1 ? "" : "s"} to pay`}</p>
           </Link>
           <div className="balance-bottom">
             {!unavailable && pendingVendors.length > 0 ? <Link to="/app/expenses"><Building2 size={15} /><span>{pendingVendors[0].vendorName}<small>{money(pendingVendors[0].pending)} due</small></span><ChevronRight size={14} /></Link> : <Link to="/app/vendors"><Building2 size={15} /><span>Vendor accounts</span><ArrowUpRight size={15} /></Link>}
@@ -100,8 +106,8 @@ export default function DashboardHome() {
       </section>
       <section className="recent-bookings-section" aria-labelledby="recent-bookings-heading">
         <div className="app-section-header">
-          <div className="bookings-section-title"><h2 id="recent-bookings-heading">Recent bookings</h2>{!unavailable && <span>{upcoming} upcoming{departuresToday.length > 0 ? ` · ${departuresToday.length} departing today` : ""}</span>}</div>
-          <div className="bookings-section-actions">{!unavailable && needsInvoice.length > 0 && <Link to="/app/bookings" className="invoice-reminder"><Receipt size={14} />{needsInvoice.length} awaiting invoice</Link>}<Link className="text-link" to="/app/bookings">All bookings <ChevronRight size={14} /></Link></div>
+          <div className="bookings-section-title"><h2 id="recent-bookings-heading">Recent bookings</h2>{!unavailable && <span>{upcoming} upcoming{departuresToday > 0 ? ` · ${departuresToday} departing today` : ""}</span>}</div>
+          <div className="bookings-section-actions">{!unavailable && needsInvoice > 0 && <Link to="/app/bookings" className="invoice-reminder"><Receipt size={14} />{needsInvoice} awaiting invoice</Link>}<Link className="text-link" to="/app/bookings">All bookings <ChevronRight size={14} /></Link></div>
         </div>
         <DataTable columns={columns} data={recent} onRowClick={(b) => navigate(`/app/bookings/${b._id}`)}
           label="Recent bookings" pageSize={6} emptyIcon={CalendarDays} emptyTitle={unavailable ? "Bookings unavailable" : "Your next journey starts here"}

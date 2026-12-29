@@ -1,3 +1,5 @@
+import { formatMoney } from '../lib/money';
+import { useFinancialRefresh } from '../lib/useFinancialRefresh';
 import { useNotice } from "./ui/NoticeProvider";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -27,6 +29,7 @@ const vendorSchema = z.object({
 });
 
 export default function Vendors() {
+  const refreshRevision = useFinancialRefresh();
   const notify = useNotice();
   const navigate = useNavigate();
   const [vendors, setVendors] = useState([]);
@@ -40,12 +43,10 @@ export default function Vendors() {
     defaultValues: { name: "", notes: "" },
   });
 
-  const formatMoney = (amount) =>
-    new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(amount || 0);
+
 
   const fetchVendors = async () => {
     try {
-      setLoading(true);
       const res = await apiFetch(`${API_URL}/vendors`, { headers: authHeaders() });
       if (res.ok) setVendors(await res.json());
     } catch (err) {
@@ -57,7 +58,7 @@ export default function Vendors() {
 
   useEffect(() => {
     fetchVendors();
-  }, []);
+  }, [refreshRevision]);
 
   const filteredVendors = useMemo(
     () =>

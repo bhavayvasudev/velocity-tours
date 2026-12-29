@@ -1,3 +1,5 @@
+import { formatMoney } from '../lib/money';
+import { useFinancialRefresh } from '../lib/useFinancialRefresh';
 import { useNotice } from "./ui/NoticeProvider";
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -23,8 +25,7 @@ import BookingsLoader from "./BookingsLoader";
 
 const API_URL = `${BASE_API_URL}/api`;
 
-const formatMoney = (amount) =>
-  new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(amount || 0);
+
 
 const recordSchema = z.object({
   bookingId: z.string().min(1, "Pick a booking"),
@@ -32,6 +33,7 @@ const recordSchema = z.object({
 });
 
 export default function Payments() {
+  const refreshRevision = useFinancialRefresh();
   const notify = useNotice();
   const navigate = useNavigate();
   const location = useLocation();
@@ -52,7 +54,6 @@ export default function Payments() {
 
   const fetchBookings = async () => {
     try {
-      setLoading(true);
       const res = await apiFetch(`${API_URL}/bookings`, { headers: authHeaders() });
       if (res.ok) setBookings(await res.json());
     } catch (err) {
@@ -64,7 +65,7 @@ export default function Payments() {
 
   useEffect(() => {
     fetchBookings();
-  }, []);
+  }, [refreshRevision]);
 
   // The dashboard FAB and "Receive Payment" quick action land here with a
   // state flag so the right dialog opens immediately instead of requiring

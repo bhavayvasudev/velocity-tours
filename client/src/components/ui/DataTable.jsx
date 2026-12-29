@@ -7,20 +7,25 @@ import EmptyState from "./EmptyState";
 export default function DataTable({
   columns, data, loading = false, pageSize = 10, onRowClick, emptyIcon,
   emptyTitle = "Nothing here yet", emptyDescription, label = "Business records",
+  serverPagination, serverSorting,
 }) {
   const [sorting, setSorting] = useState([]);
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize });
   // TanStack owns sorting and pagination; the presentation is a semantic table.
   // eslint-disable-next-line react-hooks/incompatible-library
   const table = useReactTable({
-    data, columns, state: { sorting, pagination },
-    onSortingChange: setSorting, onPaginationChange: setPagination,
+    data, columns, state: { sorting: serverSorting?.state || sorting, pagination: serverPagination?.state || pagination },
+    onSortingChange: serverSorting?.onChange || setSorting, onPaginationChange: serverPagination?.onChange || setPagination,
+    manualPagination: !!serverPagination, rowCount: serverPagination?.total,
+    manualSorting: !!serverSorting,
     getCoreRowModel: getCoreRowModel(), getSortedRowModel: getSortedRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
   });
   const rows = table.getRowModel().rows;
   const headers = table.getFlatHeaders();
-  const start = pagination.pageIndex * pagination.pageSize;
+  const activePagination = serverPagination?.state || pagination;
+  const start = activePagination.pageIndex * activePagination.pageSize;
+  const total = serverPagination?.total ?? data.length;
   return (
     <div className="data-table" aria-busy={loading}>
       <div className="overflow-x-auto">
@@ -64,10 +69,10 @@ export default function DataTable({
       {!loading && rows.length === 0 && <EmptyState icon={emptyIcon} title={emptyTitle} description={emptyDescription} />}
       {!loading && rows.length > 0 && (
         <div className="table-footer">
-          <span>{start + 1}–{Math.min(start + rows.length, data.length)} of {data.length} records</span>
+          <span>{start + 1}–{Math.min(start + rows.length, total)} of {total} records</span>
           {table.getPageCount() > 1 && <div className="flex items-center gap-2">
             <Button variant="outline" size="sm" icon={ChevronLeft} aria-label="Previous page" disabled={!table.getCanPreviousPage()} onPress={() => table.previousPage()} />
-            <span>{pagination.pageIndex + 1} / {table.getPageCount()}</span>
+            <span>{activePagination.pageIndex + 1} / {table.getPageCount()}</span>
             <Button variant="outline" size="sm" icon={ChevronRight} aria-label="Next page" disabled={!table.getCanNextPage()} onPress={() => table.nextPage()} />
           </div>}
         </div>

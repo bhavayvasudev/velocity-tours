@@ -2,6 +2,7 @@
 import { ChevronDown } from "lucide-react";
 import Button from "./Button";
 import Dropdown from "./Dropdown";
+import { prefetchPrimaryRoute } from '../../lib/routeModules';
 
 export default function PillNav({ items }) {
   const { pathname } = useLocation();
@@ -23,6 +24,7 @@ export default function PillNav({ items }) {
               icon: child.icon, group: child.group, onSelect: () => navigate(child.path) }))} />
         ) : (
           <NavLink key={item.path} to={item.path} end={item.end}
+            onPointerEnter={() => prefetchPrimaryRoute(item.path)} onFocus={() => prefetchPrimaryRoute(item.path)}
             className={`pill-nav-item ${active ? "is-active" : ""}`}>
             <item.icon size={16} /><span>{item.name}</span>
           </NavLink>

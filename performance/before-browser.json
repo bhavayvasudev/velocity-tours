@@ -1,0 +1,238 @@
+{
+  "measuredAt": "2026-12-29T04:36:17.031Z",
+  "environment": "local Chrome; production build; synthetic authenticated fixture; 40 ms latency, 1.6 Mbps down, CPU x4; service worker blocked for reproducibility",
+  "initialReadyMs": 15624.568399999998,
+  "initial": {
+    "lcp": 14620,
+    "cls": 0.00006463227448640047,
+    "events": [],
+    "navigation": {
+      "name": "http://127.0.0.1:4173/app",
+      "entryType": "navigation",
+      "startTime": 0,
+      "duration": 6542.100000023842,
+      "navigationId": 543,
+      "initiatorType": "navigation",
+      "deliveryType": "",
+      "nextHopProtocol": "http/1.1",
+      "renderBlockingStatus": "non-blocking",
+      "contentType": "text/html",
+      "contentEncoding": "",
+      "workerStart": 0,
+      "workerRouterEvaluationStart": 0,
+      "workerCacheLookupStart": 0,
+      "workerMatchedRouterSource": "",
+      "workerFinalRouterSource": "",
+      "workerMatchedSourceType": "",
+      "workerFinalSourceType": "",
+      "redirectStart": 0,
+      "redirectEnd": 0,
+      "fetchStart": 0.8000000715255737,
+      "domainLookupStart": 0.8000000715255737,
+      "domainLookupEnd": 0.8000000715255737,
+      "connectStart": 0.8000000715255737,
+      "secureConnectionStart": 0,
+      "connectEnd": 0.8000000715255737,
+      "requestStart": 2.200000047683716,
+      "responseStart": 42.5,
+      "firstInterimResponseStart": 0,
+      "finalResponseHeadersStart": 42.5,
+      "responseEnd": 65.70000004768372,
+      "transferSize": 1811,
+      "encodedBodySize": 1511,
+      "decodedBodySize": 1511,
+      "responseStatus": 200,
+      "serverTiming": [],
+      "unloadEventStart": 0,
+      "unloadEventEnd": 0,
+      "domInteractive": 6302.200000047684,
+      "domContentLoadedEventStart": 6538.300000071526,
+      "domContentLoadedEventEnd": 6538.700000047684,
+      "domComplete": 6539.5,
+      "loadEventStart": 6539.700000047684,
+      "loadEventEnd": 6542.100000023842,
+      "type": "navigate",
+      "redirectCount": 0,
+      "activationStart": 0,
+      "criticalCHRestart": 0,
+      "notRestoredReasons": null,
+      "confidence": {
+        "randomizedTriggerRate": 0.4994798,
+        "value": "high"
+      }
+    },
+    "resources": [
+      {
+        "name": "/assets/index-Ct_ii0CI.js",
+        "duration": 398.7000000476837,
+        "transferSize": 14692
+      },
+      {
+        "name": "/assets/react-vendor-XAuiaRzI.js",
+        "duration": 4646.899999976158,
+        "transferSize": 233696
+      },
+      {
+        "name": "/assets/vendor-qFPw9lPM.js",
+        "duration": 5119.300000071526,
+        "transferSize": 280214
+      },
+      {
+        "name": "/assets/ui-vendor-BwUQAz7x.js",
+        "duration": 4181.899999976158,
+        "transferSize": 202031
+      },
+      {
+        "name": "/assets/index-BF68eSED.css",
+        "duration": 6147.200000047684,
+        "transferSize": 484548
+      },
+      {
+        "name": "/registerSW.js",
+        "duration": 91.39999997615814,
+        "transferSize": 434
+      },
+      {
+        "name": "/logo.png",
+        "duration": 358.60000002384186,
+        "transferSize": 35648
+      },
+      {
+        "name": "/assets/inter-latin-wght-normal-CYcOjjCb.woff2",
+        "duration": 557.7999999523163,
+        "transferSize": 49384
+      },
+      {
+        "name": "/api/auth/session",
+        "duration": 68.39999997615814,
+        "transferSize": 724
+      },
+      {
+        "name": "/logo.png",
+        "duration": 237.89999997615814,
+        "transferSize": 300
+      },
+      {
+        "name": "/assets/AdminLayout-OLEoY_tC.js",
+        "duration": 165.80000007152557,
+        "transferSize": 4920
+      },
+      {
+        "name": "/assets/Button-Dlq36LbM.js",
+        "duration": 72.09999990463257,
+        "transferSize": 838
+      },
+      {
+        "name": "/assets/Dropdown-ep_PjjHh.js",
+        "duration": 116.5,
+        "transferSize": 1497
+      },
+      {
+        "name": "/logo.png",
+        "duration": 138.89999997615814,
+        "transferSize": 300
+      },
+      {
+        "name": "/assets/DashboardHome-Cqrn6ZM9.js",
+        "duration": 207.69999992847443,
+        "transferSize": 8949
+      },
+      {
+        "name": "/assets/analytics-DaPawUvV.js",
+        "duration": 111.5,
+        "transferSize": 2710
+      },
+      {
+        "name": "/assets/gst-X5m7tF6x.js",
+        "duration": 80.70000004768372,
+        "transferSize": 673
+      },
+      {
+        "name": "/assets/status-CY5Hg9h8.js",
+        "duration": 80,
+        "transferSize": 380
+      },
+      {
+        "name": "/assets/PageHeader-f0T4_tpz.js",
+        "duration": 80.29999995231628,
+        "transferSize": 597
+      },
+      {
+        "name": "/assets/DataTable-CIwxd-fI.js",
+        "duration": 187.60000002384186,
+        "transferSize": 3196
+      },
+      {
+        "name": "/assets/EmptyState-BLM5KMiR.js",
+        "duration": 139.69999992847443,
+        "transferSize": 919
+      },
+      {
+        "name": "/assets/Badge-CLLwHzVv.js",
+        "duration": 139.19999992847443,
+        "transferSize": 1008
+      },
+      {
+        "name": "/api/bookings",
+        "duration": 3968,
+        "transferSize": 383091
+      },
+      {
+        "name": "/api/expenses",
+        "duration": 6860.800000071526,
+        "transferSize": 964301
+      },
+      {
+        "name": "/api/cash/summary",
+        "duration": 143.79999995231628,
+        "transferSize": 466
+      },
+      {
+        "name": "/assets/inter-latin-ext-wght-normal-DZcvxkTI.woff2",
+        "duration": 557.6000000238419,
+        "transferSize": 82068
+      }
+    ]
+  },
+  "initialApiRequests": [
+    {
+      "method": "GET",
+      "path": "/api/auth/session"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings"
+    },
+    {
+      "method": "GET",
+      "path": "/api/expenses"
+    },
+    {
+      "method": "GET",
+      "path": "/api/cash/summary"
+    }
+  ],
+  "bookingsNavigationMs": 964.7273999999998,
+  "cachedBookingsNavigationMs": 279.3188000000009,
+  "repeatApiRequests": [
+    {
+      "method": "GET",
+      "path": "/api/bookings"
+    },
+    {
+      "method": "GET",
+      "path": "/api/expenses"
+    },
+    {
+      "method": "GET",
+      "path": "/api/cash/summary"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookings"
+    }
+  ],
+  "interactions": [],
+  "editTest": "baseline: detail page has no booking value field",
+  "errors": []
+}

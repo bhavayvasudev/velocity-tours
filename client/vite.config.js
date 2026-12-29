@@ -17,6 +17,14 @@ export default defineConfig({
         // Default 2 MiB cap rejects our vendor chunks; raise it so Workbox
         // precaches them instead of failing the Vercel build.
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+        // Install the public shell only. Workspace/chart/export modules are
+        // cached on demand, so registration does not compete with navigation.
+        globPatterns: ['**/index-*.js', '**/react-vendor-*.js', '**/icons-*.js', '**/*.{html,css,ico,png,svg}'],
+        runtimeCaching: [{
+          urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/assets/') && url.pathname.endsWith('.js'),
+          handler: 'CacheFirst',
+          options: { cacheName: 'velocity-static-modules', cacheableResponse: { statuses: [200] }, expiration: { maxEntries: 80, maxAgeSeconds: 30 * 86400 } },
+        }],
       },
       manifest: {
         name: 'Velocity Tours',
@@ -53,6 +61,7 @@ export default defineConfig({
         manualChunks(id) {
           if (!id.includes('node_modules')) return;
           if (id.includes('exceljs')) return 'exceljs';
+          if (id.includes('lucide-react')) return 'icons';
           if (id.includes('recharts') || id.includes('d3-')) return 'charts';
           if (
             id.includes('@heroui') ||
@@ -66,7 +75,8 @@ export default defineConfig({
           if (id.includes('react-dom') || id.includes('react-router') || id.includes('/react/') || id.includes('scheduler')) {
             return 'react-vendor';
           }
-          return 'vendor';
+          // Route-only dependencies must not enter one forced startup chunk.
+          return undefined;
         },
       },
     },

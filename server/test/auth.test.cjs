@@ -1,6 +1,7 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const session = require("express-session");
+const mongoose = require('mongoose');
 process.env.NODE_ENV = "test";
 // The exported default app must not connect to the developer's real MongoDB.
 // Every test below supplies its own explicit configuration and isolated store.
@@ -211,12 +212,12 @@ test("three normalized authorized identities share business records and retain a
   const sharedRecords = [{ _id: "000000000000000000000099", name: "Existing shared trip", totalClientPayment: 25000, clientPaidAmount: 5000 }];
   const sharedExpenses = [{ _id: "000000000000000000000098", bookingId: sharedRecords[0]._id, amount: 1000, paidAmount: 100 }];
   const sharedVendors = [{ _id: "000000000000000000000097", name: "Existing shared vendor" }];
-  t.mock.method(Booking, "find", (query) => { assert.equal(query, undefined, "booking reads must not add ownership filters"); return { sort: async () => sharedRecords }; });
+  t.mock.method(Booking, "find", (query) => { assert.equal(query, undefined, "booking reads must not add ownership filters"); return { sort: () => ({ lean: async () => sharedRecords }) }; });
   t.mock.method(Booking, "aggregate", async () => [{ _id: "Existing shared customer", bookingCount: 1, totalBilled: 25000, totalPaid: 5000 }]);
-  t.mock.method(Expense, "find", (query) => { assert.equal(query, undefined, "expense reads must not add ownership filters"); return Promise.resolve(sharedExpenses); });
+  t.mock.method(Expense, "find", (query) => { assert.equal(query, undefined, "expense reads must not add ownership filters"); return { lean: async () => sharedExpenses }; });
   t.mock.method(Expense, "aggregate", async () => []);
-  t.mock.method(Vendor, "find", (query) => { assert.equal(query, undefined, "vendor reads must not add ownership filters"); return { sort: async () => sharedVendors }; });
-  t.mock.method(CashEntry, "find", (query) => { assert.deepEqual(query, {}); return { sort: async () => [] }; });
+  t.mock.method(Vendor, "find", (query) => { assert.equal(query, undefined, "vendor reads must not add ownership filters"); return { sort: () => ({ lean: async () => sharedVendors }) }; });
+  t.mock.method(CashEntry, "find", (query) => { assert.deepEqual(query, {}); return { sort: () => ({ lean: async () => [] }) }; });
   const cookies = [];
   for (const [email, sub, role] of [[" OWNER@GMAIL.COM ", "google-owner", "admin"], [" STAFF@GMAIL.COM ", "google-staff", "staff"], ["otherstaff@gmail.com", "google-other-staff", "staff"]]) {
     const result = await f.finish(await f.begin(), { claims: { email, name: `Fixture ${role}` }, sub });
@@ -275,16 +276,34 @@ test("booking/payment, expense GST and ledger workflows work through cookie + CS
   const CashEntry = require("../models/CashEntry");
   const bookings = [], expenses = [];
   const vendorId = "000000000000000000000003";
-  t.mock.method(Booking.prototype, "save", async function () { const value = this.toObject(); bookings.push(value); return value; });
-  t.mock.method(Booking, "findByIdAndUpdate", async (value, update) => { const booking = bookings.find((item) => String(item._id) === value); Object.assign(booking, update); return booking; });
-  t.mock.method(Booking, "find", () => ({ sort: async () => bookings }));
+  // Adapt the isolated database fixture to the transactional finance service.
+  // Real rollback/concurrency are verified separately against a disposable replica set.
+  t.mock.method(mongoose, 'startSession', async () => ({ withTransaction: async (work) => work(), endSession: async () => {} }));
+  t.mock.method(Booking.prototype, "save", async function () {
+    const value = this.toObject();
+    const index = bookings.findIndex((item) => String(item._id) === String(value._id));
+    if (index < 0) bookings.push(value); else bookings[index] = value;
+    return this;
+  });
+  t.mock.method(Booking, 'findById', (value) => ({ session: async () => {
+    const row = bookings.find((item) => String(item._id) === String(value));
+    return row ? Booking.hydrate(row) : null;
+  } }));
+  t.mock.method(Booking, 'findOneAndUpdate', async ({ _id }, update) => {
+    const row = bookings.find((item) => String(item._id) === String(_id));
+    if (!row) return null;
+    const before = Booking.hydrate(row);
+    row.financeRevision = (row.financeRevision || 0) + update.$inc.financeRevision;
+    return before;
+  });
+  t.mock.method(Booking, "find", () => ({ sort: () => ({ lean: async () => bookings }) }));
   t.mock.method(Booking, "aggregate", async () => [{ _id: "Fixture customer", bookingCount: bookings.length, totalBilled: bookings.reduce((sum, item) => sum + item.totalClientPayment, 0), totalPaid: bookings.reduce((sum, item) => sum + item.clientPaidAmount, 0) }]);
-  t.mock.method(Vendor, "findOne", async () => ({ _id: vendorId, name: "Fixture vendor" }));
-  t.mock.method(Vendor, "find", () => ({ sort: async () => [{ _id: vendorId, name: "Fixture vendor" }] }));
+  t.mock.method(Vendor, "findOne", () => ({ session: async () => ({ _id: vendorId, name: "Fixture vendor" }) }));
+  t.mock.method(Vendor, "find", () => ({ sort: () => ({ lean: async () => [{ _id: vendorId, name: "Fixture vendor" }] }) }));
   t.mock.method(Expense.prototype, "save", async function () { const value = this.toObject(); expenses.push(value); return value; });
-  t.mock.method(Expense, "find", async () => expenses);
+  t.mock.method(Expense, "find", () => ({ lean: async () => expenses }));
   t.mock.method(Expense, "aggregate", async () => [{ _id: vendorId, totalBilled: 1180, totalPaid: 500, billCount: 1 }]);
-  t.mock.method(CashEntry, "find", async () => [{ type: "received", amount: 7500, bank: "Fixture bank" }, { type: "deposited", amount: 3000, bank: "Fixture bank" }, { type: "withdrawn", amount: 500, bank: "Fixture bank" }]);
+  t.mock.method(CashEntry, "aggregate", async () => [{ _id: { type: "received", bank: "Fixture bank" }, amount: 7500 }, { _id: { type: "deposited", bank: "Fixture bank" }, amount: 3000 }, { _id: { type: "withdrawn", bank: "Fixture bank" }, amount: 500 }]);
   const login = await f.finish(await f.begin()); const cookie = f.cookieFrom(login);
   const identity = await (await f.request("/api/auth/session", { cookie })).json();
   const headers = { "X-CSRF-Token": identity.csrfToken, "Content-Type": "application/json" };

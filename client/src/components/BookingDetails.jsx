@@ -1,3 +1,7 @@
+import { formatMoney } from '../lib/money';
+import { useFinancialRefresh } from '../lib/useFinancialRefresh';
+import BookingDeletionDialog from "./BookingDeletionDialog";
+import { useNotice } from "./ui/NoticeProvider";
 import { useState, useEffect, useCallback } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
@@ -29,11 +33,15 @@ import Dialog from "./ui/Dialog";
 import Select from "./ui/Select";
 import { TextInput } from "./ui/Field";
 import { StatusBadge } from "./ui/Badge";
+import { bookingAmountError } from '../lib/bookingAmount';
 
 const API_URL = `${BASE_API_URL}/api`;
 
 export default function BookingDetails() {
+  const refreshRevision = useFinancialRefresh();
   const navigate = useNavigate();
+  const notify = useNotice();
+  const [deleting, setDeleting] = useState(false);
   const { id: bookingId } = useParams();
 
   const [booking, setBooking] = useState(null);
@@ -46,6 +54,8 @@ export default function BookingDetails() {
 
   // Forms
   const [editBookingData, setEditBookingData] = useState({});
+  const [savingBooking, setSavingBooking] = useState(false);
+  const [bookingEditError, setBookingEditError] = useState('');
   const [newExpenseData, setNewExpenseData] = useState({
     vendorName: "",
     amount: "",
@@ -54,13 +64,7 @@ export default function BookingDetails() {
   const [editExpenseData, setEditExpenseData] = useState({});
 
   /* ================= HELPERS ================= */
-  const formatMoney = (amount) => {
-    return new Intl.NumberFormat('en-IN', {
-      style: 'currency',
-      currency: 'INR',
-      maximumFractionDigits: 0
-    }).format(amount);
-  };
+
 
   // 🎨 SMART ICON LOGIC
   const getCategoryIcon = (name) => {
@@ -103,7 +107,6 @@ export default function BookingDetails() {
       setLoadError(false);
       setBooking(bookingData);
       setExpenses(await resExpenses.json());
-      setEditBookingData(bookingData);
     } catch {
       if (!signal?.aborted) setLoadError(true);
     }
@@ -114,48 +117,65 @@ export default function BookingDetails() {
     const load = async () => { await fetchData(controller.signal); };
     load();
     return () => controller.abort();
-  }, [fetchData]);
+  }, [fetchData, refreshRevision]);
 
   /* ================= HANDLERS ================= */
   const handleUpdateBooking = async () => {
-    // 🛑 FIX 1: Sanitize Payload (Fixes 500 Error)
-    const { _id, __v, ...cleanPayload } = editBookingData;
-
+    if (savingBooking) return;
+    const paid = Number(editBookingData.clientPaidAmount || 0);
+    if (!Number.isFinite(paid) || paid < (booking.clientPaidAmount || 0) || !/^\d+(?:\.\d{1,2})?$/.test(String(paid))) {
+      setBookingEditError('Receipts must use at most 2 decimal places and cannot be reduced through editing.'); return;
+    }
+    const validation = bookingAmountError(editBookingData.totalClientPayment, Math.max(paid, booking.clientPaidAmount || 0));
+    if (validation) { setBookingEditError(validation); return; }
+    if (!editBookingData.name?.trim() || !editBookingData.clientName?.trim() || !editBookingData.date) {
+      setBookingEditError('Trip name, customer name and date are required.'); return;
+    }
+    setBookingEditError('');
+    setSavingBooking(true);
+    const fields = ['name', 'clientName', 'date', 'invoiceNumber', 'paymentMode', 'paymentDate', 'bankName', 'paymentReference', 'remarks'];
+    const changes = Object.fromEntries(fields.filter((field) => editBookingData[field] !== undefined).map((field) => [field, editBookingData[field]]));
     try {
       const res = await apiFetch(`${API_URL}/bookings/${bookingId}`, {
         method: "PUT",
         headers: authHeaders({ "Content-Type": "application/json" }),
-        body: JSON.stringify(cleanPayload)
+        body: JSON.stringify({ ...changes, totalClientPayment: Number(editBookingData.totalClientPayment),
+          clientPaidAmount: paid,
+          financeRevision: editBookingData.financeRevision || 0 })
       });
 
       if (!res.ok) {
-        console.error("Server Error:", await res.text());
+        const data = await res.json();
+        notify(data.message || "Booking could not be updated.");
         return;
       }
-
+      const updated = await res.json();
+      setBooking(updated);
+      setEditBookingData(updated);
       setIsEditingBooking(false);
-      fetchData();
-    } catch (error) {
-      console.error("Network error:", error);
-    }
+      notify('Booking updated successfully.', 'success');
+    } catch {
+      notify('Booking could not be updated. Check your connection and try again.');
+    } finally { setSavingBooking(false); }
   };
 
   const handleUpdateExpense = async (expenseId) => {
     // 🛑 FIX 1: Sanitize Expense Payload too
     const { _id, __v, ...cleanPayload } = editExpenseData;
 
-    await apiFetch(`${API_URL}/expenses/${expenseId}`, {
+    const res = await apiFetch(`${API_URL}/expenses/${expenseId}`, {
       method: "PUT",
       headers: authHeaders({ "Content-Type": "application/json" }),
       body: JSON.stringify(cleanPayload)
     });
+    if (!res.ok) { const data = await res.json(); notify(data.message || "Cost could not be updated."); return; }
     setEditingExpenseId(null);
     fetchData();
   };
 
   const handleAddExpense = async (e) => {
     e.preventDefault();
-    await apiFetch(`${API_URL}/expenses`, {
+    const res = await apiFetch(`${API_URL}/expenses/booking/${bookingId}`, {
       method: "POST",
       headers: authHeaders({ "Content-Type": "application/json" }),
       body: JSON.stringify({
@@ -166,6 +186,7 @@ export default function BookingDetails() {
         date: new Date()
       })
     });
+    if (!res.ok) { const data = await res.json(); notify(data.message || "Cost could not be saved."); return; }
     setShowExpenseForm(false);
     setNewExpenseData({ vendorName: "", amount: "", paidAmount: "" });
     fetchData();
@@ -173,35 +194,29 @@ export default function BookingDetails() {
 
   const handleDeleteExpense = async (expenseId) => {
     if (!window.confirm("Delete this expense?")) return;
-    await apiFetch(`${API_URL}/expenses/${expenseId}`, {
+    const res = await apiFetch(`${API_URL}/expenses/${expenseId}`, {
       method: "DELETE",
       headers: authHeaders()
     });
+    if (!res.ok) { const data = await res.json(); notify(data.message || "Cost could not be deleted."); return; }
     fetchData();
   };
 
-  const handleDeleteBooking = async () => {
-    if (!window.confirm("Delete this booking permanently?")) return;
-    await apiFetch(`${API_URL}/bookings/${bookingId}`, {
-      method: "DELETE",
-      headers: authHeaders()
-    });
-    navigate("/app/bookings");
-  };
+  const handleDeleteBooking = () => setDeleting(true);
 
   /* ================= CALCULATIONS (unchanged) ================= */
   if (loadError && !booking) return <LoadError backTo="/app/bookings" title="Booking unavailable" />;
   if (!booking) return <BookingsLoader />;
 
   // 1. Client Stats
-  const clientPending = booking.totalClientPayment - booking.clientPaidAmount;
+  const clientPending = booking.totalClientPayment - (booking.clientPaidAmount || 0);
   const clientProgress = booking.totalClientPayment > 0
-    ? (booking.clientPaidAmount / booking.totalClientPayment) * 100
+    ? ((booking.clientPaidAmount || 0) / booking.totalClientPayment) * 100
     : 0;
 
   // 2. Vendor Stats
   const totalVendorCost = expenses.reduce((s, e) => s + e.amount, 0);
-  const totalVendorPaid = expenses.reduce((s, e) => s + e.paidAmount, 0);
+  const totalVendorPaid = expenses.reduce((s, e) => s + (e.paidAmount || 0), 0);
   const totalVendorPending = totalVendorCost - totalVendorPaid;
   const vendorProgress = totalVendorCost > 0
     ? (totalVendorPaid / totalVendorCost) * 100
@@ -220,6 +235,8 @@ export default function BookingDetails() {
   /* ================= RENDER ================= */
   return (
     <div className="app-page booking-detail-page">
+      <BookingDeletionDialog bookingId={deleting ? bookingId : null} onClose={() => setDeleting(false)}
+        onDeleted={() => navigate("/app/bookings")} />
 
       {/* 1. HEADER */}
       <div className="booking-detail-header flex flex-wrap justify-between items-center gap-4">
@@ -240,14 +257,18 @@ export default function BookingDetails() {
               {!isEditingBooking && <StatusBadge status={booking.paymentStatus || "pending"} />}
 
               {!isEditingBooking && (
-                <button onClick={() => setIsEditingBooking(true)} className="text-slate-400 hover:text-blue-600">
+                <button aria-label="Edit booking" onClick={() => { setEditBookingData(booking); setBookingEditError(''); setIsEditingBooking(true); }} className="text-slate-400 hover:text-blue-600">
                   <Edit2 size={18} />
                 </button>
               )}
             </h1>
 
             {isEditingBooking ? (
-              <div className="flex items-center gap-3 mt-2">
+              <div className="flex flex-wrap items-center gap-3 mt-2">
+                <TextInput label="Booking value (INR)" type="number" inputMode="decimal" required min="0.01" max="999999999999.99" step="0.01"
+                  value={editBookingData.totalClientPayment ?? ''} error={bookingEditError}
+                  hint={`Received: ${formatMoney(booking.clientPaidAmount)}. Existing receipts and vendor costs are preserved.`}
+                  onChange={(e) => { setEditBookingData({ ...editBookingData, totalClientPayment: e.target.value }); setBookingEditError(''); }} />
                 <TextInput label="Booking Date"
                   type="date"
                   className="bg-transparent border-b border-slate-300 dark:border-slate-600 focus:border-blue-500 outline-none text-sm text-slate-600 dark:text-slate-300"
@@ -281,7 +302,8 @@ export default function BookingDetails() {
 
         <div className="flex gap-2 shrink-0">
           {isEditingBooking ? (
-            <Button icon={Save} onPress={handleUpdateBooking}>Save</Button>
+            <><Button variant="ghost" disabled={savingBooking} onPress={() => { setIsEditingBooking(false); setEditBookingData(booking); }}>Cancel</Button>
+            <Button icon={Save} loading={savingBooking} onPress={handleUpdateBooking}>Save</Button></>
           ) : (
             <Dropdown trigger={<Button variant="outline">More actions</Button>} items={[{key:"delete", label:"Delete booking", icon:Trash2, danger:true, onSelect:handleDeleteBooking}]} />
           )}
@@ -298,7 +320,7 @@ export default function BookingDetails() {
             <StatWidget title="Booking value" value={formatMoney(booking.totalClientPayment)} />
             <div>
               <p className="summary-label">Received</p>
-              {isEditingBooking ? <TextInput label="Amount received" type="number" value={editBookingData.clientPaidAmount}
+              {isEditingBooking ? <TextInput label="Amount received" type="number" step="0.01" min={booking.clientPaidAmount || 0} value={editBookingData.clientPaidAmount ?? 0}
                 onChange={(e) => setEditBookingData({...editBookingData, clientPaidAmount:Number(e.target.value)})} />
                 : <p className="summary-value">{formatMoney(booking.clientPaidAmount)}</p>}
               <p className="summary-note">{Math.round(clientProgress)}% received</p>
@@ -467,12 +489,12 @@ export default function BookingDetails() {
                               onChange={(e) => setEditExpenseData({...editExpenseData, vendorName: e.target.value})}
                             />
                             <div className="flex gap-2">
-                              <TextInput label="Expense Cost"
+                              <TextInput label={expense.amountBasis === 'base-gst' || expense.baseAmount > 0 ? 'Base amount (GST added separately)' : 'Expense Cost'}
                                 type="number"
                                 className="w-full"
                                 aria-label="Expense cost" placeholder="Cost"
-                                value={editExpenseData.amount}
-                                onChange={(e) => setEditExpenseData({...editExpenseData, amount: Number(e.target.value)})}
+                                value={expense.amountBasis === 'base-gst' || expense.baseAmount > 0 ? editExpenseData.baseAmount : editExpenseData.amount}
+                                onChange={(e) => setEditExpenseData({...editExpenseData, [expense.amountBasis === 'base-gst' || expense.baseAmount > 0 ? 'baseAmount' : 'amount']: Number(e.target.value)})}
                               />
                               <button aria-label="Save expense" onClick={() => handleUpdateExpense(expense._id)} className="bg-emerald-100 text-emerald-700 p-2 rounded-lg transition-colors hover:bg-emerald-200"><Save size={14}/></button>
                               <button aria-label="Cancel expense edit" onClick={() => setEditingExpenseId(null)} className="bg-red-100 text-red-700 p-2 rounded-lg transition-colors hover:bg-red-200"><X size={14}/></button>
@@ -511,7 +533,8 @@ export default function BookingDetails() {
       <Dialog
         open={showExpenseForm}
         onOpenChange={setShowExpenseForm}
-        title="Add Expense"
+        title="Add booking cost"
+        description="Unpaid costs added here belong to this booking and are removed with it. Recorded payments require cancellation or reversal."
       >
         <form onSubmit={handleAddExpense} className="space-y-3">
           <TextInput

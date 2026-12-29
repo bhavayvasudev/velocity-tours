@@ -1,3 +1,5 @@
+import { formatMoney } from '../lib/money';
+import { useFinancialRefresh } from '../lib/useFinancialRefresh';
 import { useNotice } from "./ui/NoticeProvider";
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -24,8 +26,7 @@ import BookingsLoader from "./BookingsLoader";
 
 const API_URL = `${BASE_API_URL}/api`;
 
-const formatMoney = (amount) =>
-  new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(amount || 0);
+
 
 const today = () => new Date().toISOString().split("T")[0];
 
@@ -53,6 +54,7 @@ const expenseSchema = z.object({
 });
 
 export default function Expenses() {
+  const refreshRevision = useFinancialRefresh();
   const notify = useNotice();
   const navigate = useNavigate();
   const location = useLocation();
@@ -98,7 +100,6 @@ export default function Expenses() {
 
   const fetchAll = async () => {
     try {
-      setLoading(true);
       const [expensesRes, bookingsRes] = await Promise.all([
         apiFetch(`${API_URL}/expenses`, { headers: authHeaders() }),
         apiFetch(`${API_URL}/bookings`, { headers: authHeaders() }),
@@ -114,7 +115,7 @@ export default function Expenses() {
 
   useEffect(() => {
     fetchAll();
-  }, []);
+  }, [refreshRevision]);
 
   useEffect(() => {
     if (location.state?.openCreate) {
@@ -329,6 +330,7 @@ export default function Expenses() {
         open={showForm}
         onOpenChange={setShowForm}
         title="Add Expense"
+        description="Expenses entered here are retained independently. To add an unpaid cost that is removed with a booking, use Add booking cost on that booking."
         size="lg"
         footer={
           <Button fullWidth loading={isSubmitting} onPress={handleSubmit(onSubmit)}>

@@ -1,0 +1,227 @@
+const mongoose = require('mongoose');
+const { createHash } = require('node:crypto');
+const Booking = require('../models/Booking');
+const Expense = require('../models/Expense');
+const Vendor = require('../models/Vendor');
+
+class FinanceError extends Error {
+  constructor(status, code, message, impact) {
+    super(message);
+    Object.assign(this, { status, code, impact });
+  }
+}
+const fail = (status, code, message, impact) => { throw new FinanceError(status, code, message, impact); };
+const id = (value) => {
+  if (!mongoose.isObjectIdOrHexString(value)) fail(400, 'INVALID_ID', 'A valid record ID is required.');
+  return value;
+};
+const money = (value) => Math.round((Number(value) + Number.EPSILON) * 100) / 100;
+function amount(value, label) {
+  const number = Number(value);
+  if (!Number.isFinite(number) || number < 0) fail(400, 'INVALID_AMOUNT', `${label} must be a finite, nonnegative amount.`);
+  return money(number);
+}
+const status = (total, paid) => paid >= total && total > 0 ? 'paid' : paid > 0 ? 'partial' : 'pending';
+const text = (value) => typeof value === 'string' && value.trim().length > 0;
+function protectedBooking(b) {
+  return b.hasFinancialActivity || Number(b.clientPaidAmount) !== 0 || text(b.invoiceNumber) || b.invoiceIssuedAt ||
+    text(b.paymentReference) || b.paymentDate || ['paid', 'partial'].includes(b.paymentStatus);
+}
+function protectedExpense(e) {
+  return e.hasFinancialActivity || Number(e.paidAmount) !== 0 || text(e.billNumber) || e.billDate ||
+    text(e.transactionRef) || e.paymentDate || ['paid', 'partial'].includes(e.paymentStatus);
+}
+
+async function atomic(work) {
+  const session = await mongoose.startSession();
+  try {
+    return await session.withTransaction(() => work(session), {
+      readConcern: { level: 'snapshot' }, writeConcern: { w: 'majority' }, readPreference: 'primary',
+    });
+  } catch (error) {
+    if (error.hasErrorLabel?.('UnknownTransactionCommitResult')) {
+      fail(503, 'FINANCIAL_RESULT_UNKNOWN', 'The database could not confirm the transaction result. Refresh financial records before retrying; the change may already have committed.');
+    }
+    if (error.code === 20 || error.code === 303 || /Transaction numbers are only allowed|does not support.*transaction|does not support retryable writes/i.test(error.message)) {
+      fail(503, 'TRANSACTIONS_REQUIRED', 'Financial changes require MongoDB transaction support. No changes were saved.');
+    }
+    throw error;
+  } finally {
+    await session.endSession();
+  }
+}
+
+// Every child mutation takes a write lock on the parent. Snapshot reads alone
+// would allow a newly inserted cost/payment to race a booking deletion.
+async function lockBooking(bookingId, session) {
+  const booking = await Booking.findOneAndUpdate({ _id: id(bookingId) }, { $inc: { financeRevision: 1 } }, { session, returnDocument: 'before' });
+  if (!booking) fail(404, 'BOOKING_NOT_FOUND', 'Booking not found.');
+  return booking;
+}
+
+function impactFor(booking, expenses) {
+  const b = booking.toObject ? booking.toObject() : booking;
+  const rows = expenses.map((e) => e.toObject ? e.toObject() : e).sort((a, c) => String(a._id).localeCompare(String(c._id)));
+  const reasons = [];
+  if (protectedBooking(b)) reasons.push('Customer receipts, payment history or an invoice are recorded. A confirmed cancellation/refund or document reversal is required.');
+  if (rows.some(protectedExpense)) reasons.push('Vendor payments, payment history or bills are recorded. A confirmed cancellation or reversal is required.');
+  if (rows.some((e) => e.source !== 'booking-generated')) reasons.push('Independent or legacy costs are linked. Reconcile their ownership before cancelling this booking.');
+  const sum = (field) => money(rows.reduce((total, e) => total + (Number(e[field]) || 0), 0));
+  const vendorCost = sum('amount');
+  const vendorPaid = sum('paidAmount');
+  // Hashing is only for optimistic confirmation of the exact reviewed snapshot.
+  const confirmationToken = createHash('sha256').update(JSON.stringify({ booking: b, expenses: rows })).digest('hex');
+  return {
+    bookingId: String(b._id), bookingName: b.name, bookingValue: money(b.totalClientPayment),
+    vendorCost, customerPaymentsReceived: money(b.clientPaidAmount || 0), vendorPaymentsMade: vendorPaid,
+    customerOutstanding: money(b.totalClientPayment - (b.clientPaidAmount || 0)), vendorOutstanding: money(vendorCost - vendorPaid),
+    inputGst: sum('inputGst'),
+    outputGst: money(b.totalClientPayment - Math.round(b.totalClientPayment / 1.18)),
+    profit: money(b.totalClientPayment - vendorCost),
+    costs: rows.map((e) => ({ id: String(e._id), vendorId: e.vendorId ? String(e.vendorId) : null,
+      vendorName: e.vendorName, amount: e.amount, paidAmount: e.paidAmount || 0, source: e.source || 'legacy', inputGst: e.inputGst || 0 })),
+    canDelete: reasons.length === 0, blockers: reasons, confirmationToken,
+    action: 'Permanently remove this booking and its listed unpaid booking-generated costs. Customer/vendor balances, GST and profit reports will recalculate from the remaining records.',
+  };
+}
+
+async function deletionImpact(bookingId) {
+  return atomic(async (session) => {
+    const booking = await Booking.findById(id(bookingId)).session(session);
+    if (!booking) fail(404, 'BOOKING_NOT_FOUND', 'Booking not found.');
+    const expenses = await Expense.find({ bookingId: booking._id }).session(session);
+    return impactFor(booking, expenses);
+  });
+}
+
+async function deleteBooking(bookingId, confirmationToken) {
+  return atomic(async (session) => {
+    const booking = await lockBooking(bookingId, session);
+    const expenses = await Expense.find({ bookingId: booking._id }).session(session);
+    const impact = impactFor(booking, expenses);
+    if (!impact.canDelete) fail(409, 'CANCELLATION_REQUIRED', 'Ordinary deletion is blocked. Preserve these records and arrange an explicitly confirmed cancellation/reversal with your accountant.', impact);
+    if (!confirmationToken || confirmationToken !== impact.confirmationToken) {
+      fail(409, 'IMPACT_CHANGED', 'Review the latest financial impact and confirm deletion again.', impact);
+    }
+    await Expense.deleteMany({ bookingId: booking._id, source: 'booking-generated', _id: { $in: expenses.map((e) => e._id) } }, { session });
+    await Booking.deleteOne({ _id: booking._id }, { session });
+    return { message: 'Booking and unpaid booking-generated costs deleted.', impact };
+  });
+}
+
+const bookingFields = ['name', 'clientName', 'totalClientPayment', 'clientPaidAmount', 'date', 'invoiceNumber',
+  'paymentMode', 'paymentDate', 'bankName', 'paymentReference', 'remarks'];
+const expenseFields = ['vendorName', 'amount', 'paidAmount', 'date', 'billDate', 'billNumber', 'notes', 'paymentMode',
+  'bankName', 'paymentDate', 'inputGst', 'inputCgst', 'inputSgst', 'inputIgst', 'category', 'description', 'baseAmount', 'transactionRef'];
+const pick = (data, fields) => Object.fromEntries(fields.filter((key) => data[key] !== undefined).map((key) => [key, data[key]]));
+
+async function saveBooking(bookingId, data) {
+  // Validate raw input before Mongoose can coerce null/booleans/empty strings.
+  for (const field of ['totalClientPayment', 'clientPaidAmount']) {
+    if (!Object.hasOwn(data, field)) continue;
+    const value = data[field];
+    const raw = ['number', 'string'].includes(typeof value) ? String(value).trim() : '';
+    const numeric = Number(raw);
+    if (!/^\d+(?:\.\d{1,2})?$/.test(raw) || !Number.isFinite(numeric) || numeric < 0 ||
+        numeric > 999999999999.99 || (field === 'totalClientPayment' && numeric === 0)) {
+      fail(400, 'INVALID_AMOUNT', 'Enter a positive booking value and nonnegative receipts in INR, with at most 2 decimal places (maximum 999999999999.99).');
+    }
+  }
+  return atomic(async (session) => {
+    const booking = bookingId ? await Booking.findById(id(bookingId)).session(session) : new Booking();
+    if (!booking) fail(404, 'BOOKING_NOT_FOUND', 'Booking not found.');
+    if (bookingId && data.financeRevision !== undefined && data.financeRevision !== (booking.financeRevision || 0)) {
+      fail(409, 'BOOKING_CHANGED', 'This booking changed since you opened it. Reload the latest booking before saving again.');
+    }
+    const history = bookingId && protectedBooking(booking);
+    const received = Number(booking.clientPaidAmount || 0);
+    if (bookingId && data.clientPaidAmount !== undefined && Number(data.clientPaidAmount) < received) {
+      fail(409, 'PAYMENT_REVERSAL_REQUIRED', 'Recorded customer receipts cannot be reduced through editing. Use an explicitly confirmed refund/reversal workflow.');
+    }
+    for (const field of ['invoiceNumber', 'paymentReference', 'paymentDate']) {
+      if (bookingId && booking[field] && data[field] !== undefined && !data[field]) {
+        fail(409, 'DOCUMENT_REVERSAL_REQUIRED', 'Recorded invoice/payment references cannot be cleared through editing. A confirmed reversal is required.');
+      }
+    }
+    booking.set(pick(data, bookingFields));
+    booking.totalClientPayment = amount(booking.totalClientPayment, 'Booking value');
+    booking.clientPaidAmount = amount(booking.clientPaidAmount || 0, 'Customer receipts');
+    if (booking.clientPaidAmount > booking.totalClientPayment) fail(400, 'OVERPAYMENT', 'Booking value cannot be less than recorded receipts.');
+    booking.hasFinancialActivity = Boolean(history || protectedBooking(booking));
+    booking.paymentStatus = status(booking.totalClientPayment, booking.clientPaidAmount);
+    booking.financeRevision = (booking.financeRevision || 0) + 1;
+    await booking.save({ session });
+    return booking;
+  });
+}
+
+async function markInvoiceIssued(bookingId) {
+  return atomic(async (session) => {
+    const booking = await lockBooking(bookingId, session);
+    booking.invoiceIssuedAt ||= new Date();
+    booking.hasFinancialActivity = true;
+    // lockBooking returns the pre-update document; avoid overwriting its revision.
+    await Booking.updateOne({ _id: booking._id }, { $set: { invoiceIssuedAt: booking.invoiceIssuedAt, hasFinancialActivity: true } }, { session });
+    return booking;
+  });
+}
+
+async function saveExpense(expenseId, data, source = 'independent') {
+  return atomic(async (session) => {
+    const expense = expenseId ? await Expense.findById(id(expenseId)).session(session) : new Expense({ bookingId: id(data.bookingId), source });
+    if (!expense) fail(404, 'EXPENSE_NOT_FOUND', 'Expense not found.');
+    if (expenseId && data.bookingId !== undefined && String(expense.bookingId) !== String(data.bookingId)) {
+      fail(409, 'IMMUTABLE_LINK', 'A financial record cannot be moved to another booking.');
+    }
+    await lockBooking(expense.bookingId, session);
+    const history = expenseId && protectedExpense(expense);
+    if (expenseId && data.paidAmount !== undefined && Number(data.paidAmount) < Number(expense.paidAmount || 0)) {
+      fail(409, 'PAYMENT_REVERSAL_REQUIRED', 'Recorded vendor payments cannot be reduced through editing. Use an explicitly confirmed reversal workflow.');
+    }
+    for (const field of ['billNumber', 'billDate', 'transactionRef', 'paymentDate']) {
+      if (expenseId && expense[field] && data[field] !== undefined && !data[field]) {
+        fail(409, 'DOCUMENT_REVERSAL_REQUIRED', 'Recorded bill/payment references cannot be cleared through editing. A confirmed reversal is required.');
+      }
+    }
+    const basis = expense.amountBasis || (expense.baseAmount > 0 ? 'base-gst' : 'direct');
+    expense.set(pick(data, expenseFields));
+    expense.amountBasis = expenseId ? basis : (data.baseAmount !== undefined && data.baseAmount !== '' && data.baseAmount !== null ? 'base-gst' : 'direct');
+    for (const field of ['baseAmount', 'inputCgst', 'inputSgst', 'inputIgst', 'inputGst', 'paidAmount']) expense[field] = amount(expense[field] || 0, field);
+    if (expense.amountBasis === 'base-gst' || ['inputCgst', 'inputSgst', 'inputIgst'].some((key) => Object.hasOwn(data, key))) {
+      expense.inputGst = money(expense.inputCgst + expense.inputSgst + expense.inputIgst);
+    }
+    expense.amount = expense.amountBasis === 'base-gst' ? money(expense.baseAmount + expense.inputGst) : amount(expense.amount, 'Vendor cost');
+    if (expense.paidAmount > expense.amount) fail(400, 'OVERPAYMENT', 'Vendor cost cannot be less than recorded payments.');
+    if (expense.inputGst > expense.amount) fail(400, 'INVALID_GST', 'Input GST cannot exceed the vendor cost.');
+    if (!text(expense.vendorName)) fail(400, 'VENDOR_REQUIRED', 'Vendor name is required.');
+    // Vendor names are directory lookup only, never used to identify owned costs.
+    const escaped = expense.vendorName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    let vendor = await Vendor.findOne({ name: new RegExp(`^${escaped}$`, 'i') }).session(session);
+    if (!vendor) [vendor] = await Vendor.create([{ name: expense.vendorName }], { session });
+    expense.vendorId = vendor._id;
+    expense.hasFinancialActivity = Boolean(history || protectedExpense(expense));
+    expense.paymentStatus = status(expense.amount, expense.paidAmount);
+    await expense.save({ session });
+    return expense;
+  });
+}
+
+async function deleteExpense(expenseId) {
+  return atomic(async (session) => {
+    const expense = await Expense.findById(id(expenseId)).session(session);
+    if (!expense) fail(404, 'EXPENSE_NOT_FOUND', 'Expense not found.');
+    await lockBooking(expense.bookingId, session);
+    if (protectedExpense(expense)) fail(409, 'CANCELLATION_REQUIRED', 'Payments or bills are recorded. An explicitly confirmed cancellation/reversal is required.');
+    await Expense.deleteOne({ _id: expense._id }, { session });
+    return { message: 'Expense deleted.' };
+  });
+}
+
+function sendFinanceError(res, error) {
+  const statusCode = error.status || (['ValidationError', 'CastError'].includes(error.name) ? 400 : 500);
+  return res.status(statusCode).json({ code: error.code || 'FINANCIAL_CHANGE_FAILED',
+    message: error.status || statusCode === 400 ? error.message : 'Financial change failed. No changes were saved.',
+    ...(error.impact ? { impact: error.impact } : {}) });
+}
+
+module.exports = { deletionImpact, deleteBooking, saveBooking, saveExpense, deleteExpense, markInvoiceIssued, sendFinanceError, impactFor };

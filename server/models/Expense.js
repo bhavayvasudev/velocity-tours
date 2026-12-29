@@ -1,6 +1,10 @@
 const mongoose = require('mongoose');
 
 const ExpenseSchema = new mongoose.Schema({
+  // Missing provenance on legacy rows must be reviewed, never inferred from names/amounts.
+  source: { type: String, enum: ['booking-generated', 'independent', 'legacy'], default: 'legacy' },
+  amountBasis: { type: String, enum: ['direct', 'base-gst'] },
+  hasFinancialActivity: { type: Boolean, default: false },
   bookingId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Booking',
