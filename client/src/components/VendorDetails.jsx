@@ -1,4 +1,4 @@
-import { formatMoney } from '../lib/money';
+import { formatMoney, sumMoney, subtractMoney } from '../lib/money';
 import { useFinancialRefresh } from '../lib/useFinancialRefresh';
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -71,7 +71,7 @@ export default function VendorDetails() {
     const balanceById = new Map();
     let balance = 0;
     for (const bill of ascending) {
-      balance += (bill.amount || 0) - (bill.paidAmount || 0);
+      balance = sumMoney(balance, bill.amount, -(bill.paidAmount || 0));
       balanceById.set(bill._id, balance);
     }
     return bills.map((bill) => ({ ...bill, runningBalance: balanceById.get(bill._id) }));
@@ -89,6 +89,7 @@ export default function VendorDetails() {
         { key: "amount", header: "Invoice Amount", align: "right", currency: true },
         { key: "paymentMode", header: "Payment Mode", value: (b) => b.paymentMode || "" },
         { key: "bankName", header: "Bank Used", value: (b) => b.bankName || "" },
+        { key: "tdsAmount", header: "TDS Amount", align: "right", currency: true, value: (b) => b.tdsAmount || 0 },
         { key: "inputGst", header: "Input GST", align: "right", currency: true, value: (b) => b.inputGst || 0 },
         { key: "inputCgst", header: "Input CGST", align: "right", currency: true, value: (b) => b.inputCgst || 0 },
         { key: "inputSgst", header: "Input SGST", align: "right", currency: true, value: (b) => b.inputSgst || 0 },
@@ -105,9 +106,9 @@ export default function VendorDetails() {
   if (loadError && !vendor) return <LoadError backTo="/app/vendors" title="Vendor ledger unavailable" />;
   if (!vendor) return <BookingsLoader />;
 
-  const totalBilled = bills.reduce((s, b) => s + b.amount, 0);
-  const totalPaid = bills.reduce((s, b) => s + b.paidAmount, 0);
-  const totalPending = totalBilled - totalPaid;
+  const totalBilled = sumMoney(...bills.map((b) => b.amount));
+  const totalPaid = sumMoney(...bills.map((b) => b.paidAmount));
+  const totalPending = subtractMoney(totalBilled, totalPaid);
 
   return (
     <div className="app-page">

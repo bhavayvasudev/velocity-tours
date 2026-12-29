@@ -1,24 +1,13 @@
-// Every amount in this app (client payments, vendor bills) is stored GST
-// inclusive at a flat 18% (see Bookings.jsx / BookingDetails.jsx tax
-// breakdowns) — this just centralizes that same split for the GST and
-// Dashboard pages instead of re-deriving it a third time.
+import { toPaise } from './money.js';
+
+// Keep the existing 18% inclusive output-tax model, rounding only at the
+// final paise boundary. CGST + SGST always equals the invoice's total tax.
 export function taxComponents(inclusiveAmount) {
-  const amount = inclusiveAmount || 0;
-  const base = Math.round(amount / 1.18);
-  const totalTax = amount - base;
-  return { base, totalTax, cgst: totalTax / 2, sgst: totalTax / 2 };
-}
-
-// GSTR-3B is due on the 20th of the month following the tax period. Once
-// the 20th has passed, the next filing deadline rolls to next month's 20th.
-export function nextGstDueDate(from = new Date()) {
-  const due = new Date(from.getFullYear(), from.getMonth(), 20);
-  if (from.getDate() > 20) due.setMonth(due.getMonth() + 1);
-  return due;
-}
-
-export function daysUntilGstDue(from = new Date()) {
-  const due = nextGstDueDate(from);
-  const start = new Date(from.getFullYear(), from.getMonth(), from.getDate());
-  return Math.round((due - start) / 86400000);
+  const paise = toPaise(inclusiveAmount);
+  const sign = paise < 0 ? -1 : 1;
+  const absolute = BigInt(Math.abs(paise));
+  const basePaise = Number((absolute * 100n + 59n) / 118n) * sign;
+  const taxPaise = paise - basePaise;
+  const cgstPaise = Math.round(taxPaise / 2);
+  return { base: basePaise / 100, totalTax: taxPaise / 100, cgst: cgstPaise / 100, sgst: (taxPaise - cgstPaise) / 100 };
 }

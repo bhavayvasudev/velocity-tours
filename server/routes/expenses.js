@@ -8,7 +8,7 @@ const { verifyToken, adminOnly } = require("../middleware/authMiddleware");
 router.get("/", verifyToken, async (req, res) => {
   try {
     if (req.query.groupBy === 'booking') return res.json(await Expense.aggregate([
-      { $group: { _id: '$bookingId', totalVendorCost: { $sum: '$amount' } } },
+      { $group: { _id: '$bookingId', totalVendorCost: { $sum: '$amount' }, inputCgst: { $sum: '$inputCgst' }, inputSgst: { $sum: '$inputSgst' }, inputIgst: { $sum: '$inputIgst' }, inputGst: { $sum: '$inputGst' }, tdsAmount: { $sum: '$tdsAmount' } } },
     ]));
     const expenses = await Expense.find().lean();
     res.json(expenses);

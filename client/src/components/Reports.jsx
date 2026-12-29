@@ -1,4 +1,5 @@
-import { formatMoney } from '../lib/money';
+import { formatMoney, sumMoney } from '../lib/money';
+import { financialSummary } from '../lib/financialSummary';
 import { useFinancialRefresh } from '../lib/useFinancialRefresh';
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -171,8 +172,8 @@ export default function Reports() {
     if (filters.periodType === "monthly") return m === Number(filters.month) && y === Number(filters.year);
     if (filters.periodType === "yearly") {
       const fyStart = new Date(filters.year, 3, 1);
-      const fyEnd = new Date(Number(filters.year) + 1, 2, 31);
-      return d >= fyStart && d <= fyEnd;
+      const fyEnd = new Date(Number(filters.year) + 1, 3, 1);
+      return d >= fyStart && d < fyEnd;
     }
     if (filters.periodType === "quarterly") {
       const ranges = { Q1: [3, 5], Q2: [6, 8], Q3: [9, 11], Q4: [0, 2] };
@@ -223,7 +224,8 @@ export default function Reports() {
   const categoryExpense = useMemo(() => categoryExpenseBreakdown(filteredBookings, filteredExpenses), [filteredBookings, filteredExpenses]);
   const collectionsTrend = useMemo(() => monthlyCollectionsTrend(nonTimeBookings, { monthsBack: 12 }), [nonTimeBookings]);
   const collectionRate = useMemo(() => collectionRateDelta(nonTimeBookings), [nonTimeBookings]);
-  const gst = useMemo(() => gstCenterData(filteredBookings, filteredExpenses), [filteredBookings, filteredExpenses]);
+  const gstExpenses = useMemo(() => nonTimeExpenses.filter((expense) => inPeriod(expense.billDate || expense.date)), [nonTimeExpenses, inPeriod]);
+  const gst = useMemo(() => gstCenterData(filteredBookings, gstExpenses), [filteredBookings, gstExpenses]);
   const upcoming = useMemo(() => upcomingPayments(nonTimeBookings, nonTimeExpenses), [nonTimeBookings, nonTimeExpenses]);
 
   const insights = useMemo(() => {
@@ -238,8 +240,8 @@ export default function Reports() {
     return list;
   }, [comparison, categoryProfit, categoryExpense, topClients, topVendors, collectionRate]);
 
-  const moneyIn = useMemo(() => filteredBookings.reduce((sum, b) => sum + (b.clientPaidAmount || 0), 0), [filteredBookings]);
-  const moneyOut = useMemo(() => filteredExpenses.reduce((sum, e) => sum + (e.paidAmount || 0), 0), [filteredExpenses]);
+  const moneyIn = useMemo(() => sumMoney(...filteredBookings.map((b) => b.clientPaidAmount)), [filteredBookings]);
+  const moneyOut = useMemo(() => sumMoney(...filteredExpenses.map((e) => e.paidAmount)), [filteredExpenses]);
 
   const yearOptions = useMemo(() => {
     const y = now.getFullYear();
@@ -278,9 +280,10 @@ export default function Reports() {
     else setFilters((prev) => ({ ...prev, periodType: "monthly", year: timelineYear, month: idx }));
   };
 
-  const periodRevenue = useMemo(() => filteredBookings.reduce((sum, b) => sum + (b.totalClientPayment || 0), 0), [filteredBookings]);
-  const periodExpenses = useMemo(() => filteredExpenses.reduce((sum, e) => sum + (e.amount || 0), 0), [filteredExpenses]);
-  const periodProfit = periodRevenue - periodExpenses;
+  const periodSummary = useMemo(() => financialSummary(filteredBookings, filteredExpenses), [filteredBookings, filteredExpenses]);
+  const periodRevenue = periodSummary.revenue;
+  const periodExpenses = periodSummary.wholeAmount;
+  const periodProfit = periodSummary.accountingProfit;
 
   const slug = periodLabel.replace(/[^a-z0-9]+/gi, "_");
 
@@ -295,7 +298,7 @@ export default function Reports() {
       const cashRows = [...entries]
         .sort((a, b) => new Date(a.date) - new Date(b.date))
         .map((e) => {
-          balance += e.type === "received" ? e.amount : -e.amount;
+          balance = sumMoney(balance, e.type === "received" ? e.amount : -e.amount);
           return { ...e, runningBalance: balance };
         });
 
@@ -304,6 +307,7 @@ export default function Reports() {
         revenue: periodRevenue,
         expenseTotal: periodExpenses,
         profit: periodProfit,
+        financialSummary: periodSummary,
         categoryProfit,
         bookings: filteredBookings,
         expenses: filteredExpenses,
@@ -355,7 +359,7 @@ export default function Reports() {
           <div className="financial-summary">
             <KpiCard label="Monthly revenue" value={formatMoney(comparison.thisMonth.revenue)} deltaPct={comparison.revenueDeltaPct} sparkline={trendData.map((t) => t.revenue)} icon={TrendingUp} tone="blue" />
             <KpiCard label="Monthly expenses" value={formatMoney(comparison.thisMonth.expenses)} deltaPct={comparison.expensesDeltaPct} sparkline={trendData.map((t) => t.expenses)} icon={Receipt} tone="amber" />
-            <KpiCard label="Monthly profit" value={formatMoney(comparison.thisMonth.profit)} deltaPct={comparison.profitDeltaPct} sparkline={trendData.map((t) => t.profit)} icon={Wallet} tone={comparison.thisMonth.profit >= 0 ? "emerald" : "red"} />
+            <KpiCard label="Monthly profit" value={formatMoney(comparison.thisMonth.accountingProfit)} deltaPct={comparison.accountingProfitDeltaPct} sparkline={trendData.map((t) => t.accountingProfit)} icon={Wallet} tone={comparison.thisMonth.accountingProfit >= 0 ? "emerald" : "red"} />
             <KpiCard
               label="Outstanding Amount"
               value={formatMoney(outstandingNow)}
@@ -532,7 +536,7 @@ export default function Reports() {
       )}
 
       {!sessionError && activeTab === "gst" && (
-        <GstCenter gst={gst} gstDays={upcoming.gstDays} gstDueDate={upcoming.gstDueDate} periodLabel={periodLabel} />
+        <GstCenter gst={gst}   periodLabel={periodLabel} />
       )}
 
       {!sessionError && activeTab === "payments" && (
@@ -551,8 +555,8 @@ export default function Reports() {
             pendingCustomers={upcoming.pendingCustomers}
             pendingVendors={upcoming.pendingVendors}
             needsInvoice={upcoming.needsInvoice}
-            gstDays={upcoming.gstDays}
-            gstDueDate={upcoming.gstDueDate}
+
+
             onCustomerClick={(b) => navigate(`/app/bookings/${b._id}`)}
             onVendorClick={() => navigate("/app/expenses")}
             onInvoiceClick={(b) => navigate(`/app/bookings/${b._id}`)}

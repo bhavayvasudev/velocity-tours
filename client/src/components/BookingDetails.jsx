@@ -1,4 +1,10 @@
-import { formatMoney } from '../lib/money';
+import { formatMoney, sumMoney, subtractMoney } from '../lib/money';
+import { taxComponents } from '../lib/gst';
+import { financialSummary } from '../lib/financialSummary';
+import { useVendorHistory } from '../lib/useVendorHistory';
+import { expenseToForm, expenseTotals } from '../lib/expenseAmounts';
+import VendorAutocomplete from './VendorAutocomplete';
+import ExpenseAmountFields from './ExpenseAmountFields';
 import { useFinancialRefresh } from '../lib/useFinancialRefresh';
 import BookingDeletionDialog from "./BookingDeletionDialog";
 import { useNotice } from "./ui/NoticeProvider";
@@ -38,6 +44,7 @@ import { bookingAmountError } from '../lib/bookingAmount';
 const API_URL = `${BASE_API_URL}/api`;
 
 export default function BookingDetails() {
+  const vendorHistory = useVendorHistory();
   const refreshRevision = useFinancialRefresh();
   const navigate = useNavigate();
   const notify = useNotice();
@@ -56,11 +63,8 @@ export default function BookingDetails() {
   const [editBookingData, setEditBookingData] = useState({});
   const [savingBooking, setSavingBooking] = useState(false);
   const [bookingEditError, setBookingEditError] = useState('');
-  const [newExpenseData, setNewExpenseData] = useState({
-    vendorName: "",
-    amount: "",
-    paidAmount: ""
-  });
+  const [newExpenseData, setNewExpenseData] = useState(() => expenseToForm());
+  const [savingExpense, setSavingExpense] = useState(false);
   const [editExpenseData, setEditExpenseData] = useState({});
 
   /* ================= HELPERS ================= */
@@ -133,7 +137,7 @@ export default function BookingDetails() {
     }
     setBookingEditError('');
     setSavingBooking(true);
-    const fields = ['name', 'clientName', 'date', 'invoiceNumber', 'paymentMode', 'paymentDate', 'bankName', 'paymentReference', 'remarks'];
+    const fields = ['name', 'clientName', 'date', 'invoiceNumber', 'paymentMode', 'paymentDate', 'bankName', 'paymentReference', 'remarks', 'vendorName', 'vendorId'];
     const changes = Object.fromEntries(fields.filter((field) => editBookingData[field] !== undefined).map((field) => [field, editBookingData[field]]));
     try {
       const res = await apiFetch(`${API_URL}/bookings/${bookingId}`, {
@@ -150,6 +154,7 @@ export default function BookingDetails() {
         return;
       }
       const updated = await res.json();
+      vendorHistory.remember(updated.vendorName);
       setBooking(updated);
       setEditBookingData(updated);
       setIsEditingBooking(false);
@@ -159,38 +164,29 @@ export default function BookingDetails() {
     } finally { setSavingBooking(false); }
   };
 
-  const handleUpdateExpense = async (expenseId) => {
-    // 🛑 FIX 1: Sanitize Expense Payload too
-    const { _id, __v, ...cleanPayload } = editExpenseData;
-
-    const res = await apiFetch(`${API_URL}/expenses/${expenseId}`, {
-      method: "PUT",
-      headers: authHeaders({ "Content-Type": "application/json" }),
-      body: JSON.stringify(cleanPayload)
-    });
-    if (!res.ok) { const data = await res.json(); notify(data.message || "Cost could not be updated."); return; }
-    setEditingExpenseId(null);
-    fetchData();
+  const saveExpense = async (expenseId, values) => {
+    if (savingExpense) return;
+    setSavingExpense(true);
+    try {
+      const payload = { ...values, amountBasis: 'base-gst', ...expenseTotals(values), paidAmount: Number(values.paidAmount || 0) };
+      for (const field of ['inputCgst', 'inputSgst', 'inputIgst', 'tdsAmount']) payload[field] = Number(values[field] || 0);
+      for (const key of ['_id', '__v', 'legacyUnallocatedGst']) delete payload[key];
+      const res = await apiFetch(expenseId ? `${API_URL}/expenses/${expenseId}` : `${API_URL}/expenses/booking/${bookingId}`, {
+        method: expenseId ? 'PUT' : 'POST',
+        headers: authHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) { const data = await res.json(); notify(data.message || 'Cost could not be saved.'); return; }
+      vendorHistory.remember(values.vendorName);
+      setEditingExpenseId(null);
+      setShowExpenseForm(false);
+      setNewExpenseData(expenseToForm());
+      fetchData();
+    } catch { notify('Cost could not be saved. Check your connection and try again.'); }
+    finally { setSavingExpense(false); }
   };
-
-  const handleAddExpense = async (e) => {
-    e.preventDefault();
-    const res = await apiFetch(`${API_URL}/expenses/booking/${bookingId}`, {
-      method: "POST",
-      headers: authHeaders({ "Content-Type": "application/json" }),
-      body: JSON.stringify({
-        bookingId,
-        vendorName: newExpenseData.vendorName,
-        amount: Number(newExpenseData.amount),
-        paidAmount: Number(newExpenseData.paidAmount || 0),
-        date: new Date()
-      })
-    });
-    if (!res.ok) { const data = await res.json(); notify(data.message || "Cost could not be saved."); return; }
-    setShowExpenseForm(false);
-    setNewExpenseData({ vendorName: "", amount: "", paidAmount: "" });
-    fetchData();
-  };
+  const handleUpdateExpense = (expenseId) => saveExpense(expenseId, editExpenseData);
+  const handleAddExpense = (event) => { event.preventDefault(); return saveExpense(null, newExpenseData); };
 
   const handleDeleteExpense = async (expenseId) => {
     if (!window.confirm("Delete this expense?")) return;
@@ -209,28 +205,28 @@ export default function BookingDetails() {
   if (!booking) return <BookingsLoader />;
 
   // 1. Client Stats
-  const clientPending = booking.totalClientPayment - (booking.clientPaidAmount || 0);
+  const clientPending = subtractMoney(booking.totalClientPayment, booking.clientPaidAmount);
   const clientProgress = booking.totalClientPayment > 0
     ? ((booking.clientPaidAmount || 0) / booking.totalClientPayment) * 100
     : 0;
 
   // 2. Vendor Stats
-  const totalVendorCost = expenses.reduce((s, e) => s + e.amount, 0);
-  const totalVendorPaid = expenses.reduce((s, e) => s + (e.paidAmount || 0), 0);
-  const totalVendorPending = totalVendorCost - totalVendorPaid;
+  const totalVendorCost = sumMoney(...expenses.map((e) => e.amount));
+  const totalVendorPaid = sumMoney(...expenses.map((e) => e.paidAmount));
+  const totalVendorPending = subtractMoney(totalVendorCost, totalVendorPaid);
   const vendorProgress = totalVendorCost > 0
     ? (totalVendorPaid / totalVendorCost) * 100
     : 0;
 
   // 3. Profit & Tax (Inclusive 18% GST)
-  const netProfit = booking.totalClientPayment - totalVendorCost;
+  const netProfit = subtractMoney(booking.totalClientPayment, totalVendorCost);
   // Formula: Amount / 1.18 = Base Amount
-  const profitAfterTax = Math.round(netProfit / 1.18);
-  const totalTax = netProfit - profitAfterTax;
-
-  // Split 18% into 9% + 9%
-  const cgst = totalTax / 2;
-  const sgst = totalTax / 2;
+  const summary = financialSummary([booking], expenses);
+  const profitAfterTax = summary.accountingProfit;
+  const outputTax = taxComponents(booking.totalClientPayment);
+  const totalTax = subtractMoney(outputTax.totalTax, summary.inputGst);
+  const cgst = subtractMoney(outputTax.cgst, sumMoney(...expenses.map((e) => e.inputCgst)));
+  const sgst = subtractMoney(outputTax.sgst, sumMoney(...expenses.map((e) => e.inputSgst)));
 
   /* ================= RENDER ================= */
   return (
@@ -335,6 +331,9 @@ export default function BookingDetails() {
             </h3>
             {isEditingBooking ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <VendorAutocomplete label="Vendor (optional)" value={editBookingData.vendorName || ''}
+                  onChange={(vendorName) => setEditBookingData((current) => ({ ...current, vendorName, vendorId: '' }))}
+                  onSelect={(entry) => setEditBookingData((current) => ({ ...current, vendorId: entry?.id || '' }))} />
                 <TextInput
                   label="Invoice Number"
                   value={editBookingData.invoiceNumber || ""}
@@ -404,29 +403,29 @@ export default function BookingDetails() {
 
             <div className="profit-tax-layout grid grid-cols-2 gap-6 items-center">
               <div>
-                <p className="text-slate-400 text-sm">Net Profit (Gross)</p>
+                <p className="text-slate-400 text-sm">Whole amount margin</p>
                 <p className={`text-2xl font-semibold tabular-nums mt-2 ${netProfit >= 0 ? "text-emerald-600" : "text-red-500"}`}>
                   {formatMoney(netProfit)}
                 </p>
-                <p className="text-xs text-slate-400 mt-1">Inclusive of 18% GST</p>
+                <p className="text-xs text-slate-400 mt-1">Booking value less vendor whole amounts</p>
               </div>
 
               <div className="tax-breakdown space-y-3 border-l border-[var(--color-border-subtle)] pl-5">
                  <div className="flex justify-between items-center pb-2 border-b border-slate-200 dark:border-slate-700">
-                    <span className="text-sm text-slate-500">Profit After Tax</span>
+                    <span className="text-sm text-slate-500">Profit excluding GST & TDS</span>
                     <span className="font-bold text-blue-600 dark:text-blue-400 text-lg">{formatMoney(profitAfterTax)}</span>
                  </div>
                  <div className="space-y-1 pt-1">
                    <div className="flex justify-between items-center text-xs text-slate-400">
-                      <span>CGST (9%)</span>
+                      <span>Net CGST</span>
                       <span>{formatMoney(cgst)}</span>
                    </div>
                    <div className="flex justify-between items-center text-xs text-slate-400">
-                      <span>SGST (9%)</span>
+                      <span>Net SGST</span>
                       <span>{formatMoney(sgst)}</span>
                    </div>
                    <div className="flex justify-between items-center text-xs font-bold text-slate-500 pt-1 border-t border-slate-200 dark:border-slate-700 mt-1">
-                      <span>Total Tax Paid</span>
+                      <span>Net GST position</span>
                       <span>{formatMoney(totalTax)}</span>
                    </div>
                  </div>
@@ -482,21 +481,12 @@ export default function BookingDetails() {
                     <div className="flex-1 min-w-0">
                       {editingExpenseId === expense._id ? (
                          <div className="space-y-2">
-                            <TextInput label="Vendor Name"
-                              className="w-full"
-                              aria-label="Vendor name" placeholder="Vendor Name"
-                              value={editExpenseData.vendorName}
-                              onChange={(e) => setEditExpenseData({...editExpenseData, vendorName: e.target.value})}
-                            />
+                            <VendorAutocomplete label="Vendor Name" value={editExpenseData.vendorName}
+                              onChange={(vendorName) => setEditExpenseData((current) => ({ ...current, vendorName, vendorId: '' }))}
+                              onSelect={(entry) => setEditExpenseData((current) => ({ ...current, vendorId: entry?.id || '' }))} />
+                            <ExpenseAmountFields values={editExpenseData} onChange={setEditExpenseData} />
                             <div className="flex gap-2">
-                              <TextInput label={expense.amountBasis === 'base-gst' || expense.baseAmount > 0 ? 'Base amount (GST added separately)' : 'Expense Cost'}
-                                type="number"
-                                className="w-full"
-                                aria-label="Expense cost" placeholder="Cost"
-                                value={expense.amountBasis === 'base-gst' || expense.baseAmount > 0 ? editExpenseData.baseAmount : editExpenseData.amount}
-                                onChange={(e) => setEditExpenseData({...editExpenseData, [expense.amountBasis === 'base-gst' || expense.baseAmount > 0 ? 'baseAmount' : 'amount']: Number(e.target.value)})}
-                              />
-                              <button aria-label="Save expense" onClick={() => handleUpdateExpense(expense._id)} className="bg-emerald-100 text-emerald-700 p-2 rounded-lg transition-colors hover:bg-emerald-200"><Save size={14}/></button>
+                              <button disabled={savingExpense} aria-label="Save expense" onClick={() => handleUpdateExpense(expense._id)} className="bg-emerald-100 text-emerald-700 p-2 rounded-lg transition-colors hover:bg-emerald-200"><Save size={14}/></button>
                               <button aria-label="Cancel expense edit" onClick={() => setEditingExpenseId(null)} className="bg-red-100 text-red-700 p-2 rounded-lg transition-colors hover:bg-red-200"><X size={14}/></button>
                             </div>
                          </div>
@@ -513,7 +503,7 @@ export default function BookingDetails() {
 
                     {!editingExpenseId && (
                       <div className="flex flex-col gap-1 shrink-0">
-                         <button aria-label="Edit expense" onClick={() => { setEditingExpenseId(expense._id); setEditExpenseData(expense); }} className="p-1 rounded-md text-slate-400 hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-slate-700 transition-colors">
+                         <button aria-label="Edit expense" onClick={() => { setEditingExpenseId(expense._id); setEditExpenseData(expenseToForm(expense)); }} className="p-1 rounded-md text-slate-400 hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-slate-700 transition-colors">
                            <Edit2 size={12} />
                          </button>
                          <button aria-label="Delete expense" onClick={() => handleDeleteExpense(expense._id)} className="p-1 rounded-md text-slate-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-slate-700 transition-colors">
@@ -537,34 +527,15 @@ export default function BookingDetails() {
         description="Unpaid costs added here belong to this booking and are removed with it. Recorded payments require cancellation or reversal."
       >
         <form onSubmit={handleAddExpense} className="space-y-3">
-          <TextInput
-            label="Vendor / Type"
-            required
-            placeholder="e.g. Indigo Flight, Taj Hotel, Visa Fee"
-            hint='Tip: Use keywords like "Flight", "Hotel", "Visa" for auto-icons.'
+          <VendorAutocomplete label="Vendor / Type" required placeholder="e.g. RIYA, TBO, Taj Hotel"
             value={newExpenseData.vendorName}
-            onChange={(e) => setNewExpenseData({...newExpenseData, vendorName: e.target.value})}
-          />
+            onChange={(vendorName) => setNewExpenseData((current) => ({ ...current, vendorName, vendorId: '' }))}
+            onSelect={(entry) => setNewExpenseData((current) => ({ ...current, vendorId: entry?.id || '' }))} />
+          <ExpenseAmountFields values={newExpenseData} onChange={setNewExpenseData} />
+          <TextInput label="Paid So Far" type="number" step="0.01" min="0" value={newExpenseData.paidAmount}
+            onChange={(event) => setNewExpenseData({ ...newExpenseData, paidAmount: event.target.value })} />
 
-          <div className="grid grid-cols-2 gap-3">
-            <TextInput
-              label="Total Cost"
-              required
-              type="number"
-              placeholder="₹"
-              value={newExpenseData.amount}
-              onChange={(e) => setNewExpenseData({...newExpenseData, amount: e.target.value})}
-            />
-            <TextInput
-              label="Paid So Far"
-              type="number"
-              placeholder="₹"
-              value={newExpenseData.paidAmount}
-              onChange={(e) => setNewExpenseData({...newExpenseData, paidAmount: e.target.value})}
-            />
-          </div>
-
-          <Button fullWidth type="submit">Add Expense</Button>
+          <Button fullWidth loading={savingExpense} type="submit">Add Expense</Button>
         </form>
       </Dialog>
     </div>

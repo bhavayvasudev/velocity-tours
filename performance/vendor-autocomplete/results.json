@@ -1,0 +1,14 @@
+{
+  "checks": [
+    "Registered vendors appear on focus.",
+    "Paise preview and persistence agree; typing and failed saves do not remember names.",
+    "Reload persistence, filtering, arrow keys, Enter, Escape and existing vendor IDs work.",
+    "Removing a suggestion persists without deleting a registered vendor.",
+    "Create and Edit Booking save optional vendor names and preserve registered relationships.",
+    "Edit Vendor Expense pre-fills all components, saves GST/TDS changes and resets new forms.",
+    "Create Vendor Expense calculates the whole amount and remembers a new payee only after saving.",
+    "Both GST return deadlines render and per-return filing status persists after reload.",
+    "Light, dark and mobile rendering captured; unauthenticated suggestions are hidden."
+  ],
+  "pageErrors": []
+}

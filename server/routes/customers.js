@@ -1,6 +1,7 @@
 const router = require("express").Router();
 const Booking = require("../models/Booking");
 const { verifyToken } = require("../middleware/authMiddleware");
+const { sumMoney } = require('../services/money');
 
 // Customers have no dedicated model — clientName lives directly on Booking,
 // the same way vendorName worked before the Vendor model existed. Nobody
@@ -29,9 +30,9 @@ router.get("/", verifyToken, async (req, res) => {
     const result = totals.map((t) => ({
       name: t._id,
       bookingCount: t.bookingCount,
-      totalBilled: t.totalBilled || 0,
-      totalPaid: t.totalPaid || 0,
-      totalPending: (t.totalBilled || 0) - (t.totalPaid || 0),
+      totalBilled: sumMoney(t.totalBilled),
+      totalPaid: sumMoney(t.totalPaid),
+      totalPending: sumMoney(t.totalBilled, -(t.totalPaid || 0)),
       lastActivity: t.lastActivity || null,
     }));
 
@@ -50,11 +51,11 @@ router.get("/:name", verifyToken, async (req, res) => {
     const bookings = await Booking.find({ clientName: name }).sort({ date: 1 }).lean();
     if (bookings.length === 0) return res.status(404).json({ message: "Customer not found" });
 
-    const totalBilled = bookings.reduce((s, b) => s + (b.totalClientPayment || 0), 0);
-    const totalPaid = bookings.reduce((s, b) => s + (b.clientPaidAmount || 0), 0);
+    const totalBilled = sumMoney(...bookings.map((b) => b.totalClientPayment));
+    const totalPaid = sumMoney(...bookings.map((b) => b.clientPaidAmount));
 
     res.json({
-      customer: { name, totalBilled, totalPaid, totalPending: totalBilled - totalPaid, bookingCount: bookings.length },
+      customer: { name, totalBilled, totalPaid, totalPending: sumMoney(totalBilled, -totalPaid), bookingCount: bookings.length },
       bookings,
     });
   } catch (err) {

@@ -11,7 +11,7 @@ import { exportWorkbook } from "./excelExport";
 // summary, a P&L summary, and per-party/cash ledgers.
 export async function exportMonthlyWorkbook(
   filename,
-  { periodLabel, revenue, expenseTotal, profit, categoryProfit, bookings, expenses, gst, customers, vendors, cashRows }
+  { periodLabel, revenue, expenseTotal, profit, financialSummary, categoryProfit, bookings, expenses, gst, customers, vendors, cashRows }
 ) {
   await exportWorkbook(filename, [
     {
@@ -22,9 +22,12 @@ export async function exportMonthlyWorkbook(
         { key: "value", header: "Amount", align: "right", currency: true },
       ],
       rows: [
-        { metric: "Revenue", value: revenue },
-        { metric: "Expenses", value: expenseTotal },
-        { metric: "Net Profit", value: profit },
+        { metric: "Revenue (GST inclusive)", value: revenue },
+        { metric: "Vendor whole amounts (GST + TDS included)", value: expenseTotal },
+        { metric: "Revenue excluding output GST", value: financialSummary.netRevenue },
+        { metric: "Expenses excluding input GST and TDS", value: financialSummary.accountingExpenses },
+        { metric: "Profit excluding GST and TDS", value: profit },
+        { metric: "TDS separately recorded", value: financialSummary.tds },
         { metric: "Output GST", value: gst.output },
         { metric: "Input GST", value: gst.input },
         { metric: "Net GST Payable", value: gst.payable },
@@ -73,6 +76,7 @@ export async function exportMonthlyWorkbook(
         { key: "inputCgst", header: "Input CGST", align: "right", currency: true, value: (e) => e.inputCgst || 0 },
         { key: "inputSgst", header: "Input SGST", align: "right", currency: true, value: (e) => e.inputSgst || 0 },
         { key: "inputIgst", header: "Input IGST", align: "right", currency: true, value: (e) => e.inputIgst || 0 },
+        { key: "tdsAmount", header: "TDS Amount", align: "right", currency: true, value: (e) => e.tdsAmount || 0 },
         { key: "inputGst", header: "Total GST", align: "right", currency: true, value: (e) => e.inputGst || 0 },
         { key: "amount", header: "Total Expense", align: "right", currency: true },
         { key: "paymentMode", header: "Payment Mode", value: (e) => e.paymentMode || "" },
@@ -83,7 +87,7 @@ export async function exportMonthlyWorkbook(
         { key: "notes", header: "Remarks", value: (e) => e.notes || "" },
       ],
       rows: expenses,
-      totalsColumns: ["baseAmount", "inputCgst", "inputSgst", "inputIgst", "inputGst", "amount", "paidAmount", "pending"],
+      totalsColumns: ["baseAmount", "inputCgst", "inputSgst", "inputIgst", "tdsAmount", "inputGst", "amount", "paidAmount", "pending"],
     },
     {
       sheetName: "GST Summary",

@@ -1,4 +1,4 @@
-import { formatMoney } from '../lib/money';
+import { formatMoney, sumMoney, validMoney } from '../lib/money';
 import { useFinancialRefresh } from '../lib/useFinancialRefresh';
 import { useNotice } from "./ui/NoticeProvider";
 import { useEffect, useMemo, useState } from "react";
@@ -29,7 +29,7 @@ const API_URL = `${BASE_API_URL}/api`;
 
 const recordSchema = z.object({
   bookingId: z.string().min(1, "Pick a booking"),
-  amount: z.coerce.number().positive("Enter a valid amount"),
+  amount: z.coerce.number().positive("Enter a valid amount").refine(validMoney, 'Use at most 2 decimal places.'),
 });
 
 export default function Payments() {
@@ -115,7 +115,7 @@ export default function Payments() {
   const onRecordPayment = async (values) => {
     const booking = bookings.find((b) => b._id === values.bookingId);
     if (!booking) return;
-    const newPaid = Math.min((booking.clientPaidAmount || 0) + Number(values.amount), booking.totalClientPayment);
+    const newPaid = Math.min(sumMoney(booking.clientPaidAmount, values.amount), booking.totalClientPayment);
     try {
       const res = await apiFetch(`${API_URL}/bookings/${booking._id}`, {
         method: "PUT",

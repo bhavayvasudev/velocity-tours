@@ -70,6 +70,7 @@ function createApp({ config = loadAuthConfig(), store, provider, userModel = Use
     app.use("/api/vendors", require("./routes/vendors"));
     app.use("/api/customers", require("./routes/customers"));
     app.use("/api/cash", require("./routes/cash"));
+    app.use("/api/gst", require("./routes/gst"));
   }
   app.use((req, res) => res.status(404).json({ message: "Route not found." }));
   app.use((error, req, res, next) => {

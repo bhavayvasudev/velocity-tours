@@ -3,12 +3,14 @@ const Vendor = require("../models/Vendor");
 const Expense = require("../models/Expense");
 const Booking = require("../models/Booking");
 const { verifyToken, adminOnly } = require("../middleware/authMiddleware");
+const { sumMoney } = require('../services/money');
 
 // ==========================================
 // 1. GET ALL VENDORS (with aggregated bill totals across every booking)
 // ==========================================
 router.get("/", verifyToken, async (req, res) => {
   try {
+    if (req.query.directory === '1') return res.json(await Vendor.find().select('name').sort({ name: 1 }).lean());
     const [vendors, totals] = await Promise.all([Vendor.find().sort({ name: 1 }).lean(), Expense.aggregate([
       { $match: { vendorId: { $ne: null } } },
       {
@@ -25,8 +27,8 @@ router.get("/", verifyToken, async (req, res) => {
 
     const result = vendors.map((v) => {
       const t = totalsByVendor.get(String(v._id));
-      const totalBilled = t?.totalBilled || 0;
-      const totalPaid = t?.totalPaid || 0;
+      const totalBilled = sumMoney(t?.totalBilled);
+      const totalPaid = sumMoney(t?.totalPaid);
       return {
         _id: v._id,
         name: v.name,
@@ -34,7 +36,7 @@ router.get("/", verifyToken, async (req, res) => {
         billCount: t?.billCount || 0,
         totalBilled,
         totalPaid,
-        totalPending: totalBilled - totalPaid,
+        totalPending: sumMoney(totalBilled, -totalPaid),
         lastActivity: t?.lastActivity || null,
       };
     });
@@ -74,10 +76,13 @@ router.get("/:id", verifyToken, async (req, res) => {
 // ==========================================
 router.post("/", verifyToken, async (req, res) => {
   try {
-    const existing = await Vendor.findOne({ name: req.body.name });
+    const name = typeof req.body.name === 'string' ? req.body.name.trim().replace(/\s+/g, ' ') : '';
+    if (!name || name.length > 200) return res.status(400).json({ message: 'Enter a vendor name of up to 200 characters.' });
+    const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const existing = await Vendor.findOne({ name: new RegExp(`^${escaped}$`, 'i') });
     if (existing) return res.status(400).json({ message: "A vendor with this name already exists" });
 
-    const vendor = await Vendor.create({ name: req.body.name, notes: req.body.notes || "" });
+    const vendor = await Vendor.create({ name, notes: req.body.notes || "" });
     res.status(201).json(vendor);
   } catch (err) {
     res.status(400).json({ message: err.message });
@@ -89,10 +94,14 @@ router.post("/", verifyToken, async (req, res) => {
 // ==========================================
 router.put("/:id", verifyToken, async (req, res) => {
   try {
+    const name = typeof req.body.name === 'string' ? req.body.name.trim().replace(/\s+/g, ' ') : '';
+    if (!name || name.length > 200) return res.status(400).json({ message: 'Enter a vendor name of up to 200 characters.' });
+    const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    if (await Vendor.exists({ _id: { $ne: req.params.id }, name: new RegExp(`^${escaped}$`, 'i') })) return res.status(400).json({ message: 'A vendor with this name already exists.' });
     const vendor = await Vendor.findByIdAndUpdate(
       req.params.id,
-      { name: req.body.name, notes: req.body.notes },
-      { new: true, runValidators: true }
+      { name, normalizedName: name.toLowerCase(), notes: req.body.notes },
+      { returnDocument: 'after', runValidators: true }
     );
     res.json(vendor);
   } catch (err) {

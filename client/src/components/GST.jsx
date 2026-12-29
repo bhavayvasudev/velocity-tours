@@ -1,4 +1,5 @@
-import { formatMoney } from '../lib/money';
+import { formatMoney, sumMoney, subtractMoney } from '../lib/money';
+import GstFilings from './GstFilings';
 import { useFinancialRefresh } from '../lib/useFinancialRefresh';
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Download, TrendingUp, TrendingDown, Scale, Info } from "lucide-react";
@@ -59,8 +60,8 @@ export default function GST() {
     if (filterType === "monthly") return m === Number(selectedMonth) && y === Number(selectedYear);
     if (filterType === "yearly") {
       const fyStart = new Date(selectedYear, 3, 1);
-      const fyEnd = new Date(Number(selectedYear) + 1, 2, 31);
-      return d >= fyStart && d <= fyEnd;
+      const fyEnd = new Date(Number(selectedYear) + 1, 3, 1);
+      return d >= fyStart && d < fyEnd;
     }
     if (filterType === "quarterly") {
       const ranges = { Q1: [3, 5], Q2: [6, 8], Q3: [9, 11], Q4: [0, 2] };
@@ -80,9 +81,9 @@ export default function GST() {
     [filteredBookings]
   );
 
-  const outputGst = invoiceRows.reduce((sum, r) => sum + r.tax.totalTax, 0);
-  const outputCgst = invoiceRows.reduce((sum, r) => sum + r.tax.cgst, 0);
-  const outputSgst = invoiceRows.reduce((sum, r) => sum + r.tax.sgst, 0);
+  const outputGst = sumMoney(...invoiceRows.map((r) => r.tax.totalTax));
+  const outputCgst = sumMoney(...invoiceRows.map((r) => r.tax.cgst));
+  const outputSgst = sumMoney(...invoiceRows.map((r) => r.tax.sgst));
 
   // --- INPUT GST — recorded directly on each vendor bill, not derived. ---
   const filteredExpenses = useMemo(
@@ -90,13 +91,13 @@ export default function GST() {
     [expenses, inPeriod]
   );
 
-  const inputGst = filteredExpenses.reduce((sum, e) => sum + (e.inputGst || 0), 0);
-  const inputCgst = filteredExpenses.reduce((sum, e) => sum + (e.inputCgst || 0), 0);
-  const inputSgst = filteredExpenses.reduce((sum, e) => sum + (e.inputSgst || 0), 0);
-  const inputIgst = filteredExpenses.reduce((sum, e) => sum + (e.inputIgst || 0), 0);
+  const inputGst = sumMoney(...filteredExpenses.map((e) => e.inputGst));
+  const inputCgst = sumMoney(...filteredExpenses.map((e) => e.inputCgst));
+  const inputSgst = sumMoney(...filteredExpenses.map((e) => e.inputSgst));
+  const inputIgst = sumMoney(...filteredExpenses.map((e) => e.inputIgst));
 
   // --- NET POSITION ---
-  const netGst = outputGst - inputGst;
+  const netGst = subtractMoney(outputGst, inputGst);
   const gstPayable = Math.max(netGst, 0);
   const gstCredit = Math.max(-netGst, 0);
 
@@ -186,6 +187,7 @@ export default function GST() {
     <div className="app-page">
       <PageHeader title="GST" subtitle="Output tax, input credit and the records behind them."
         actions={<Button variant="outline" icon={Download} requiresData onPress={handleExport}>Export GST Summary</Button>} />
+      <GstFilings />
       <FilterBar label="Period:">
         <Select
           ariaLabel="Reporting period" value={filterType}

@@ -7,6 +7,8 @@ const Booking = require('../models/Booking');
 const Expense = require('../models/Expense');
 const Vendor = require('../models/Vendor');
 const CashEntry = require('../models/CashEntry');
+const GstSettings = require('../models/GstSettings');
+const GstFiling = require('../models/GstFiling');
 const finance = require('../services/bookingFinance');
 const { reconcile } = require('../services/bookingReconciliation');
 let repl, server, request;
@@ -15,7 +17,9 @@ before(async () => {
   // Isolated disposable replica set only; never use MONGO_URI or production data.
   repl = await MongoMemoryReplSet.create({ replSet: { count: 1, storageEngine: 'wiredTiger' }, instanceOpts: [{ args: ['--setParameter', 'enableTestCommands=1'] }] });
   await mongoose.connect(repl.getUri(), { dbName: 'booking_finance_test', autoIndex: false });
-  await Promise.all([Booking.createCollection(), Expense.createCollection(), Vendor.createCollection(), CashEntry.createCollection()]);
+  await Promise.all([Booking.createCollection(), Expense.createCollection(), Vendor.createCollection(), CashEntry.createCollection(), GstSettings.createCollection(), GstFiling.createCollection()]);
+  await GstFiling.createIndexes();
+  await Vendor.createIndexes();
   const app = express();
   app.use(express.json());
   // Route fixture supplies an authenticated user; production auth is untouched.
@@ -24,6 +28,8 @@ before(async () => {
   app.use('/expenses', require('../routes/expenses'));
   app.use('/vendors', require('../routes/vendors'));
   app.use('/customers', require('../routes/customers'));
+  app.use('/gst', require('../routes/gst'));
+  app.use('/cash', require('../routes/cash'));
   server = app.listen(0, '127.0.0.1');
   await new Promise((resolve) => server.once('listening', resolve));
   request = async (path, method = 'GET', body) => {
@@ -38,7 +44,7 @@ after(async () => {
   await repl?.stop();
 });
 beforeEach(async () => {
-  await Promise.all([Booking.deleteMany({}), Expense.deleteMany({}), Vendor.deleteMany({}), CashEntry.deleteMany({})]);
+  await Promise.all([Booking.deleteMany({}), Expense.deleteMany({}), Vendor.deleteMany({}), CashEntry.deleteMany({}), GstSettings.deleteMany({}), GstFiling.deleteMany({})]);
 });
 const booking = (data = {}) => finance.saveBooking(null, { name: 'Hotel booking', clientName: 'Customer', totalClientPayment: 11800, date: '2026-12-15', ...data });
 const cost = (b, data = {}) => finance.saveExpense(null, { bookingId: b._id, vendorName: 'Shared Vendor', amount: 5900, date: '2026-12-15', ...data }, 'booking-generated');
@@ -133,7 +139,7 @@ test('decimal booking edits persist and recalculate GST, dashboard, reports and 
   const { taxComponents } = await import('../../client/src/lib/gst.js');
   const trend = buildTrendData((await request('/bookings')).data, (await request('/expenses')).data);
   assert.equal(trend[0].profit, overview.data.trend[0].profit);
-  assert.equal(taxComponents(refreshed.totalClientPayment).totalTax, 3599.75); // Existing whole-rupee base rounding.
+  assert.equal(taxComponents(refreshed.totalClientPayment).totalTax, 3600.11); // Round only the final tax split to paise.
   assert.equal((await request('/customers')).data[0].totalPending, 22420.50);
   assert.equal((await request('/vendors')).data[0].totalPending, 5776.75);
   const fullyPaid = await request(`/bookings/${b._id}`, 'PUT', { totalClientPayment: 1180.25 });
@@ -207,7 +213,7 @@ test('booking pagination filters, sorts and exports the complete selection; grou
   assert.equal(literal.data.total, 1);
   assert.equal(literal.data.items[0].name, 'Flight [A]');
   const costs = await request('/expenses?groupBy=booking');
-  assert.deepEqual(costs.data, [{ _id: String(first._id), totalVendorCost: 300 }]);
+  assert.deepEqual(costs.data, [{ _id: String(first._id), totalVendorCost: 300, inputCgst: 0, inputSgst: 0, inputIgst: 0, inputGst: 0, tdsAmount: 0 }]);
   for (const query of ['page=0', 'page=1.5', 'limit=1001', 'sort=unknown', 'direction=up', 'from=bad', 'from=2027-01-01&to=2026-01-01', 'search=%5B']) {
     const response = await request('/bookings?' + query);
     if (query === 'search=%5B') assert.equal(response.status, 200, 'search punctuation is literal');
@@ -401,4 +407,138 @@ test('standalone MongoDB rejects financial mutation without partial writes', asy
     await standalone.stop();
     await mongoose.connect(repl.getUri(), { dbName: 'booking_finance_test', autoIndex: false });
   }
+});
+
+
+test('itemized expenses persist paise, add TDS and derive GST through create, edit, deletion and financial reports', async () => {
+  const b = await booking({ totalClientPayment: 23600.75 });
+  const created = await request(`/expenses/booking/${b._id}`, 'POST', { vendorName: '  RIYA  ', baseAmount: 10000.10, inputCgst: 900.20, inputSgst: 900.30, inputIgst: 0, tdsAmount: 200.40, amount: 1, inputGst: 1 });
+  assert.equal(created.status, 201);
+  const e = created.data;
+  assert.equal(e.amount, 12001);
+  assert.equal(e.inputGst, 1800.50);
+  assert.equal(e.tdsAmount, 200.40);
+  assert.equal(e.vendorName, 'RIYA');
+  const persisted = await Expense.findById(e._id).lean();
+  assert.equal(persisted.baseAmount, 10000.10);
+  const overview = (await request('/bookings/overview')).data;
+  const { financialSummary } = await import('../../client/src/lib/financialSummary.js');
+  const { buildTrendData } = await import('../../client/src/lib/analytics.js');
+  const { gstCenterData } = await import('../../client/src/lib/reportInsights.js');
+  const bookings = (await request('/bookings')).data;
+  const expenses = (await request('/expenses')).data;
+  assert.equal(overview.trend[0].accountingProfit, financialSummary(bookings, expenses).accountingProfit);
+  assert.equal(overview.trend[0].accountingProfit, buildTrendData(bookings, expenses)[0].accountingProfit);
+  assert.equal((await request('/vendors')).data[0].totalBilled, 12001);
+  assert.equal(gstCenterData(bookings, expenses).input, 1800.50);
+  const edited = await request(`/expenses/${e._id}`, 'PUT', { baseAmount: 10000.10, inputCgst: 0, inputSgst: 0, inputIgst: 1800.60, tdsAmount: 200.40 });
+  assert.equal(edited.data.amount, 12001.10);
+  assert.equal(edited.data.inputGst, 1800.60);
+  assert.equal(await Expense.countDocuments(), 1);
+  assert.equal((await request(`/expenses/${e._id}`, 'DELETE')).status, 200);
+  assert.equal(gstCenterData(bookings, (await request('/expenses')).data).input, 0);
+  const zeroTax = await cost(b, { baseAmount: 0.10, inputCgst: 0, inputSgst: 0, inputIgst: 0, tdsAmount: 0.20 });
+  assert.equal(zeroTax.amount, 0.30);
+  assert.equal(zeroTax.inputGst, 0);
+  await remove(b);
+  assert.equal(await Expense.countDocuments(), 0);
+});
+
+test('invalid or overprecise expense amounts fail atomically, including optional tax and TDS fields', async () => {
+  const b = await booking();
+  const e = await cost(b, { baseAmount: 100, inputIgst: 18, tdsAmount: 2 });
+  const beforeExpense = json(await Expense.findById(e._id));
+  const beforeBooking = json(await Booking.findById(b._id));
+  for (const field of ['baseAmount', 'inputCgst', 'inputSgst', 'inputIgst', 'tdsAmount', 'paidAmount']) {
+    for (const value of [-1, '1.005', null, true, '', '1e2', 1000000000000]) {
+      const result = await request(`/expenses/${e._id}`, 'PUT', { [field]: value });
+      assert.equal(result.status, 400, `${field}: ${value}`);
+      assert.deepEqual(json(await Expense.findById(e._id)), beforeExpense);
+      assert.deepEqual(json(await Booking.findById(b._id)), beforeBooking);
+    }
+  }
+  assert.equal((await request(`/expenses/${e._id}`, 'PUT', { paidAmount: 120.01 })).data.code, 'OVERPAYMENT');
+});
+
+test('registered vendor autocomplete IDs survive booking and expense saves without duplicate directory records', async () => {
+  const vendor = await Vendor.create({ name: 'RIYA' });
+  const b = await booking({ vendorName: 'riya', vendorId: String(vendor._id) });
+  assert.equal(String(b.vendorId), String(vendor._id));
+  assert.equal(b.vendorName, 'RIYA');
+  const directory = await request('/vendors?directory=1');
+  assert.deepEqual(Object.keys(directory.data[0]).sort(), ['_id', 'name']);
+  const e = await cost(b, { vendorName: ' riya ', vendorId: String(vendor._id), baseAmount: 10.25 });
+  assert.equal(String(e.vendorId), String(vendor._id));
+  await cost(b, { vendorName: 'Riya', baseAmount: 0.25 });
+  assert.equal(await Vendor.countDocuments(), 1);
+  await assert.rejects(cost(b, { vendorName: 'Different', vendorId: String(vendor._id) }), { code: 'VENDOR_CHANGED' });
+  const duplicate = await request('/vendors', 'POST', { name: '  riya ' });
+  assert.equal(duplicate.status, 400);
+  const unknownBooking = await booking({ vendorName: 'New payee' });
+  assert.equal(unknownBooking.vendorName, 'New payee');
+  assert.equal(await Vendor.countDocuments(), 1, 'Optional booking vendor does not auto-register a payee');
+  await finance.saveBooking(b._id, { vendorName: '' });
+  assert.equal((await Booking.findById(b._id)).vendorId, undefined);
+});
+
+test('legacy bills retain direct totals, and unallocated legacy GST cannot be silently erased during itemization', async () => {
+  const b = await booking();
+  const legacy = await Expense.create({ bookingId: b._id, vendorName: 'Old payee', amount: 118.25, inputGst: 18.25 });
+  const edited = await finance.saveExpense(legacy._id, { amount: 120.25 });
+  assert.equal(edited.amount, 120.25);
+  assert.equal(edited.inputGst, 18.25);
+  await assert.rejects(finance.saveExpense(legacy._id, { baseAmount: 102, inputCgst: 0, inputSgst: 0, inputIgst: 0, tdsAmount: 0 }), { code: 'GST_BREAKDOWN_REQUIRED' });
+  const itemized = await finance.saveExpense(legacy._id, { baseAmount: 102, inputCgst: 0, inputSgst: 0, inputIgst: 18.25, tdsAmount: 0.25 });
+  assert.equal(itemized.amount, 120.50);
+  assert.equal(itemized.inputGst, 18.25);
+});
+
+test('GST settings, deadline overrides and filing confirmations persist independently and never touch financial records', async () => {
+  const initial = await request('/gst/filings');
+  assert.equal(initial.status, 200);
+  assert.equal(initial.data.settings.stateCode, '07');
+  const config = { frequency: 'quarterly', stateCode: '07', startPeriod: '2026-10', overrides: { 'GSTR-1:2026-10-Q': '2027-01-30' } };
+  assert.equal((await request('/gst/settings', 'PUT', config)).status, 200);
+  const row = (await request('/gst/filings')).data.filings.find((entry) => entry.key === 'GSTR-1:2026-10-Q');
+  assert.equal(row.dueDate, '2027-01-30');
+  const responses = await Promise.all(Array.from({ length: 4 }, () => request('/gst/filings/GSTR-1/2026-10-Q', 'PUT', { filed: true })));
+  for (const response of responses) assert.equal(response.status, 200);
+  assert.equal(await GstFiling.countDocuments(), 1);
+  const marked = (await request('/gst/filings')).data.filings;
+  assert.equal(marked.find((entry) => entry.key === row.key).status, 'filed');
+  assert.equal(marked.find((entry) => entry.key === 'GSTR-3B:2026-10-Q').filedAt, null);
+  assert.equal((await request('/gst/filings/GSTR-1/2026-10-Q', 'PUT', { filed: false })).status, 200);
+  assert.equal(await GstFiling.countDocuments(), 0);
+  assert.equal((await request('/gst/filings/GSTR-9/2026-10-Q', 'PUT', { filed: true })).status, 400);
+  assert.equal((await request('/gst/settings', 'PUT', { ...config, stateCode: 'invalid' })).status, 400);
+  assert.equal(await Expense.countDocuments(), 0);
+  assert.equal(await Booking.countDocuments(), 0);
+});
+
+test('cash entry creation and editing preserve paise and reject overprecision', async () => {
+  const created = await request('/cash', 'POST', { type: 'received', amount: '0.25' });
+  assert.equal(created.status, 201);
+  assert.equal(created.data.amount, 0.25);
+  assert.equal((await request(`/cash/${created.data._id}`, 'PUT', { amount: 0.35 })).data.amount, 0.35);
+  assert.equal((await request(`/cash/${created.data._id}`, 'PUT', { amount: '0.351' })).status, 400);
+  await request('/cash', 'POST', { type: 'received', amount: 0.10 });
+  assert.equal((await request('/cash/summary')).data.netCashInHand, 0.45);
+});
+
+
+test('simultaneous new vendor names with different casing share one directory record', async () => {
+  const first = await booking();
+  const second = await booking();
+  const [a, b] = await Promise.all([
+    finance.saveExpense(null, { bookingId: first._id, vendorName: 'Concurrent Payee', baseAmount: 0.10 }),
+    finance.saveExpense(null, { bookingId: second._id, vendorName: 'concurrent payee', baseAmount: 0.20 }),
+  ]);
+  assert.equal(String(a.vendorId), String(b.vendorId));
+  assert.equal(await Vendor.countDocuments(), 1);
+  assert.equal(await Expense.countDocuments(), 2);
+  const legacyId = new mongoose.Types.ObjectId();
+  await Vendor.collection.insertOne({ _id: legacyId, name: 'Legacy Directory Payee' });
+  const legacy = await finance.saveExpense(null, { bookingId: first._id, vendorName: 'legacy directory payee', baseAmount: 0.25 });
+  assert.equal(String(legacy.vendorId), String(legacyId));
+  assert.equal(await Vendor.countDocuments(), 2);
 });

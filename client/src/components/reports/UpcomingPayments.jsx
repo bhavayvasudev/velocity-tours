@@ -1,5 +1,6 @@
 import { formatMoney } from '../../lib/money';
 import { Users, Building2, Percent, FileText } from "lucide-react";
+import { useGstFilings } from '../../lib/useGstFilings';
 
 
 
@@ -42,7 +43,9 @@ function DueColumn({ icon: Icon, tone, title, rows, emptyText }) {
  * All four columns share one visual language so "what needs to happen
  * next" reads as a single answer, not four different widgets.
  */
-export default function UpcomingPayments({ pendingCustomers, pendingVendors, needsInvoice, gstDays, gstDueDate, onCustomerClick, onVendorClick, onInvoiceClick, onGstClick }) {
+export default function UpcomingPayments({ pendingCustomers, pendingVendors, needsInvoice, onCustomerClick, onVendorClick, onInvoiceClick, onGstClick }) {
+  const { filings } = useGstFilings();
+  const alerts = filings.filter((row) => row.alert);
   return (
     <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-4">
       <DueColumn
@@ -71,17 +74,10 @@ export default function UpcomingPayments({ pendingCustomers, pendingVendors, nee
       />
       <DueColumn
         icon={Percent}
-        tone={gstDays <= 3 ? "red" : "blue"}
+        tone={alerts.some((row) => row.tone === 'urgent') ? 'red' : 'amber'}
         title="GST Deadline"
         emptyText="No filing due."
-        rows={[
-          {
-            key: "gst",
-            label: gstDays <= 0 ? "Filing overdue" : `Due in ${gstDays} day${gstDays === 1 ? "" : "s"}`,
-            value: gstDueDate.toLocaleDateString("en-IN", { day: "numeric", month: "short" }),
-            onClick: onGstClick,
-          },
-        ]}
+        rows={alerts.map((row) => ({ key: row.key, label: row.message, value: new Date(`${row.dueDate}T00:00:00+05:30`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' }), onClick: onGstClick }))}
       />
       <DueColumn
         icon={FileText}

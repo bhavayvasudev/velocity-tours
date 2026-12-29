@@ -3,7 +3,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { bookingAmountError } from '../lib/bookingAmount';
 import { defaultFormValues, bookingToFormValues } from '../lib/bookingFormValues';
-import { formatMoney } from '../lib/money';
+import { formatMoney, subtractMoney } from '../lib/money';
+import VendorAutocomplete from './VendorAutocomplete';
 import { PAYMENT_MODE_OPTIONS } from '../lib/paymentModes';
 import Dialog from './ui/Dialog';
 import Button from './ui/Button';
@@ -12,6 +13,8 @@ import { TextInput } from './ui/Field';
 
 const bookingSchema = z.object({
   name: z.string().min(1, "Trip name is required"),
+  vendorName: z.string().trim().max(200).optional(),
+  vendorId: z.string().optional(),
   clientName: z.string().min(1, "Customer name is required"),
   totalClientPayment: z.union([z.string(), z.number()]).refine((value) => !bookingAmountError(value), 'Enter a positive INR amount with at most 2 decimal places.').transform(Number),
   clientPaidAmount: z.coerce.number().min(0, "Cannot be negative").max(999999999999.99).refine((value) => /^\d+(?:\.\d{1,2})?$/.test(String(value)), 'Use at most 2 decimal places.').optional(),
@@ -30,6 +33,7 @@ export default function BookingEditor({ booking: editingBooking, onClose, onSave
     register,
     handleSubmit,
     control,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(bookingSchema),
@@ -37,7 +41,7 @@ export default function BookingEditor({ booking: editingBooking, onClose, onSave
   });
 
   const [watchedTotal, watchedPaid] = useWatch({ control, name: ['totalClientPayment', 'clientPaidAmount'] });
-  const pendingAmount = Math.max((Number(watchedTotal) || 0) - (Number(watchedPaid) || 0), 0);
+  const pendingAmount = Math.max(subtractMoney(watchedTotal, watchedPaid), 0);
 
   return (
       <Dialog
@@ -60,6 +64,8 @@ export default function BookingEditor({ booking: editingBooking, onClose, onSave
             <TextInput label="Invoice Number" placeholder="Optional" {...register("invoiceNumber")} />
             <TextInput label="Booking Date" type="date" error={errors.date?.message} {...register("date")} />
           </div>
+          <Controller control={control} name="vendorName" render={({ field }) => <VendorAutocomplete label="Vendor (optional)" placeholder="Select or enter a vendor" {...field}
+            onSelect={(entry) => setValue('vendorId', entry?.id || '')} error={errors.vendorName?.message} />} />
           <div className="grid grid-cols-2 gap-3">
             <TextInput label="Booking value (INR)" type="number" inputMode="decimal" min="0.01" step="0.01" max="999999999999.99" placeholder="0.00" error={errors.totalClientPayment?.message} {...register("totalClientPayment")} />
             <TextInput label="Amount Received" type="number" min={editingBooking?.clientPaidAmount || 0} step="0.01" placeholder="0.00" error={errors.clientPaidAmount?.message} {...register("clientPaidAmount")} />

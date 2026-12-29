@@ -15,20 +15,22 @@ async function bookingOverview({ now = new Date(), timeZone = 'UTC' } = {}) {
   const month = (field) => ({ year: { $year: { date: field, timezone: timeZone } }, month: { $month: { date: field, timezone: timeZone } } });
   const [bookingRows, expenseRows] = await Promise.all([
     Booking.aggregate([
-      { $project: { name: 1, clientName: 1, totalClientPayment: 1, clientPaidAmount: 1, date: 1, invoiceNumber: 1, paymentStatus: 1 } },
+      { $project: { name: 1, clientName: 1, totalClientPayment: 1, clientPaidAmount: 1, date: 1, invoiceNumber: 1, paymentStatus: 1,
+        accountingRevenue: { $toDouble: { $round: [{ $divide: [{ $toDecimal: '$totalClientPayment' }, { $toDecimal: '1.18' }] }, 2] } } } },
       { $set: { pending: outstanding('$totalClientPayment', '$clientPaidAmount') } },
       { $facet: {
         totals: pendingTotals,
         top: pendingTop({ clientName: 1, pending: 1 }),
         recent: [{ $sort: { date: -1, _id: -1 } }, { $limit: 6 }],
-        months: [{ $group: { _id: month('$date'), revenue: { $sum: '$totalClientPayment' } } }],
+        months: [{ $group: { _id: month('$date'), revenue: { $sum: '$totalClientPayment' }, accountingRevenue: { $sum: '$accountingRevenue' } } }],
         upcoming: [{ $match: { $expr: { $gte: ['$date', day] } } }, { $count: 'count' }],
         today: [{ $match: { $expr: { $and: [{ $gte: ['$date', day] }, { $lt: ['$date', tomorrow] }] } } }, { $count: 'count' }],
         needsInvoice: [{ $match: { invoiceNumber: { $in: ['', null] }, clientPaidAmount: { $gt: 0 }, date: { $gte: new Date(+now - 30 * 86400000) } } }, { $count: 'count' }],
       } },
     ]),
     Expense.aggregate([
-      { $project: { vendorName: 1, amount: 1, paidAmount: 1, bookingId: 1, date: 1 } },
+      { $project: { vendorName: 1, amount: 1, paidAmount: 1, bookingId: 1, date: 1,
+        accountingExpenses: { $subtract: ['$amount', { $add: [{ $ifNull: ['$inputGst', 0] }, { $ifNull: ['$tdsAmount', 0] }] }] } } },
       { $set: { pending: outstanding('$amount', '$paidAmount') } },
       { $facet: {
         totals: pendingTotals,
@@ -36,10 +38,10 @@ async function bookingOverview({ now = new Date(), timeZone = 'UTC' } = {}) {
         months: [
           // Collapse repeated costs before the indexed booking join. Grouping
           // by expense month also preserves the orphan-cost fallback rule.
-          { $group: { _id: { bookingId: '$bookingId', period: month('$date') }, amount: { $sum: '$amount' }, expenseDate: { $first: '$date' } } },
+          { $group: { _id: { bookingId: '$bookingId', period: month('$date') }, amount: { $sum: '$amount' }, accountingExpenses: { $sum: '$accountingExpenses' }, expenseDate: { $first: '$date' } } },
           { $lookup: { from: Booking.collection.name, localField: '_id.bookingId', foreignField: '_id', as: 'booking' } },
           { $set: { earnedDate: { $ifNull: [{ $arrayElemAt: ['$booking.date', 0] }, '$expenseDate'] } } },
-          { $group: { _id: month('$earnedDate'), expenses: { $sum: '$amount' } } },
+          { $group: { _id: month('$earnedDate'), expenses: { $sum: '$amount' }, accountingExpenses: { $sum: '$accountingExpenses' } } },
         ],
       } },
     ]),
@@ -48,15 +50,17 @@ async function bookingOverview({ now = new Date(), timeZone = 'UTC' } = {}) {
   const months = new Map();
   for (const row of [...b.months, ...e.months]) {
     const key = `${row._id.year}-${row._id.month - 1}`;
-    const entry = months.get(key) || { key, date: new Date(Date.UTC(row._id.year, row._id.month - 1)), revenue: 0, expenses: 0 };
+    const entry = months.get(key) || { key, date: new Date(Date.UTC(row._id.year, row._id.month - 1)), revenue: 0, expenses: 0, accountingRevenue: 0, accountingExpenses: 0 };
     entry.revenue += row.revenue || 0;
     entry.expenses += row.expenses || 0;
+    entry.accountingRevenue += row.accountingRevenue || 0;
+    entry.accountingExpenses += row.accountingExpenses || 0;
     months.set(key, entry);
   }
   return {
     recent: b.recent, customers: summarize(b), vendors: summarize(e),
     upcoming: b.upcoming[0]?.count || 0, departuresToday: b.today[0]?.count || 0, needsInvoice: b.needsInvoice[0]?.count || 0,
-    trend: [...months.values()].sort((a, c) => a.date - c.date).slice(-6).map((m) => ({ ...m, revenue: money(m.revenue), expenses: money(m.expenses), profit: money(m.revenue - m.expenses) })),
+    trend: [...months.values()].sort((a, c) => a.date - c.date).slice(-6).map((m) => ({ ...m, revenue: money(m.revenue), expenses: money(m.expenses), profit: money(m.revenue - m.expenses), accountingProfit: money(m.accountingRevenue - m.accountingExpenses) })),
   };
 }
 module.exports = { bookingOverview };

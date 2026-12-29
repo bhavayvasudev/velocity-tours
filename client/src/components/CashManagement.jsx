@@ -1,4 +1,4 @@
-import { formatMoney } from '../lib/money';
+import { formatMoney, validMoney } from '../lib/money';
 import { useFinancialRefresh } from '../lib/useFinancialRefresh';
 import { useNotice } from "./ui/NoticeProvider";
 import { useEffect, useMemo, useState } from "react";
@@ -33,7 +33,7 @@ const TYPE_META = {
 
 const cashSchema = z.object({
   type: z.enum(["received", "deposited", "withdrawn"]),
-  amount: z.coerce.number().positive("Enter a valid amount"),
+  amount: z.coerce.number().positive("Enter a valid amount").refine(validMoney, 'Use at most 2 decimal places.'),
   date: z.string().min(1, "Date is required"),
   receivedFrom: z.string().optional(),
   depositedTo: z.string().optional(),

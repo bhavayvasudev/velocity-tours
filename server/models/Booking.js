@@ -37,6 +37,8 @@ const BookingSchema = new mongoose.Schema({
   // --- Invoice / payment fields (Phase 4) — all optional so existing
   // documents keep working unmodified. ---
   invoiceNumber: { type: String, default: "" },
+  vendorName: { type: String, default: '', trim: true, maxlength: 200 },
+  vendorId: { type: mongoose.Schema.Types.ObjectId, ref: 'Vendor' },
   paymentStatus: { type: String, enum: ["paid", "partial", "pending"], default: "pending" },
   paymentMode: { type: String, default: "" }, // e.g. ICICI, PNB, Cash, ICICI Cash, PNB Cash, TBO CC, Cheque, Other
   paymentDate: { type: Date },

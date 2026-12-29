@@ -1,6 +1,7 @@
 const router = require("express").Router();
 const CashEntry = require("../models/CashEntry");
 const { verifyToken } = require("../middleware/authMiddleware");
+const { parseMoney, sumMoney } = require('../services/money');
 
 // ==========================================
 // 1. GET ALL CASH ENTRIES (with optional filters)
@@ -42,13 +43,13 @@ router.get("/summary", verifyToken, async (req, res) => {
     const byBank = Object.create(null);
 
     entries.forEach((e) => {
-      totals[e._id.type] += e.amount;
+      totals[e._id.type] = sumMoney(totals[e._id.type], e.amount);
       const bankKey = e._id.bank || "Unassigned";
       byBank[bankKey] = byBank[bankKey] || { received: 0, deposited: 0, withdrawn: 0 };
-      byBank[bankKey][e._id.type] += e.amount;
+      byBank[bankKey][e._id.type] = sumMoney(byBank[bankKey][e._id.type], e.amount);
     });
 
-    const netCashInHand = totals.received - totals.deposited - totals.withdrawn;
+    const netCashInHand = sumMoney(totals.received, -totals.deposited, -totals.withdrawn);
 
     res.json({
       totalReceived: totals.received,
@@ -69,7 +70,7 @@ router.post("/", verifyToken, async (req, res) => {
   try {
     const entry = await CashEntry.create({
       type: req.body.type,
-      amount: req.body.amount,
+      amount: parseMoney(req.body.amount, 'Cash amount', { positive: true }),
       date: req.body.date || undefined,
       depositDate: req.body.depositDate || undefined,
       receivedFrom: req.body.receivedFrom || "",
@@ -89,7 +90,8 @@ router.post("/", verifyToken, async (req, res) => {
 // ==========================================
 router.put("/:id", verifyToken, async (req, res) => {
   try {
-    const entry = await CashEntry.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
+    if (Object.hasOwn(req.body, 'amount')) req.body.amount = parseMoney(req.body.amount, 'Cash amount', { positive: true });
+    const entry = await CashEntry.findByIdAndUpdate(req.params.id, req.body, { returnDocument: 'after', runValidators: true });
     res.json(entry);
   } catch (err) {
     res.status(400).json({ message: err.message });

@@ -1,20 +1,11 @@
 import { formatMoney } from '../../lib/money';
-import { TrendingUp, TrendingDown, Scale, Percent, Info, Clock } from "lucide-react";
+import { TrendingUp, TrendingDown, Scale, Percent, Info } from "lucide-react";
+import GstFilings from '../GstFilings';
 import StatWidget from "../ui/StatWidget";
 
 
 
-/**
- * GST Center — output/input/CGST/SGST/net payable in one place, plus the
- * next filing deadline. Deliberately doesn't invent a "filed / pending"
- * ledger — this app has no record of what's actually been filed with the
- * GST portal, so showing one would be a fabricated status. What's shown is
- * only what's derivable from real records: Output GST is the estimated
- * 18%-inclusive liability on client invoices; Input GST is whatever was
- * actually recorded on each vendor bill. Export lives on the one
- * "Export Monthly Workbook" button for the whole Reports page, not here.
- */
-export default function GstCenter({ gst, gstDays, gstDueDate, periodLabel }) {
+export default function GstCenter({ gst, periodLabel }) {
   return (
     <div className="space-y-6">
       <div className="flex items-start gap-2.5 rounded-2xl border border-blue-100 bg-blue-50 p-4 text-sm text-blue-700 dark:border-[var(--color-border-subtle)] dark:bg-[var(--color-surface-muted)] dark:text-blue-300">
@@ -37,17 +28,7 @@ export default function GstCenter({ gst, gstDays, gstDueDate, periodLabel }) {
         />
       </div>
 
-      <div className="flex items-center gap-3 rounded-[18px] border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-6 shadow-[var(--shadow-soft)]">
-        <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${gstDays <= 3 ? "bg-red-50 text-red-600 dark:bg-red-900/20" : "bg-amber-50 text-amber-600 dark:bg-amber-900/20"}`}>
-          <Clock size={20} />
-        </span>
-        <div>
-          <p className="text-sm font-bold text-slate-800 dark:text-white">
-            {gstDays <= 0 ? "GST filing is overdue" : `Filing due in ${gstDays} day${gstDays === 1 ? "" : "s"}`}
-          </p>
-          <p className="text-xs text-slate-400">GSTR-3B due {gstDueDate.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}</p>
-        </div>
-      </div>
+      <GstFilings />
     </div>
   );
 }

@@ -1,4 +1,8 @@
-import { formatMoney } from '../lib/money';
+import { formatMoney, validMoney, sumMoney, subtractMoney } from '../lib/money';
+import { useVendorHistory } from '../lib/useVendorHistory';
+import { expenseToForm, expenseTotals } from '../lib/expenseAmounts';
+import VendorAutocomplete from './VendorAutocomplete';
+import ExpenseAmountFields from './ExpenseAmountFields';
 import { useFinancialRefresh } from '../lib/useFinancialRefresh';
 import { useNotice } from "./ui/NoticeProvider";
 import { useEffect, useMemo, useState } from "react";
@@ -30,22 +34,23 @@ const API_URL = `${BASE_API_URL}/api`;
 
 const today = () => new Date().toISOString().split("T")[0];
 
-// Total GST and Total Expense are always derived from Base Amount + the GST
-// fields — never entered directly — so the ledger can never drift out of
-// arithmetic sync the way a free-typed total could.
+// Whole amount and GST are derived from the five editable components.
+const monetary = z.coerce.number().nonnegative('Cannot be negative').refine(validMoney, 'Use at most 2 decimal places (maximum 999999999999.99).');
 const expenseSchema = z.object({
   bookingId: z.string().min(1, "Pick a booking"),
   date: z.string().min(1, "Expense date is required"),
-  vendorName: z.string().min(1, "Vendor name is required"),
+  vendorName: z.string().trim().min(1, "Vendor name is required").max(200),
+  vendorId: z.string().optional(),
   category: z.string().optional(),
   description: z.string().optional(),
   billNumber: z.string().optional(),
   billDate: z.string().optional(),
-  baseAmount: z.coerce.number().positive("Enter a valid base amount"),
-  inputCgst: z.coerce.number().min(0).optional(),
-  inputSgst: z.coerce.number().min(0).optional(),
-  inputIgst: z.coerce.number().min(0).optional(),
-  paidAmount: z.coerce.number().min(0).optional(),
+  baseAmount: z.union([z.string(), z.number()]).refine(validMoney, 'Enter a base amount with at most 2 decimal places.').transform(Number),
+  inputCgst: monetary.optional(),
+  inputSgst: monetary.optional(),
+  inputIgst: monetary.optional(),
+  tdsAmount: monetary.optional(),
+  paidAmount: monetary.optional(),
   paymentMode: z.string().optional(),
   bankName: z.string().optional(),
   paymentDate: z.string().optional(),
@@ -53,7 +58,30 @@ const expenseSchema = z.object({
   notes: z.string().optional(),
 });
 
+const emptyExpenseValues = () => ({
+      bookingId: "",
+      date: today(),
+      vendorName: "",
+      vendorId: '',
+      category: "",
+      description: "",
+      billNumber: "",
+      billDate: "",
+      baseAmount: "",
+      inputCgst: 0,
+      inputSgst: 0,
+      inputIgst: 0,
+      tdsAmount: 0,
+      paidAmount: "",
+      paymentMode: "",
+      bankName: "",
+      paymentDate: "",
+      transactionRef: "",
+      notes: "",
+    });
+
 export default function Expenses() {
+  const vendorHistory = useVendorHistory();
   const refreshRevision = useFinancialRefresh();
   const notify = useNotice();
   const navigate = useNavigate();
@@ -65,38 +93,14 @@ export default function Expenses() {
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [showForm, setShowForm] = useState(false);
+  const [editingExpense, setEditingExpense] = useState(null);
 
-  const { register, handleSubmit, control, reset, formState: { errors, isSubmitting } } = useForm({
+  const { register, handleSubmit, control, reset, setValue, formState: { errors, isSubmitting } } = useForm({
     resolver: zodResolver(expenseSchema),
-    defaultValues: {
-      bookingId: "",
-      date: today(),
-      vendorName: "",
-      category: "",
-      description: "",
-      billNumber: "",
-      billDate: "",
-      baseAmount: "",
-      inputCgst: "",
-      inputSgst: "",
-      inputIgst: "",
-      paidAmount: "",
-      paymentMode: "",
-      bankName: "",
-      paymentDate: "",
-      transactionRef: "",
-      notes: "",
-    },
+    defaultValues: emptyExpenseValues(),
   });
 
-  // Live preview of Total GST / Total Expense as the user fills in the GST
-  // section — purely derived, never its own form field.
-  const watchedBase = useWatch({ control, name: "baseAmount" });
-  const watchedCgst = useWatch({ control, name: "inputCgst" });
-  const watchedSgst = useWatch({ control, name: "inputSgst" });
-  const watchedIgst = useWatch({ control, name: "inputIgst" });
-  const previewTotalGst = (Number(watchedCgst) || 0) + (Number(watchedSgst) || 0) + (Number(watchedIgst) || 0);
-  const previewTotalExpense = (Number(watchedBase) || 0) + previewTotalGst;
+  const watchedAmounts = useWatch({ control });
 
   const fetchAll = async () => {
     try {
@@ -119,10 +123,10 @@ export default function Expenses() {
 
   useEffect(() => {
     if (location.state?.openCreate) {
-      setShowForm(true);
+      setEditingExpense(null); reset(emptyExpenseValues()); setShowForm(true);
       navigate(location.pathname, { replace: true, state: {} });
     }
-  }, [location.state, location.pathname, navigate]);
+  }, [location.state, location.pathname, navigate, reset]);
 
   const bookingById = useMemo(() => new Map(bookings.map((b) => [b._id, b])), [bookings]);
 
@@ -130,7 +134,7 @@ export default function Expenses() {
     () =>
       expenses.map((e) => ({
         ...e,
-        pending: (e.amount || 0) - (e.paidAmount || 0),
+        pending: subtractMoney(e.amount, e.paidAmount),
         status: e.paymentStatus || deriveStatus(e.amount, e.paidAmount),
         tripName: bookingById.get(e.bookingId)?.name || "—",
       })),
@@ -147,35 +151,22 @@ export default function Expenses() {
 
   const totals = useMemo(() => {
     let billed = 0, paid = 0, gst = 0;
-    rows.forEach((e) => { billed += e.amount || 0; paid += e.paidAmount || 0; gst += e.inputGst || 0; });
-    return { billed, paid, pending: billed - paid, gst };
+    rows.forEach((e) => { billed = sumMoney(billed, e.amount); paid = sumMoney(paid, e.paidAmount); gst = sumMoney(gst, e.inputGst); });
+    return { billed, paid, pending: subtractMoney(billed, paid), gst };
   }, [rows]);
 
   const onSubmit = async (values) => {
     try {
-      const inputCgst = Number(values.inputCgst || 0);
-      const inputSgst = Number(values.inputSgst || 0);
-      const inputIgst = Number(values.inputIgst || 0);
-      const totalGst = inputCgst + inputSgst + inputIgst;
-      const baseAmount = Number(values.baseAmount);
-
-      const res = await apiFetch(`${API_URL}/expenses`, {
-        method: "POST",
-        headers: authHeaders({ "Content-Type": "application/json" }),
-        body: JSON.stringify({
-          ...values,
-          baseAmount,
-          inputCgst,
-          inputSgst,
-          inputIgst,
-          inputGst: totalGst,
-          amount: baseAmount + totalGst,
-          paidAmount: Number(values.paidAmount || 0),
-        }),
+      const res = await apiFetch(`${API_URL}/expenses${editingExpense ? `/${editingExpense._id}` : ''}`, {
+        method: editingExpense ? 'PUT' : 'POST',
+        headers: authHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ ...values, amountBasis: 'base-gst', ...expenseTotals(values), paidAmount: Number(values.paidAmount || 0) }),
       });
-      if (!res.ok) { notify("This action could not be completed. Check your connection and try again."); return; }
+      if (!res.ok) { const data = await res.json(); notify(data.message || 'Expense could not be saved.'); return; }
+      vendorHistory.remember(values.vendorName);
+      setEditingExpense(null);
       setShowForm(false);
-      reset();
+      reset(emptyExpenseValues());
       fetchAll();
     } catch (err) {
       console.error("Error creating expense:", err);
@@ -198,6 +189,7 @@ export default function Expenses() {
         { key: "inputCgst", header: "Input CGST", align: "right", currency: true, value: (e) => e.inputCgst || 0 },
         { key: "inputSgst", header: "Input SGST", align: "right", currency: true, value: (e) => e.inputSgst || 0 },
         { key: "inputIgst", header: "Input IGST", align: "right", currency: true, value: (e) => e.inputIgst || 0 },
+        { key: "tdsAmount", header: "TDS Amount", align: "right", currency: true, value: (e) => e.tdsAmount || 0 },
         { key: "inputGst", header: "Total GST", align: "right", currency: true, value: (e) => e.inputGst || 0 },
         { key: "amount", header: "Total Expense", align: "right", currency: true },
         { key: "paymentMode", header: "Payment Mode", value: (e) => e.paymentMode || "" },
@@ -209,7 +201,7 @@ export default function Expenses() {
         { key: "notes", header: "Remarks", value: (e) => e.notes || "" },
       ],
       rows: filteredRows,
-      totalsColumns: ["baseAmount", "inputCgst", "inputSgst", "inputIgst", "inputGst", "amount", "paidAmount", "pending"],
+      totalsColumns: ["baseAmount", "inputCgst", "inputSgst", "inputIgst", "tdsAmount", "inputGst", "amount", "paidAmount", "pending"],
     });
   };
 
@@ -282,7 +274,7 @@ export default function Expenses() {
         actions={
           <>
             <Button variant="outline" icon={Download} requiresData onPress={handleExport}>Export</Button>
-            <Button icon={Plus} onPress={() => setShowForm(true)}>Add Expense</Button>
+            <Button icon={Plus} onPress={() => { setEditingExpense(null); reset(emptyExpenseValues()); setShowForm(true); }}>Add Expense</Button>
           </>
         }
       />
@@ -319,17 +311,17 @@ export default function Expenses() {
       <DataTable
         columns={columns}
         data={filteredRows}
-        onRowClick={(e) => e.bookingId && navigate(`/app/bookings/${e.bookingId}`)}
         emptyIcon={Receipt}
         emptyTitle="No expenses yet"
         emptyDescription="Add an expense to start tracking what's owed."
         pageSize={10}
+        onRowClick={(expense) => { setEditingExpense(expense); reset(expenseToForm(expense)); setShowForm(true); }}
       />
 
       <Dialog
         open={showForm}
-        onOpenChange={setShowForm}
-        title="Add Expense"
+        onOpenChange={(open) => { if (!isSubmitting) setShowForm(open); }}
+        title={editingExpense ? 'Edit Expense' : 'Add Expense'}
         description="Expenses entered here are retained independently. To add an unpaid cost that is removed with a booking, use Add booking cost on that booking."
         size="lg"
         footer={
@@ -359,7 +351,7 @@ export default function Expenses() {
 
             <div className="grid grid-cols-2 gap-3">
               <TextInput label="Expense Date" type="date" error={errors.date?.message} {...register("date")} />
-              <TextInput label="Vendor / Payee" placeholder="e.g. Indigo Airlines, Taj Hotel" error={errors.vendorName?.message} {...register("vendorName")} />
+              <Controller control={control} name="vendorName" render={({ field }) => <VendorAutocomplete label="Vendor / Payee" placeholder="e.g. RIYA, TBO" error={errors.vendorName?.message} {...field} onSelect={(entry) => setValue('vendorId', entry?.id || '')} />} />
             </div>
 
             <Controller
@@ -370,8 +362,8 @@ export default function Expenses() {
               )}
             />
 
-            <TextInput label="Base Amount (Taxable Amount)" type="number" placeholder="0.00" error={errors.baseAmount?.message} {...register("baseAmount")} />
-            <TextInput label="Total Paid" type="number" placeholder="0.00" {...register("paidAmount")} />
+            <ExpenseAmountFields values={{ ...watchedAmounts, legacyUnallocatedGst: editingExpense ? expenseToForm(editingExpense).legacyUnallocatedGst : 0 }} register={register} errors={errors} />
+            <TextInput label="Total Paid" type="number" min={editingExpense?.paidAmount || 0} step="0.01" placeholder="0.00" error={errors.paidAmount?.message} {...register("paidAmount")} />
             <details className="form-section">
               <summary>Invoice & description</summary>
               <div className="space-y-4">
@@ -386,29 +378,6 @@ export default function Expenses() {
             </details>
           </div>
 
-          <details className="form-section">
-            <summary>GST details</summary>
-            <div className="space-y-4">
-
-            <div className="grid grid-cols-3 gap-3">
-              <TextInput label="Input CGST" type="number" placeholder="0.00" {...register("inputCgst")} />
-              <TextInput label="Input SGST" type="number" placeholder="0.00" {...register("inputSgst")} />
-              <TextInput label="Input IGST" type="number" placeholder="0.00" hint="Only if applicable" {...register("inputIgst")} />
-            </div>
-
-            <div className="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-surface-muted)] p-4 space-y-1.5">
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-slate-500 dark:text-slate-400">Total GST</span>
-                <span className="font-semibold text-slate-800 dark:text-white">{formatMoney(previewTotalGst)}</span>
-              </div>
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-slate-500 dark:text-slate-400">Total Expense Amount</span>
-                <span className="font-bold text-slate-800 dark:text-white">{formatMoney(previewTotalExpense)}</span>
-              </div>
-            </div>
-          </div>
-
-          </details>
           <details className="form-section">
             <summary>Payment details & remarks</summary>
             <div className="space-y-4">

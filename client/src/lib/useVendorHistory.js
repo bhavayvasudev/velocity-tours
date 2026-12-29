@@ -1,0 +1,41 @@
+import { useCallback, useEffect, useState } from 'react';
+import { useAuth } from '../context/AuthContext';
+import { apiFetch } from './api';
+import { useFinancialRefresh } from './useFinancialRefresh';
+import { readVendorHistory, writeVendorHistory, vendorHistoryKey, rememberVendor, removeVendor } from './vendorHistory';
+
+export function useVendorHistory({ directory = false } = {}) {
+  const { user, loading } = useAuth();
+  const revision = useFinancialRefresh();
+  const key = !loading ? vendorHistoryKey(user) : null;
+  const [snapshot, setSnapshot] = useState({ key: null, entries: [], registered: [] });
+  useEffect(() => {
+    if (!key) return;
+    const controller = new AbortController();
+    const refresh = () => setSnapshot((current) => ({ key, entries: readVendorHistory(key), registered: current.key === key ? current.registered : [] }));
+    refresh();
+    const changed = (event) => { if (!event.key || event.key === key) refresh(); };
+    window.addEventListener('storage', changed);
+    window.addEventListener('velocity:vendors-changed', refresh);
+    if (directory) apiFetch('/api/vendors?directory=1', { signal: controller.signal }).then(async (response) => {
+      if (!response.ok) return;
+      const registered = await response.json();
+      if (!controller.signal.aborted) setSnapshot((current) => ({ ...current, registered }));
+    }).catch(() => { /* Local names remain available when offline. */ });
+    return () => { controller.abort(); window.removeEventListener('storage', changed); window.removeEventListener('velocity:vendors-changed', refresh); };
+  }, [key, directory, revision]);
+  const update = useCallback((name, transform) => {
+    if (!key) return;
+    const entries = transform(readVendorHistory(key), name);
+    writeVendorHistory(key, entries);
+    setSnapshot((current) => ({ ...current, key, entries }));
+    window.dispatchEvent(new Event('velocity:vendors-changed'));
+  }, [key]);
+  return {
+    enabled: !!key,
+    entries: snapshot.key === key && key ? snapshot.entries : [],
+    registered: snapshot.key === key && key ? snapshot.registered : [],
+    remember: useCallback((name) => update(name, rememberVendor), [update]),
+    remove: useCallback((name) => update(name, removeVendor), [update]),
+  };
+}

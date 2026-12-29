@@ -11,7 +11,7 @@ const ExpenseSchema = new mongoose.Schema({
     required: true
   },
   vendorName: { type: String, required: true }, // e.g., "Indigo Airlines"
-  amount: { type: Number, required: true },     // Total Expense Amount (Base + Total GST)
+  amount: { type: Number, required: true },     // Business whole amount: base + GST + TDS
   paidAmount: { type: Number, default: 0 },     // How much you have paid them so far
   date: { type: Date, default: Date.now },      // Expense Date
 
@@ -32,6 +32,7 @@ const ExpenseSchema = new mongoose.Schema({
   inputGst: { type: Number, default: 0 },   // Total GST = inputCgst + inputSgst + inputIgst
   inputCgst: { type: Number, default: 0 },
   inputSgst: { type: Number, default: 0 },
+  tdsAmount: { type: Number, default: 0 }, // Added to the business whole amount; excluded from GST
 
   // --- Expense redesign (Phase 7) — itemized fields so reports/Excel
   // exports can match the accounting workbook without a Notes catch-all. ---

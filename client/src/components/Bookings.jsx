@@ -1,5 +1,7 @@
 import { bookingToFormValues } from '../lib/bookingFormValues';
-import { formatMoney } from '../lib/money';
+import { formatMoney, sumMoney, subtractMoney, validMoney } from '../lib/money';
+import { taxComponents } from '../lib/gst';
+import { useVendorHistory } from '../lib/useVendorHistory';
 import { bookingListParams } from '../lib/bookingListParams';
 import { useFinancialRefresh } from '../lib/useFinancialRefresh';
 import BookingDeletionDialog from "./BookingDeletionDialog";
@@ -70,6 +72,7 @@ const getTripIconMeta = (name) => {
 };
 
 export default function Bookings() {
+  const vendorHistory = useVendorHistory();
   const refreshRevision = useFinancialRefresh();
   const notify = useNotice();
   const navigate = useNavigate();
@@ -115,16 +118,7 @@ export default function Bookings() {
 
   /* ================= HELPERS ================= */
   // Tax Calculation (Inclusive 18%)
-  const calculateTaxComponents = (amount) => {
-    const base = Math.round(amount / 1.18);
-    const totalTax = amount - base;
-    return {
-      base,
-      tax: totalTax,
-      cgst: totalTax / 2,
-      sgst: totalTax / 2
-    };
-  };
+  const calculateTaxComponents = (amount) => { const tax = taxComponents(amount); return { ...tax, tax: tax.totalTax }; };
 
   const yearOptions = [];
   const currentYear = new Date().getFullYear();
@@ -204,21 +198,20 @@ export default function Bookings() {
     try {
       const [rows, costResponse] = await Promise.all([exportBookings(), apiFetch(`${API_URL}/expenses?groupBy=booking`, { fresh: true })]);
       if (!costResponse.ok) throw new Error('Vendor costs could not be loaded. Export was cancelled.');
-      const costs = new Map((await costResponse.json()).map((row) => [row._id, row.totalVendorCost]));
+      const costs = new Map((await costResponse.json()).map((row) => [row._id, row]));
       const enrichedBookings = rows.map((b) => {
-          const totalVendorCost = costs.get(b._id) || 0;
-          const netProfit = b.totalClientPayment - totalVendorCost;
+          const vendorCost = costs.get(b._id) || {};
+          const totalVendorCost = vendorCost.totalVendorCost || 0;
           const clientTax = calculateTaxComponents(b.totalClientPayment);
-          const vendorTax = calculateTaxComponents(totalVendorCost);
 
           return {
             income: b.totalClientPayment,
-            profit: netProfit,
+            profit: subtractMoney(clientTax.base, subtractMoney(totalVendorCost, sumMoney(vendorCost.inputGst, vendorCost.tdsAmount))),
             clientSGST: clientTax.sgst,
             clientCGST: clientTax.cgst,
-            vendorCGST: vendorTax.cgst,
-            vendorSGST: vendorTax.sgst,
-            vendorIGST: 0
+            vendorCGST: vendorCost.inputCgst || 0,
+            vendorSGST: vendorCost.inputSgst || 0,
+            vendorIGST: vendorCost.inputIgst || 0
           };
       });
 
@@ -266,6 +259,7 @@ export default function Bookings() {
         setBookings((prev) => [newBooking, ...prev]);
       }
 
+      vendorHistory.remember(values.vendorName);
       setShowForm(false);
       setEditingBooking(null);
       setReloadVersion((value) => value + 1);
@@ -294,9 +288,9 @@ export default function Bookings() {
   const submitReceivePayment = async () => {
     if (!receivingBooking) return;
     const amount = Number(receiveAmount);
-    if (!amount || amount <= 0) return;
+    if (!validMoney(receiveAmount) || amount <= 0) { notify('Enter a positive amount with at most 2 decimal places.'); return; }
 
-    const newPaid = Math.min((receivingBooking.clientPaidAmount || 0) + amount, receivingBooking.totalClientPayment);
+    const newPaid = Math.min(sumMoney(receivingBooking.clientPaidAmount, amount), receivingBooking.totalClientPayment);
     try {
       const res = await apiFetch(`${API_URL}/bookings/${receivingBooking._id}`, {
         method: "PUT",

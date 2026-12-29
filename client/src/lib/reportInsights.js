@@ -2,8 +2,10 @@
 // trend/ranking helpers. Kept framework-agnostic (plain data in, plain data
 // out, no JSX/icons) so it's trivial to unit-reason about and reuse in
 // exports — components decide tone/icon/copy from the values returned here.
-import { categorizeBooking, categoryBreakdown } from "./analytics";
-import { taxComponents, daysUntilGstDue, nextGstDueDate } from "./gst";
+import { categorizeBooking, categoryBreakdown } from "./analytics.js";
+import { taxComponents } from "./gst.js";
+import { sumMoney, subtractMoney } from './money.js';
+import { expenseAccountingCost } from './financialSummary.js';
 
 const monthKey = (d) => `${d.getFullYear()}-${d.getMonth()}`;
 
@@ -20,17 +22,17 @@ export function cumulativeOutstandingTrend(bookings, { monthsBack = 12, labelFor
     const key = monthKey(d);
     if (!buckets.has(key)) buckets.set(key, { key, date: d, label: d.toLocaleString("default", labelFormat), billed: 0, collected: 0 });
     const bucket = buckets.get(key);
-    bucket.billed += b.totalClientPayment || 0;
-    bucket.collected += b.clientPaidAmount || 0;
+    bucket.billed = sumMoney(bucket.billed, b.totalClientPayment);
+    bucket.collected = sumMoney(bucket.collected, b.clientPaidAmount);
   });
 
   const sorted = Array.from(buckets.values()).sort((a, b) => a.date - b.date);
   let cumBilled = 0;
   let cumCollected = 0;
   const withRunningBalance = sorted.map((b) => {
-    cumBilled += b.billed;
-    cumCollected += b.collected;
-    return { ...b, pending: Math.max(cumBilled - cumCollected, 0) };
+    cumBilled = sumMoney(cumBilled, b.billed);
+    cumCollected = sumMoney(cumCollected, b.collected);
+    return { ...b, pending: Math.max(subtractMoney(cumBilled, cumCollected), 0) };
   });
 
   return withRunningBalance.slice(-monthsBack);
@@ -46,7 +48,7 @@ export function categoryExpenseBreakdown(bookings, expenses) {
   expenses.forEach((e) => {
     const booking = bookingById.get(e.bookingId);
     const category = categorizeBooking(booking?.name);
-    byCategory.set(category, (byCategory.get(category) || 0) + (e.amount || 0));
+    byCategory.set(category, sumMoney(byCategory.get(category), e.amount));
   });
   return Array.from(byCategory.entries())
     .map(([category, total]) => ({ category, total }))
@@ -57,13 +59,13 @@ export function categoryExpenseBreakdown(bookings, expenses) {
 // bookings in that category — a truer "most profitable category" than just
 // ranking by revenue, since a high-revenue category can still run thin.
 export function categoryProfitBreakdown(bookings, expenses) {
-  const revenueByCategory = categoryBreakdown(bookings);
-  const expenseByCategory = categoryExpenseBreakdown(bookings, expenses);
+  const revenueByCategory = categoryBreakdown(bookings.map((b) => ({ ...b, totalClientPayment: taxComponents(b.totalClientPayment).base })));
+  const expenseByCategory = categoryExpenseBreakdown(bookings, expenses.map((e) => ({ ...e, amount: expenseAccountingCost(e) })));
   const expenseMap = new Map(expenseByCategory.map((e) => [e.category, e.total]));
   return revenueByCategory
     .map((r) => {
       const expense = expenseMap.get(r.category) || 0;
-      return { category: r.category, revenue: r.revenue, expense, profit: r.revenue - expense };
+      return { category: r.category, revenue: r.revenue, expense, profit: subtractMoney(r.revenue, expense) };
     })
     .sort((a, b) => b.profit - a.profit);
 }
@@ -118,7 +120,7 @@ export function monthlyCollectionsTrend(bookings, { monthsBack = 12, labelFormat
     const d = new Date(b.date);
     const key = monthKey(d);
     if (!buckets.has(key)) buckets.set(key, { key, date: d, label: d.toLocaleString("default", labelFormat), collected: 0 });
-    buckets.get(key).collected += b.clientPaidAmount || 0;
+    buckets.get(key).collected = sumMoney(buckets.get(key).collected, b.clientPaidAmount);
   });
   return Array.from(buckets.values())
     .sort((a, b) => a.date - b.date)
@@ -135,8 +137,8 @@ export function collectionRateDelta(bookings) {
     const key = monthKey(d);
     if (!buckets.has(key)) buckets.set(key, { key, date: d, billed: 0, collected: 0 });
     const bucket = buckets.get(key);
-    bucket.billed += b.totalClientPayment || 0;
-    bucket.collected += b.clientPaidAmount || 0;
+    bucket.billed = sumMoney(bucket.billed, b.totalClientPayment);
+    bucket.collected = sumMoney(bucket.collected, b.clientPaidAmount);
   });
   const sorted = Array.from(buckets.values()).sort((a, b) => a.date - b.date);
   const now = new Date();
@@ -153,12 +155,12 @@ export function collectionRateDelta(bookings) {
 
 export function upcomingPayments(bookings, expenses, { now = new Date() } = {}) {
   const pendingCustomers = bookings
-    .map((b) => ({ ...b, pending: Math.max((b.totalClientPayment || 0) - (b.clientPaidAmount || 0), 0) }))
+    .map((b) => ({ ...b, pending: Math.max(subtractMoney(b.totalClientPayment, b.clientPaidAmount), 0) }))
     .filter((r) => r.pending > 0)
     .sort((a, b) => b.pending - a.pending);
 
   const pendingVendors = expenses
-    .map((e) => ({ ...e, pending: Math.max((e.amount || 0) - (e.paidAmount || 0), 0) }))
+    .map((e) => ({ ...e, pending: Math.max(subtractMoney(e.amount, e.paidAmount), 0) }))
     .filter((r) => r.pending > 0)
     .sort((a, b) => b.pending - a.pending);
 
@@ -170,8 +172,6 @@ export function upcomingPayments(bookings, expenses, { now = new Date() } = {}) 
     pendingCustomers,
     pendingVendors,
     needsInvoice,
-    gstDays: daysUntilGstDue(now),
-    gstDueDate: nextGstDueDate(now),
   };
 }
 
@@ -181,16 +181,17 @@ export function upcomingPayments(bookings, expenses, { now = new Date() } = {}) 
 // entered manually on the vendor bill, so this just sums whatever was
 // recorded instead of re-deriving it from the bill total.
 export function gstCenterData(bookings, expenses) {
-  const output = bookings.reduce((sum, b) => sum + taxComponents(b.totalClientPayment).totalTax, 0);
-  const input = expenses.reduce((sum, e) => sum + (e.inputGst || 0), 0);
-  const inputCgst = expenses.reduce((sum, e) => sum + (e.inputCgst || 0), 0);
-  const inputSgst = expenses.reduce((sum, e) => sum + (e.inputSgst || 0), 0);
-  const inputIgst = expenses.reduce((sum, e) => sum + (e.inputIgst || 0), 0);
-  const netGst = output - input;
+  const taxes = bookings.map((b) => taxComponents(b.totalClientPayment));
+  const output = sumMoney(...taxes.map((tax) => tax.totalTax));
+  const input = sumMoney(...expenses.map((e) => e.inputGst));
+  const inputCgst = sumMoney(...expenses.map((e) => e.inputCgst));
+  const inputSgst = sumMoney(...expenses.map((e) => e.inputSgst));
+  const inputIgst = sumMoney(...expenses.map((e) => e.inputIgst));
+  const netGst = subtractMoney(output, input);
   return {
     output,
-    outputCgst: output / 2,
-    outputSgst: output / 2,
+    outputCgst: sumMoney(...taxes.map((tax) => tax.cgst)),
+    outputSgst: sumMoney(...taxes.map((tax) => tax.sgst)),
     input,
     inputCgst,
     inputSgst,

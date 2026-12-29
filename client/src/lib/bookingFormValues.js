@@ -1,5 +1,7 @@
 export const defaultFormValues = () => ({
   name: "",
+  vendorName: '',
+  vendorId: '',
   clientName: "",
   totalClientPayment: "",
   clientPaidAmount: "",
@@ -15,6 +17,8 @@ export const defaultFormValues = () => ({
 
 export const bookingToFormValues = (booking) => ({
   name: booking.name || "",
+  vendorName: booking.vendorName || '',
+  vendorId: booking.vendorId || '',
   clientName: booking.clientName || "",
   totalClientPayment: booking.totalClientPayment ?? "",
   clientPaidAmount: booking.clientPaidAmount ?? "",

@@ -3,7 +3,10 @@ import { useFinancialRefresh } from '../lib/useFinancialRefresh';
 import { useNotice } from "./ui/NoticeProvider";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useForm } from "react-hook-form";
+import { useForm, Controller } from "react-hook-form";
+import VendorAutocomplete from './VendorAutocomplete';
+import { useVendorHistory } from '../lib/useVendorHistory';
+import { cleanVendorName } from '../lib/vendorHistory';
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Plus, Building2, Download } from "lucide-react";
@@ -29,6 +32,7 @@ const vendorSchema = z.object({
 });
 
 export default function Vendors() {
+  const vendorHistory = useVendorHistory();
   const refreshRevision = useFinancialRefresh();
   const notify = useNotice();
   const navigate = useNavigate();
@@ -38,7 +42,7 @@ export default function Vendors() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [showForm, setShowForm] = useState(false);
 
-  const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm({
+  const { register, handleSubmit, reset, control, formState: { errors, isSubmitting } } = useForm({
     resolver: zodResolver(vendorSchema),
     defaultValues: { name: "", notes: "" },
   });
@@ -70,6 +74,9 @@ export default function Vendors() {
 
   const onSubmit = async (values) => {
     try {
+      values.name = cleanVendorName(values.name);
+      const existing = vendors.find((vendor) => cleanVendorName(vendor.name).toLowerCase() === values.name.toLowerCase());
+      if (existing) { navigate(`/app/vendors/${existing._id}`); return; }
       const res = await apiFetch(`${API_URL}/vendors`, {
         method: "POST",
         headers: authHeaders({ "Content-Type": "application/json" }),
@@ -81,6 +88,7 @@ export default function Vendors() {
         return;
       }
       setShowForm(false);
+      vendorHistory.remember(values.name);
       reset();
       fetchVendors();
     } catch (err) {
@@ -208,7 +216,7 @@ export default function Vendors() {
         }
       >
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          <TextInput label="Vendor Name" placeholder="e.g. Indigo Airlines" error={errors.name?.message} {...register("name")} />
+          <Controller control={control} name="name" render={({ field }) => <VendorAutocomplete label="Vendor Name" placeholder="e.g. Indigo Airlines" error={errors.name?.message} {...field} />} />
           <TextAreaField label="Notes" placeholder="Optional notes about this vendor" {...register("notes")} />
         </form>
       </Dialog>

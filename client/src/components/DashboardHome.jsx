@@ -6,7 +6,7 @@ import { ArrowDownLeft, ArrowUpRight, ChevronRight, Receipt, Users, Building2, W
 import { useAuth } from "../context/AuthContext";
 import { API_URL as BASE_API_URL, authHeaders, apiFetch } from "../lib/api";
 import { monthlyComparison } from "../lib/analytics";
-import { daysUntilGstDue } from "../lib/gst";
+import GstFilings from './GstFilings';
 import { deriveStatus } from "../lib/status";
 import PageHeader from "./ui/PageHeader";
 import CreateMenu from "./ui/CreateMenu";
@@ -61,7 +61,6 @@ export default function DashboardHome() {
   const customerTotal = overview?.customers.total || 0;
   const vendorTotal = overview?.vendors.total || 0;
   const recent = overview?.recent || [];
-  const gstDays = daysUntilGstDue(now);
   const needsInvoice = overview?.needsInvoice || 0;
   const departuresToday = overview?.departuresToday || 0;
   const upcoming = overview?.upcoming || 0;
@@ -76,6 +75,7 @@ export default function DashboardHome() {
   return (
     <div className="app-page overview-page">
       <PageHeader title="Overview" subtitle={now.toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"})} actions={<CreateMenu />} />
+      {!unavailable && <GstFilings compact />}
       {loadError && !sessionError && <div role="alert" className="connection-notice local-connection-notice"><CircleAlert size={17} /><span>{loadError}</span><button onClick={() => setRetry((value) => value + 1)}>Retry</button></div>}
       <section aria-label="Financial overview" className="overview-finances">
         <article className="balance-surface customer-balance">
@@ -101,7 +101,7 @@ export default function DashboardHome() {
         <div className="month-statement">
           <div className="month-heading"><CalendarDays size={15} /><h2>{now.toLocaleDateString("en-IN",{month:"long"})}</h2><span>{now.getFullYear()}</span></div>
           <Link to="/app/reports?tab=revenue" className="month-metric"><span>Monthly revenue<ChevronRight size={13} /></span><strong>{unavailable ? "—" : money(thisMonth.revenue)}</strong>{!unavailable && revenueDeltaPct !== null && <small>{revenueDeltaPct >= 0 ? "+" : ""}{revenueDeltaPct.toFixed(1)}% vs. last month</small>}</Link>
-          <Link to="/app/reports" className="month-metric"><span>Monthly profit<ChevronRight size={13} /></span><strong className={thisMonth.profit < 0 ? "text-red-500" : ""}>{unavailable ? "—" : money(thisMonth.profit)}</strong><small>Revenue less vendor cost</small></Link>
+          <Link to="/app/reports" className="month-metric"><span>Monthly profit<ChevronRight size={13} /></span><strong className={thisMonth.accountingProfit < 0 ? "text-red-500" : ""}>{unavailable ? "—" : money(thisMonth.accountingProfit)}</strong><small>Excludes GST and separately recorded TDS</small></Link>
         </div>
       </section>
       <section className="recent-bookings-section" aria-labelledby="recent-bookings-heading">
@@ -115,7 +115,7 @@ export default function DashboardHome() {
       </section>
       <footer className="overview-footer">
         <Link to="/app/cash"><Wallet size={15} /><span>Cash in hand</span><strong>{unavailable || !cash ? "—" : money(cash.netCashInHand)}</strong><ChevronRight size={13} /></Link>
-        <Link to="/app/gst" className={gstDays <= 10 ? "gst-reminder" : ""}><Percent size={15} /><span>{gstDays <= 0 ? "Review GST filing" : gstDays <= 10 ? `GST filing due in ${gstDays} days` : "GST & input credit"}</span><ChevronRight size={13} /></Link>
+        <Link to="/app/gst"><Percent size={15} /><span>GST & input credit</span><ChevronRight size={13} /></Link>
       </footer>
     </div>
   );

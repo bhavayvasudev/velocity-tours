@@ -162,7 +162,7 @@ test("Google sessions and authorization (isolated provider and in-memory user/se
     assert.equal((await f.request("/api/auth/session", { cookie: authCookie })).status, 401); f.records[0].googleId = "google-owner";
   });
   await t.test("all business routes reject missing cookies and obsolete bearer/dev credentials", async () => {
-    for (const path of ["bookings", "expenses", "vendors", "customers", "cash", "cash/summary", "auth/users", "auth/session"]) {
+    for (const path of ["bookings", "expenses", "vendors", "vendors?directory=1", "customers", "cash", "cash/summary", "gst/filings", "auth/users", "auth/session"]) {
       const response = await f.request(`/api/${path}`, { headers: { Authorization: "Bearer obsolete", "X-Velocity-Dev-Access": "1" } }); assert.equal(response.status, 401, path); assert.equal(response.headers.get("cache-control"), "no-store");
     }
   });

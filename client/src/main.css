@@ -479,3 +479,33 @@ h1,h2,h3 { text-wrap: balance; }
  .overview-footer { flex-direction: column; gap: 14px; }
 }
 @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
+/* Shared vendor entry and filing controls use the existing surface tokens so
+   light mode and the OLED black theme stay consistent. */
+.vendor-autocomplete { position: relative; min-width: 0; }
+.vendor-suggestions-panel { position: absolute; z-index: 60; top: 100%; left: 0; right: 0; margin-top: 6px; border: 1px solid var(--color-border-subtle); border-radius: 12px; background: var(--color-surface); box-shadow: var(--shadow-soft); overflow: hidden; }
+.vendor-suggestions { list-style: none; margin: 0; padding: 4px; max-height: 220px; overflow-y: auto; overscroll-behavior: contain; }
+.vendor-suggestions li { display: flex; align-items: center; padding: 9px 10px; border-radius: 8px; cursor: pointer; font-size: 14px; overflow-wrap: anywhere; }
+.vendor-suggestions li.is-active { background: var(--color-surface-muted); }
+.vendor-suggestions small { display: block; color: var(--color-text-muted); font-size: 11px; }
+.vendor-suggestion-tools { border-top: 1px solid var(--color-border-subtle); padding: 8px 10px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; font-size: 11px; color: var(--color-text-muted); }
+.vendor-suggestion-tools button { color: var(--color-danger); }
+.vendor-suggestion-manage { padding: 6px 10px; border-top: 1px solid var(--color-border-subtle); font-size: 11px; color: var(--color-text-muted); }
+.vendor-suggestion-manage summary { cursor: pointer; }
+.vendor-suggestion-manage ul { max-height: 140px; overflow-y: auto; }
+.vendor-suggestion-manage li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; overflow-wrap: anywhere; }
+.vendor-suggestion-manage button { color: var(--color-danger); }
+.expense-whole-amount { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 16px; border: 1px solid var(--color-border-subtle); border-radius: 12px; background: var(--color-surface-muted); }
+.expense-whole-amount small { display: block; font-size: 11px; color: var(--color-text-muted); }
+.expense-whole-amount output { font-weight: 650; font-size: 21px; font-variant-numeric: tabular-nums; }
+.gst-filing-section { display: grid; gap: 16px; }
+.gst-filing-grid, .gst-filing-alerts-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.gst-filing-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 16px; border: 1px solid var(--color-border-subtle); border-radius: 14px; background: var(--color-surface); }
+.gst-filing-card > div { flex: 1; min-width: 160px; }
+.gst-filing-card.filing-upcoming { border-color: #d69a3266; background: color-mix(in srgb, #d69a32 7%, var(--color-surface)); }
+.gst-filing-card.filing-upcoming .font-semibold { color: #af7413; }
+.gst-filing-card.filing-urgent { border-color: #e34b4b66; background: color-mix(in srgb, #e34b4b 7%, var(--color-surface)); }
+.gst-filing-card.filing-urgent .font-semibold { color: var(--color-danger); }
+.filing-override { width: 100%; font-size: 12px; color: var(--color-text-muted); }
+.filing-override summary { cursor: pointer; }
+.filing-override form { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; margin-top: 10px; }
+@media (max-width: 640px) { .gst-filing-grid, .gst-filing-alerts-list { grid-template-columns: 1fr; } }

@@ -12,7 +12,7 @@ export const authHeaders = (extra = {}) => ({ ...(csrfToken ? { "X-CSRF-Token": 
 export async function apiFetch(url, options = {}) {
   const { fresh = false, ...fetchOptions } = options;
   const method = (options.method || 'GET').toUpperCase();
-  const financial = /\/api\/(bookings|expenses|vendors|customers|cash)(\/|\?|$)/.test(String(url));
+  const financial = /\/api\/(bookings|expenses|vendors|customers|cash|gst)(\/|\?|$)/.test(String(url));
   const headers = new Headers(options.headers);
   if (!["GET", "HEAD", "OPTIONS"].includes((options.method || "GET").toUpperCase()) && csrfToken) headers.set("X-CSRF-Token", csrfToken);
   const fetcher = (signal) => fetch(url, { ...fetchOptions, signal, cache: 'no-store', headers, credentials: "include" });
@@ -27,7 +27,7 @@ export async function apiFetch(url, options = {}) {
     }
   }
   if (response.ok && !["GET", "HEAD", "OPTIONS"].includes((options.method || "GET").toUpperCase()) &&
-      /\/api\/(bookings|expenses|vendors|cash)(\/|$)/.test(String(url))) {
+      /\/api\/(bookings|expenses|vendors|cash|gst)(\/|$)/.test(String(url))) {
     clearQueryCache();
     window.dispatchEvent(new CustomEvent('velocity:finance-changed', { detail: { remote: false } }));
     window.dispatchEvent(new Event('velocity:query-refresh'));
