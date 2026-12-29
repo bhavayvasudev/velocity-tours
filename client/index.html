@@ -3,8 +3,18 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/logo.png" />
+    <link rel="apple-touch-icon" href="/logo.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#007aff" />
+    <meta name="theme-color" content="#f1f5fa" />
+    <script>
+      try {
+        const theme = localStorage.getItem("theme");
+        const dark = theme === "dark" || ((!theme || !["light", "dark"].includes(theme)) && matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.classList.toggle("dark", dark);
+        document.documentElement.style.colorScheme = dark ? "dark" : "light";
+        document.querySelector('meta[name="theme-color"]').content = dark ? "#000000" : "#f1f5fa";
+      } catch { /* The application also applies the system preference at startup. */ }
+    </script>
     <title>Velocity Tours</title>
   </head>
   <body>

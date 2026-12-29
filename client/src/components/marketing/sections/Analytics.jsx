@@ -34,8 +34,8 @@ export default function Analytics() {
             <AreaChart data={REVENUE_TREND}>
               <defs>
                 <linearGradient id="revGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#3b82f6" stopOpacity={0.35} />
-                  <stop offset="100%" stopColor="#3b82f6" stopOpacity={0} />
+                  <stop offset="0%" stopColor="var(--chart-revenue-fill)" stopOpacity={0.35} />
+                  <stop offset="100%" stopColor="var(--chart-revenue-fill)" stopOpacity={0} />
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--color-border-subtle)" />

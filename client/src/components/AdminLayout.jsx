@@ -1,5 +1,6 @@
 import { Outlet, useNavigate, useLocation } from "react-router-dom";
-import { House, Calendar, BarChart3, Settings as SettingsIcon, LogOut, ChevronDown, PlaneTakeoff, Wallet, Users, Building2, Receipt, Percent, Banknote, CircleAlert } from "lucide-react";
+import { House, Calendar, BarChart3, Settings as SettingsIcon, LogOut, ChevronDown, Wallet, Users, Building2, Receipt, Percent, Banknote, CircleAlert } from "lucide-react";
+import BrandLogo from "./BrandLogo";
 import { useAuth } from "../context/AuthContext";
 import { useNotice } from "./ui/NoticeProvider";
 import PillNav from "./ui/PillNav";
@@ -33,7 +34,7 @@ export default function AdminLayout() {
       <header className="app-header">
         <div className="app-header-inner">
           <button onClick={() => navigate("/app")} aria-label="Velocity Tours overview" className="app-brand">
-            <span className="app-brand-mark"><PlaneTakeoff size={23} /></span>
+            <BrandLogo decorative />
             <span className="app-brand-name">Velocity Tours</span>
           </button>
           <div className="header-primary-nav"><PillNav items={navItems} /></div>

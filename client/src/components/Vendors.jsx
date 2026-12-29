@@ -110,7 +110,7 @@ export default function Vendors() {
       header: "Vendor",
       cell: ({ row }) => (
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center text-blue-600 dark:text-blue-400 shrink-0">
+          <div className="w-9 h-9 rounded-full bg-blue-100 dark:bg-[var(--color-surface-muted)] flex items-center justify-center text-blue-600 dark:text-blue-400 shrink-0">
             <Building2 size={16} />
           </div>
           <p className="font-bold text-slate-800 dark:text-white">{row.original.name}</p>

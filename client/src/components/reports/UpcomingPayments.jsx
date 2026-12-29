@@ -7,7 +7,7 @@ function DueColumn({ icon: Icon, tone, title, rows, emptyText }) {
   const toneClasses = {
     amber: "bg-amber-50 text-amber-600 dark:bg-amber-900/20 dark:text-amber-300",
     red: "bg-red-50 text-red-600 dark:bg-red-900/20 dark:text-red-300",
-    blue: "bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-300",
+    blue: "bg-blue-50 text-blue-600 dark:bg-[var(--color-surface-muted)] dark:text-blue-300",
   };
   return (
     <div className="rounded-[28px] border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-5 shadow-[var(--shadow-soft)]">

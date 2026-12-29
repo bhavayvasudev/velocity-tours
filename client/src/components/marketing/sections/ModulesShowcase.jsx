@@ -48,7 +48,7 @@ export default function ModulesShowcase() {
             className={`flex flex-col ${i % 2 === 1 ? "md:flex-row-reverse" : "md:flex-row"} items-center gap-10`}
           >
             <div className="flex-1">
-              <div className="w-12 h-12 rounded-xl bg-blue-50 dark:bg-blue-900/30 flex items-center justify-center text-blue-600 dark:text-blue-400 mb-5">
+              <div className="w-12 h-12 rounded-xl bg-blue-50 dark:bg-[var(--color-surface-muted)] flex items-center justify-center text-blue-600 dark:text-blue-400 mb-5">
                 <mod.icon size={24} />
               </div>
               <h3 className="text-2xl font-bold text-slate-900 dark:text-white">{mod.title}</h3>

@@ -29,7 +29,7 @@ export default function Features() {
               transition={{ duration: 0.4, delay: i * 0.05 }}
               className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:shadow-lg hover:-translate-y-0.5 transition-all"
             >
-              <div className="w-11 h-11 rounded-xl bg-blue-50 dark:bg-blue-900/30 flex items-center justify-center text-blue-600 dark:text-blue-400 mb-4">
+              <div className="w-11 h-11 rounded-xl bg-blue-50 dark:bg-[var(--color-surface-muted)] flex items-center justify-center text-blue-600 dark:text-blue-400 mb-4">
                 <feature.icon size={22} />
               </div>
               <h3 className="font-bold text-slate-800 dark:text-white">{feature.title}</h3>

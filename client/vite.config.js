@@ -9,7 +9,7 @@ export default defineConfig({
     tailwindcss(), // <--- The new v4 magic
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'masked-icon.svg'],
+      includeAssets: ['logo.png'],
       workbox: {
         // Google redirects are navigations too. They must reach Express,
         // never the cached SPA shell (including when returning from Google).
@@ -19,19 +19,15 @@ export default defineConfig({
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
       },
       manifest: {
-        name: 'Velocity Expense Tracker',
+        name: 'Velocity Tours',
         short_name: 'Velocity',
         description: 'Track bookings and expenses for Velocity Tours',
-        theme_color: '#3C50E0',
+        theme_color: '#000000',
+        background_color: '#000000',
         icons: [
           {
-            src: 'pwa-192x192.png',
-            sizes: '192x192',
-            type: 'image/png'
-          },
-          {
-            src: 'pwa-512x512.png',
-            sizes: '512x512',
+            src: 'logo.png',
+            sizes: '159x155',
             type: 'image/png'
           }
         ]

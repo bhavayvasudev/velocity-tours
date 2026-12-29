@@ -115,7 +115,7 @@ export default function VendorDetails() {
             <ArrowLeft size={24} className="text-slate-600 dark:text-slate-300" />
           </button>
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-11 h-11 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center text-blue-600 dark:text-blue-400 shrink-0">
+            <div className="w-11 h-11 rounded-full bg-blue-100 dark:bg-[var(--color-surface-muted)] flex items-center justify-center text-blue-600 dark:text-blue-400 shrink-0">
               <Building2 size={20} />
             </div>
             <div className="min-w-0">

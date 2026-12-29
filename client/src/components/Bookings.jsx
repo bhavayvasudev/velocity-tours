@@ -47,7 +47,7 @@ const API_URL = `${BASE_API_URL}/api`;
 // Soft pastel icon-chip tones per trip type — echoes the reference app's
 // per-merchant icon color instead of every row wearing the same blue chip.
 const TRIP_ICON_TONES = {
-  flight: { icon: Plane, tone: "bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-300" },
+  flight: { icon: Plane, tone: "bg-blue-100 text-blue-600 dark:bg-[var(--color-surface-muted)] dark:text-blue-300" },
   stay: { icon: Building2, tone: "bg-violet-100 text-violet-600 dark:bg-violet-900/30 dark:text-violet-300" },
   visa: { icon: Globe, tone: "bg-teal-100 text-teal-600 dark:bg-teal-900/30 dark:text-teal-300" },
   default: { icon: Calendar, tone: "bg-slate-100 text-slate-500 dark:bg-slate-700/60 dark:text-slate-300" },

@@ -13,7 +13,7 @@ export default function ChartCard({
   emptyDescription,
 }) {
   return (
-    <div className="bg-[var(--color-surface)] rounded-2xl border border-[var(--color-border-subtle)] shadow-sm p-6">
+    <div className="min-w-0 overflow-hidden bg-[var(--color-surface)] rounded-2xl border border-[var(--color-border-subtle)] shadow-sm p-6">
       <div className="flex justify-between items-start mb-4">
         <div>
           <h3 className="text-lg font-semibold text-slate-800 dark:text-white">{title}</h3>
@@ -26,7 +26,7 @@ export default function ChartCard({
           <EmptyState icon={emptyIcon} title={emptyTitle} description={emptyDescription} />
         </div>
       ) : (
-        <ResponsiveContainer width="100%" height={height}>
+        <ResponsiveContainer width="100%" height={height} minWidth={0}>
           {children}
         </ResponsiveContainer>
       )}

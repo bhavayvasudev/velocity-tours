@@ -1,5 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
-import { useEffect, Suspense, lazy } from "react";
+import { Suspense, lazy } from "react";
 import BookingsLoader from "./components/BookingsLoader";
 import NoticeProvider from "./components/ui/NoticeProvider";
 import { AuthProvider, useAuth } from "./context/AuthContext";
@@ -38,14 +38,6 @@ const RequireAuth = ({ children }) => {
 
 // 2. Main App
 export default function App() {
-  useEffect(() => {
-    if (localStorage.getItem("theme") === "dark") {
-      document.documentElement.classList.add("dark");
-    } else {
-      document.documentElement.classList.remove("dark");
-    }
-  }, []);
-
   return (
     <AuthProvider>
       <NoticeProvider>

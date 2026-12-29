@@ -20,7 +20,7 @@ export default function Hero() {
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="inline-block mb-6 px-4 py-1.5 rounded-full bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-300 text-xs font-bold uppercase tracking-wide"
+          className="inline-block mb-6 px-4 py-1.5 rounded-full bg-blue-50 dark:bg-[var(--color-surface-muted)] text-blue-600 dark:text-blue-300 text-xs font-bold uppercase tracking-wide"
         >
           Built for Velocity Tours & Travel
         </motion.span>

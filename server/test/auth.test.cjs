@@ -201,9 +201,22 @@ test("safe account association rejects ambiguity; explicit mapping preserves old
 test("three normalized authorized identities share business records and retain admin/staff restrictions", async (t) => {
   const f = await fixture(); t.after(f.close);
   f.records[0].googleId = "google-owner";
+  // Match production's already-linked admin: Google email differs from legacy
+  // email, but the existing subject must still preserve the same account/role.
+  f.records[0].email = "legacy@example.test";
   const Booking = require("../models/Booking");
+  const Expense = require("../models/Expense");
+  const Vendor = require("../models/Vendor");
+  const CashEntry = require("../models/CashEntry");
   const sharedRecords = [{ _id: "000000000000000000000099", name: "Existing shared trip", totalClientPayment: 25000, clientPaidAmount: 5000 }];
-  t.mock.method(Booking, "find", () => ({ sort: async () => sharedRecords }));
+  const sharedExpenses = [{ _id: "000000000000000000000098", bookingId: sharedRecords[0]._id, amount: 1000, paidAmount: 100 }];
+  const sharedVendors = [{ _id: "000000000000000000000097", name: "Existing shared vendor" }];
+  t.mock.method(Booking, "find", (query) => { assert.equal(query, undefined, "booking reads must not add ownership filters"); return { sort: async () => sharedRecords }; });
+  t.mock.method(Booking, "aggregate", async () => [{ _id: "Existing shared customer", bookingCount: 1, totalBilled: 25000, totalPaid: 5000 }]);
+  t.mock.method(Expense, "find", (query) => { assert.equal(query, undefined, "expense reads must not add ownership filters"); return Promise.resolve(sharedExpenses); });
+  t.mock.method(Expense, "aggregate", async () => []);
+  t.mock.method(Vendor, "find", (query) => { assert.equal(query, undefined, "vendor reads must not add ownership filters"); return { sort: async () => sharedVendors }; });
+  t.mock.method(CashEntry, "find", (query) => { assert.deepEqual(query, {}); return { sort: async () => [] }; });
   const cookies = [];
   for (const [email, sub, role] of [[" OWNER@GMAIL.COM ", "google-owner", "admin"], [" STAFF@GMAIL.COM ", "google-staff", "staff"], ["otherstaff@gmail.com", "google-other-staff", "staff"]]) {
     const result = await f.finish(await f.begin(), { claims: { email, name: `Fixture ${role}` }, sub });
@@ -212,9 +225,17 @@ test("three normalized authorized identities share business records and retain a
     const response = await f.request("/api/auth/session", { cookie }); assert.equal(response.status, 200);
     const identity = await response.json(); assert.equal(identity.user.email, email.trim().toLowerCase()); assert.equal(identity.user.role, role);
     assert.deepEqual(await (await f.request("/api/bookings", { cookie })).json(), sharedRecords);
+    assert.deepEqual(await (await f.request("/api/expenses", { cookie })).json(), sharedExpenses);
+    const vendors = await (await f.request("/api/vendors", { cookie })).json();
+    assert.equal(vendors[0]._id, sharedVendors[0]._id);
+    const customers = await (await f.request("/api/customers", { cookie })).json();
+    assert.equal(customers[0].name, "Existing shared customer");
+    assert.equal(customers[0].totalPending, 20000);
+    assert.deepEqual(await (await f.request("/api/cash", { cookie })).json(), []);
     assert.equal((await f.request("/api/auth/users", { cookie })).status, role === "admin" ? 200 : 403);
   }
   assert.equal(f.records.length, 3); assert.equal(f.records[0]._id, id); assert.equal(f.records[0].role, "admin");
+  assert.equal(f.records[0].email, "legacy@example.test");
   assert.equal(f.records.filter((user) => user.role === "admin").length, 1);
   const writes = f.writes;
   await f.finish(await f.begin(), { claims: { email: "staff@gmail.com" }, sub: "google-staff" });

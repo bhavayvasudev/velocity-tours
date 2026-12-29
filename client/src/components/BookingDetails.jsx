@@ -79,9 +79,9 @@ export default function BookingDetails() {
 
   const getCategoryColor = (name) => {
     const lower = name.toLowerCase();
-    if (lower.includes("air") || lower.includes("flight")) return "bg-blue-100 dark:bg-blue-900/30";
+    if (lower.includes("air") || lower.includes("flight")) return "bg-blue-100 dark:bg-[var(--color-surface-muted)]";
     if (lower.includes("hotel") || lower.includes("resort")) return "bg-orange-100 dark:bg-orange-900/30";
-    if (lower.includes("visa") || lower.includes("tax")) return "bg-blue-50 dark:bg-blue-900/20";
+    if (lower.includes("visa") || lower.includes("tax")) return "bg-blue-50 dark:bg-[var(--color-surface-muted)]";
     return "bg-slate-100 dark:bg-slate-800";
   };
 

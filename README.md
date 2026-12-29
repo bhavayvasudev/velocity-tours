@@ -25,6 +25,7 @@ Open http://localhost:5173/login. The API listens on http://127.0.0.1:5000 and V
 
 ```powershell
 npm test --prefix server
+npm test --prefix client
 npm run lint --prefix client
 npm run build --prefix client
 npm audit --prefix server

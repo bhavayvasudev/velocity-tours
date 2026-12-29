@@ -20,7 +20,7 @@ export default function Select({ label, ariaLabel, options, value, onChange, pla
           <HeroSelect.Value />
           <HeroSelect.Indicator />
         </HeroSelect.Trigger>
-        <HeroSelect.Popover>
+        <HeroSelect.Popover className="app-select-popover">
           <ListBox>
             {options.map((opt) => (
               <ListBox.Item key={opt.value} id={opt.value} textValue={String(opt.label)}>

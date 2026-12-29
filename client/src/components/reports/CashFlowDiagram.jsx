@@ -7,7 +7,7 @@ function FlowNode({ icon: Icon, label, value, tone }) {
   const toneClasses = {
     emerald: "bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-300",
     slate: "bg-slate-100 text-slate-500 dark:bg-slate-700/60 dark:text-slate-300",
-    blue: "bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-300",
+    blue: "bg-blue-50 text-blue-600 dark:bg-[var(--color-surface-muted)] dark:text-blue-300",
   };
   return (
     <div className="flex flex-1 flex-col items-center gap-2 rounded-2xl bg-[var(--color-surface-muted)] px-4 py-5 text-center">
@@ -39,8 +39,8 @@ export default function CashFlowDiagram({ moneyIn, moneyOut }) {
         <ArrowRight size={18} className="hidden shrink-0 text-slate-300 md:block" />
         <ArrowDown size={18} className="shrink-0 text-slate-300 md:hidden" />
 
-        <div className="flex flex-1 flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-blue-200 px-4 py-5 text-center dark:border-blue-900/40">
-          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-300">
+        <div className="flex flex-1 flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-blue-200 px-4 py-5 text-center dark:border-[var(--color-border-subtle)]">
+          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-blue-50 text-blue-600 dark:bg-[var(--color-surface-muted)] dark:text-blue-300">
             <Building2 size={20} />
           </span>
           <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Net Cash Flow</p>
