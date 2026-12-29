@@ -1,24 +1,21 @@
 require("dotenv").config({ path: require("path").join(__dirname, ".env"), quiet: true });
 const express = require("express");
-const mongoose = require("mongoose");
 const cors = require("cors");
 const session = require("express-session");
-const { MongoStore } = require("connect-mongo");
 const { csrfSync } = require("csrf-sync");
 const { loadAuthConfig } = require("./config/auth");
 const { createGoogleProvider } = require("./services/googleIdentity");
 const { createAuthRouter } = require("./routes/auth");
-const { verifyToken } = require("./middleware/authMiddleware");
+const { verifyToken, databaseUnavailable } = require("./middleware/authMiddleware");
+const { createDatabase } = require("./services/database");
+const { createSessionInitializer } = require("./services/sessionStore");
+const { summarizeDatabaseError } = require("./services/databaseDiagnostics");
 const User = require("./models/User");
 
-let databaseConnection;
-function connectDatabase() {
-  if (!databaseConnection) databaseConnection = mongoose.connect(process.env.MONGO_URI, { serverSelectionTimeoutMS: 10000, autoIndex: false })
-    .catch((error) => { databaseConnection = undefined; throw error; });
-  return databaseConnection;
-}
+// One manager/pool per warm module instance; importing the function does no I/O.
+const database = createDatabase();
 
-function createApp({ config = loadAuthConfig(), store, provider, userModel = User, databaseReady = () => mongoose.connection.readyState === 1 } = {}) {
+function createApp({ config = loadAuthConfig(), store, provider, userModel = User, database: db = database, databaseReady = db.ready, logger = console } = {}) {
   const app = express();
   app.disable("x-powered-by");
   // One Vercel ingress hop. Callback/redirect URLs never use proxy Host headers.
@@ -38,7 +35,10 @@ function createApp({ config = loadAuthConfig(), store, provider, userModel = Use
   app.use(cors({ origin: (origin, callback) => callback(null, origins.has(origin)), credentials: true,
     methods: ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"], allowedHeaders: ["Content-Type", "X-CSRF-Token"] }));
   app.use(express.json({ limit: "1mb" }));
-  app.get("/api/health", (req, res) => {
+  app.get("/api/health", async (req, res) => {
+    if (config.ready && !store) {
+      try { await db.connect(); } catch { /* Report degraded health below. */ }
+    }
     const connected = databaseReady();
     res.status(connected && config.ready ? 200 : 503).json({ status: connected && config.ready ? "ok" : "degraded", database: connected ? "connected" : "unavailable", authentication: config.ready ? "configured" : "unavailable" });
   });
@@ -47,15 +47,21 @@ function createApp({ config = loadAuthConfig(), store, provider, userModel = Use
     (req, res) => res.status(404).json({ message: "Route not found." }));
   app.use("/api", (req, res, next) => config.ready ? next() : res.status(503).json({ code: "AUTH_NOT_CONFIGURED", message: "Google sign-in is not configured. Contact your administrator." }));
   if (config.ready) {
-    const sessionStore = store || MongoStore.create({
-      clientPromise: connectDatabase().then(() => mongoose.connection.getClient()),
-      collectionName: "auth_sessions", ttl: config.sessionMaxAge / 1000,
-      autoRemove: "native", touchAfter: 300,
+    const initializeStore = store ? async () => store : createSessionInitializer({ config, database: db, logger });
+    let sessionMiddleware;
+    let activeStore;
+    app.use("/api", async (req, res, next) => {
+      let sessionStore;
+      try { sessionStore = await initializeStore(); }
+      catch { return databaseUnavailable(res); }
+      if (activeStore !== sessionStore) {
+        activeStore = sessionStore;
+        sessionMiddleware = session({ name: config.cookieName, secret: config.sessionSecret, store: sessionStore,
+          resave: false, saveUninitialized: false, rolling: false,
+          cookie: { ...config.cookie, maxAge: config.sessionMaxAge } });
+      }
+      return sessionMiddleware(req, res, next);
     });
-    sessionStore.on("error", () => console.error("Session store unavailable."));
-    app.use("/api", session({ name: config.cookieName, secret: config.sessionSecret, store: sessionStore,
-      resave: false, saveUninitialized: false, rolling: false,
-      cookie: { ...config.cookie, maxAge: config.sessionMaxAge } }));
     const csrf = csrfSync();
     app.use("/api/auth", createAuthRouter({ config, provider: provider || createGoogleProvider(config), csrf, User: userModel }));
     app.use("/api", verifyToken, csrf.csrfSynchronisedProtection);
@@ -70,7 +76,7 @@ function createApp({ config = loadAuthConfig(), store, provider, userModel = Use
     if (res.headersSent) return next(error);
     if (error.code === "EBADCSRFTOKEN") return res.status(403).json({ code: "CSRF_INVALID", message: "Your session changed. Refresh the page and try again." });
     if (error.type === "entity.parse.failed") return res.status(400).json({ message: "Invalid JSON request." });
-    console.error("Request unavailable.", error.name || "Error");
+    logger.error("Request unavailable.", JSON.stringify(summarizeDatabaseError(error)));
     res.status(503).json({ code: "SERVICE_UNAVAILABLE", message: "The service is temporarily unavailable. Please try again." });
   });
   return app;
@@ -79,7 +85,6 @@ function createApp({ config = loadAuthConfig(), store, provider, userModel = Use
 const app = createApp();
 if (process.env.NODE_ENV !== "test") {
   if (!app.locals.authConfig.ready) console.error(`Authentication disabled; configure: ${app.locals.authConfig.errors.join(", ")}`);
-  if (process.env.MONGO_URI) connectDatabase().then(() => console.log("MongoDB connected")).catch(() => console.error("MongoDB unavailable. Check Atlas, DNS and network access."));
 }
 if (require.main === module) {
   const port = process.env.PORT || 5000;

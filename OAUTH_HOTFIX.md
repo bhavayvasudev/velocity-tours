@@ -1,5 +1,7 @@
 # Production OAuth hotfix — 28 December 2026
 
+> **Historical report, superseded by a fresh check at 23:15 IST:** GitHub now records successful deployments of `336cbb5` for both existing projects. The frontend's same-origin API requests reach Express, which returns 503 `AUTH_NOT_CONFIGURED`; canonical frontend Origin requests return 403. The static-backend and doubled-API findings below describe the earlier deployment. Use [PRODUCTION_AUTH_INVESTIGATION.md](PRODUCTION_AUTH_INVESTIGATION.md) for the current diagnosis and remaining environment/access blocker. No deployment configuration was changed by the new investigation.
+
 Implemented and verified locally. **Nothing pushed or deployed.** Production still serves the broken deployment. No production settings were changed, and no database records were read or modified by this investigation's tests.
 
 ## Confirmed root causes

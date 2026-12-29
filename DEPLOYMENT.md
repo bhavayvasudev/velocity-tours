@@ -1,6 +1,6 @@
 # Google-only authentication rollout
 
-> **Production incident update, 28 December 2026:** the rollout notes below are historical. Live requests now confirm a malformed frontend API base, a statically published backend, and a service-worker callback interception issue. Use [OAUTH_HOTFIX.md](OAUTH_HOTFIX.md) for the current diagnosis, verified local fixes, exact production settings and post-deployment checks. Nothing from the hotfix investigation has been pushed or deployed.
+> **Current production investigation, 28 December 2026, 23:15 IST:** the two existing projects have successful deployments of `336cbb5`. Frontend API rewrites now reach Express; authentication endpoints return 503 `AUTH_NOT_CONFIGURED`, and requests carrying the canonical frontend Origin return 403. See [PRODUCTION_AUTH_INVESTIGATION.md](PRODUCTION_AUTH_INVESTIGATION.md) for live evidence, exact environment requirements, and the access blocker. The earlier rollout/hotfix notes below describe historical states. This investigation has changed no deployment configuration and has pushed or deployed nothing.
 
 Implementation and read-only verification completed on 28 December 2026. **Real local Google sign-in and refresh persistence have now been verified for one approved existing admin account. Production OAuth and the remaining account scenarios still require verification. Do not push until the production configuration and rollout gates below are satisfied.** Nothing has been pushed or deployed by this task.
 
