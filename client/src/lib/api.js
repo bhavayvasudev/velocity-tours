@@ -10,14 +10,14 @@ export const setCsrfToken = (value) => { csrfToken = value || ""; if (!csrfToken
 export const authHeaders = (extra = {}) => ({ ...(csrfToken ? { "X-CSRF-Token": csrfToken } : {}), ...extra });
 
 export async function apiFetch(url, options = {}) {
-  const { fresh = false, ...fetchOptions } = options;
+  const { fresh = false, startupResponse, decodeJson = false, ...fetchOptions } = options;
   const method = (options.method || 'GET').toUpperCase();
   const financial = /\/api\/(bookings|expenses|vendors|customers|cash|gst)(\/|\?|$)/.test(String(url));
   const headers = new Headers(options.headers);
   if (!["GET", "HEAD", "OPTIONS"].includes((options.method || "GET").toUpperCase()) && csrfToken) headers.set("X-CSRF-Token", csrfToken);
-  const fetcher = (signal) => fetch(url, { ...fetchOptions, signal, cache: 'no-store', headers, credentials: "include" });
+  const fetcher = (signal) => startupResponse || fetch(url, { ...fetchOptions, signal, cache: 'no-store', headers, credentials: "include" });
   const response = method === 'GET' && financial
-    ? await cachedRequest(String(url), fetcher, { signal: options.signal, fresh })
+    ? await cachedRequest(String(url), fetcher, { signal: options.signal, fresh, decodeJson })
     : await fetcher(options.signal);
   if (response.status === 401 || response.status === 403) {
     const data = await response.clone().json().catch(() => ({}));

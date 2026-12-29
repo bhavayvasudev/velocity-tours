@@ -6,13 +6,15 @@ import { ArrowDownLeft, ArrowUpRight, ChevronRight, Receipt, Users, Building2, W
 import { useAuth } from "../context/AuthContext";
 import { API_URL as BASE_API_URL, authHeaders, apiFetch } from "../lib/api";
 import { monthlyComparison } from "../lib/analytics";
-import GstFilings from './GstFilings';
+import GstFilingReminders from './GstFilingReminders';
 import { deriveStatus } from "../lib/status";
 import PageHeader from "./ui/PageHeader";
 import CreateMenu from "./ui/CreateMenu";
 import DataTable from "./ui/DataTable";
 import { StatusBadge } from "./ui/Badge";
 import BookingsLoader from "./BookingsLoader";
+import { overviewUrl } from '../lib/dashboardData';
+import { readCachedJson } from '../lib/queryCache';
 
 
 const API_URL = `${BASE_API_URL}/api`;
@@ -20,9 +22,9 @@ export default function DashboardHome() {
   const refreshRevision = useFinancialRefresh();
   const navigate = useNavigate();
   const { sessionError } = useAuth();
-  const [overview, setOverview] = useState(null);
-  const [cash, setCash] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [overview, setOverview] = useState(() => readCachedJson(overviewUrl()) || null);
+  const [cash, setCash] = useState(() => readCachedJson('/api/cash/summary') || null);
+  const [loading, setLoading] = useState(() => !readCachedJson(overviewUrl()));
   const [loadError, setLoadError] = useState("");
   const [now] = useState(() => new Date());
   const [retry, setRetry] = useState(0);
@@ -33,14 +35,18 @@ export default function DashboardHome() {
       setLoadError('');
       try {
         const options = { headers: authHeaders(), signal: controller.signal };
-        const [overviewRes, cashRes] = await Promise.all([
-          apiFetch(`${API_URL}/bookings/overview?timeZone=${encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone)}`, options), apiFetch(`${API_URL}/cash/summary`, options),
-        ]);
+        // Cash is independent; a slow cash ledger must not hold the balances.
+        void apiFetch(`${API_URL}/cash/summary`, options).then(async (response) => {
+          if (response.ok) {
+            const data = await response.json();
+            if (!controller.signal.aborted) setCash(data);
+          }
+        }).catch(() => { /* Cash remains visibly unavailable; overview can load. */ });
+        const overviewRes = await apiFetch(overviewUrl(), options);
         if (!overviewRes.ok) throw new Error("Business records could not be loaded. Check the connection and try again.");
         const data = await overviewRes.json();
         if (controller.signal.aborted) return;
         setOverview(data);
-        if (cashRes.ok) setCash(await cashRes.json());
       } catch (error) {
         if (!controller.signal.aborted) setLoadError(error.message);
       } finally {
@@ -75,7 +81,7 @@ export default function DashboardHome() {
   return (
     <div className="app-page overview-page">
       <PageHeader title="Overview" subtitle={now.toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"})} actions={<CreateMenu />} />
-      {!unavailable && <GstFilings compact />}
+      {!unavailable && <GstFilingReminders />}
       {loadError && !sessionError && <div role="alert" className="connection-notice local-connection-notice"><CircleAlert size={17} /><span>{loadError}</span><button onClick={() => setRetry((value) => value + 1)}>Retry</button></div>}
       <section aria-label="Financial overview" className="overview-finances">
         <article className="balance-surface customer-balance">

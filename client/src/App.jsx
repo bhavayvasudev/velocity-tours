@@ -3,7 +3,7 @@ import { Suspense, lazy } from "react";
 import BookingsLoader from "./components/BookingsLoader";
 import NoticeProvider from "./components/ui/NoticeProvider";
 import { AuthProvider, useAuth } from "./context/AuthContext";
-import { loadPrimaryRoute } from './lib/routeModules';
+import { loadPrimaryRoute, loadedPrimaryRoute } from './lib/routeModules';
 
 // Marketing
 import Login from "./components/Login";
@@ -11,9 +11,16 @@ import Login from "./components/Login";
 // Admin Components — lazy-loaded so their code (and heavy deps like
 // recharts/exceljs) ships in separate chunks fetched only when the dashboard opens,
 // instead of bloating the initial marketing/login bundle.
-const AdminLayout = lazy(() => import("./components/AdminLayout"));
-const DashboardHome = lazy(() => loadPrimaryRoute('overview'));
-const Bookings = lazy(() => loadPrimaryRoute('bookings'));
+function primaryRoute(name) {
+  const PendingRoute = lazy(() => loadPrimaryRoute(name));
+  return function PrimaryRoute() {
+    const Component = loadedPrimaryRoute(name) || PendingRoute;
+    return <Component />;
+  };
+}
+const AdminLayout = primaryRoute('layout');
+const DashboardHome = primaryRoute('overview');
+const Bookings = primaryRoute('bookings');
 const BookingDetails = lazy(() => import("./components/BookingDetails"));
 const Payments = lazy(() => import("./components/Payments"));
 const CustomerLedger = lazy(() => import("./components/CustomerLedger"));

@@ -1,0 +1,4380 @@
+{
+  "measuredAt": "2026-12-29T09:00:58.491Z",
+  "environment": "Local production build, gzip text, fresh browser contexts, SW blocked, 40ms network latency, 1.6Mbps download, 4x CPU; disposable MongoDB (1000 bookings/2000 expenses/1000 cash entries); signed OIDC test provider and production session middleware. Not production or real Google latency.",
+  "samples": [
+    {
+      "route": "/app",
+      "mobile": false,
+      "sample": 1,
+      "entries": [
+        {
+          "ms": 1964,
+          "renderTime": 1964,
+          "loadTime": 1945.2999999523163,
+          "size": 2256,
+          "url": "http://127.0.0.1:4175/logo.png",
+          "element": "<img width=\"159\" height=\"155\" alt=\"\" class=\"brand-logo loading-logo\" src=\"/logo.png\">"
+        },
+        {
+          "ms": 2980,
+          "renderTime": 2980,
+          "loadTime": 0,
+          "size": 10764,
+          "url": "",
+          "element": "<p class=\"balance-value\">₹1,08,00,500</p>"
+        }
+      ],
+      "shifts": [],
+      "financialPaint": 2949.100000023842,
+      "path": "/app",
+      "cls": 0,
+      "navigation": {
+        "name": "http://127.0.0.1:4175/app",
+        "entryType": "navigation",
+        "startTime": 0,
+        "duration": 817.1000000238419,
+        "navigationId": 458,
+        "initiatorType": "navigation",
+        "deliveryType": "",
+        "nextHopProtocol": "http/1.1",
+        "renderBlockingStatus": "non-blocking",
+        "contentType": "text/html",
+        "contentEncoding": "gzip",
+        "workerStart": 0,
+        "workerRouterEvaluationStart": 0,
+        "workerCacheLookupStart": 0,
+        "workerMatchedRouterSource": "",
+        "workerFinalRouterSource": "",
+        "workerMatchedSourceType": "",
+        "workerFinalSourceType": "",
+        "redirectStart": 0,
+        "redirectEnd": 0,
+        "fetchStart": 0.6000000238418579,
+        "domainLookupStart": 0.6000000238418579,
+        "domainLookupEnd": 0.6000000238418579,
+        "connectStart": 0.6000000238418579,
+        "secureConnectionStart": 0,
+        "connectEnd": 0.6000000238418579,
+        "requestStart": 1.600000023841858,
+        "responseStart": 41.699999928474426,
+        "firstInterimResponseStart": 0,
+        "finalResponseHeadersStart": 41.699999928474426,
+        "responseEnd": 63,
+        "transferSize": 989,
+        "encodedBodySize": 689,
+        "decodedBodySize": 1430,
+        "responseStatus": 200,
+        "serverTiming": [],
+        "unloadEventStart": 0,
+        "unloadEventEnd": 0,
+        "domInteractive": 545.6999999284744,
+        "domContentLoadedEventStart": 815.5,
+        "domContentLoadedEventEnd": 816.1000000238419,
+        "domComplete": 816.5,
+        "loadEventStart": 816.5,
+        "loadEventEnd": 817.1000000238419,
+        "type": "navigate",
+        "redirectCount": 0,
+        "activationStart": 0,
+        "criticalCHRestart": 0,
+        "notRestoredReasons": null,
+        "confidence": {
+          "randomizedTriggerRate": 0.4994798,
+          "value": "high"
+        }
+      },
+      "resources": [
+        {
+          "path": "/assets/index-CP3FjT2U.js",
+          "start": 86.10000002384186,
+          "responseStart": 128.39999997615814,
+          "end": 250,
+          "bytes": 6188,
+          "transfer": 6488
+        },
+        {
+          "path": "/assets/react-vendor-XAuiaRzI.js",
+          "start": 87.69999992847443,
+          "responseStart": 129.29999995231628,
+          "end": 755,
+          "bytes": 74954,
+          "transfer": 75254
+        },
+        {
+          "path": "/assets/icons-Cz6Ha1Ev.js",
+          "start": 88.19999992847443,
+          "responseStart": 130.19999992847443,
+          "end": 265,
+          "bytes": 4625,
+          "transfer": 4925
+        },
+        {
+          "path": "/assets/index-I8JQS80L.css",
+          "start": 89.10000002384186,
+          "responseStart": 130.69999992847443,
+          "end": 534.6999999284744,
+          "bytes": 31485,
+          "transfer": 31785
+        },
+        {
+          "path": "/registerSW.js",
+          "start": 89.89999997615814,
+          "responseStart": 131.5,
+          "end": 169.89999997615814,
+          "bytes": 134,
+          "transfer": 434
+        },
+        {
+          "path": "/logo.png",
+          "start": 867.1999999284744,
+          "responseStart": 907.7999999523163,
+          "end": 1677.8999999761581,
+          "bytes": 35348,
+          "transfer": 35648
+        },
+        {
+          "path": "/assets/inter-latin-wght-normal-CYcOjjCb.woff2",
+          "start": 885.7999999523163,
+          "responseStart": 926.6999999284744,
+          "end": 1944.1000000238419,
+          "bytes": 49084,
+          "transfer": 49384
+        },
+        {
+          "path": "/api/auth/session",
+          "start": 912.7999999523163,
+          "responseStart": 953.3999999761581,
+          "end": 977.5,
+          "bytes": 424,
+          "transfer": 724
+        },
+        {
+          "path": "/logo.png",
+          "start": 916,
+          "responseStart": 956.6999999284744,
+          "end": 1785.3999999761581,
+          "bytes": 35348,
+          "transfer": 35648
+        },
+        {
+          "path": "/assets/AdminLayout-DTzf3vwF.js",
+          "start": 992.6000000238419,
+          "responseStart": 1033.2999999523163,
+          "end": 1105.6000000238419,
+          "bytes": 1989,
+          "transfer": 2289
+        },
+        {
+          "path": "/assets/Button-CGWzcGbd.js",
+          "start": 993.6999999284744,
+          "responseStart": 1034.1999999284744,
+          "end": 1073.8999999761581,
+          "bytes": 369,
+          "transfer": 669
+        },
+        {
+          "path": "/assets/ui-vendor-WaLP5tdT.js",
+          "start": 994.8999999761581,
+          "responseStart": 1035.6999999284744,
+          "end": 2117.6999999284744,
+          "bytes": 74467,
+          "transfer": 74767
+        },
+        {
+          "path": "/assets/Dropdown-CJoWPqjd.js",
+          "start": 995.2999999523163,
+          "responseStart": 1114.3999999761581,
+          "end": 1153.7999999523163,
+          "bytes": 601,
+          "transfer": 901
+        },
+        {
+          "path": "/logo.png",
+          "start": 1005.5,
+          "responseStart": 1145.8999999761581,
+          "end": 1943.7999999523163,
+          "bytes": 35348,
+          "transfer": 35648
+        },
+        {
+          "path": "/assets/DashboardHome-VUHTLajd.js",
+          "start": 2266.5,
+          "responseStart": 2307.2999999523163,
+          "end": 2383.399999976158,
+          "bytes": 2893,
+          "transfer": 3193
+        },
+        {
+          "path": "/assets/money-DAQEKOgr.js",
+          "start": 2267.1999999284744,
+          "responseStart": 2307.6999999284744,
+          "end": 2336.6999999284744,
+          "bytes": 340,
+          "transfer": 640
+        },
+        {
+          "path": "/assets/EmptyState-f-qlJTnM.js",
+          "start": 2267.600000023842,
+          "responseStart": 2308,
+          "end": 2352.399999976158,
+          "bytes": 510,
+          "transfer": 810
+        },
+        {
+          "path": "/assets/analytics-BQ-fRk-g.js",
+          "start": 2268,
+          "responseStart": 2308.5,
+          "end": 2352.5,
+          "bytes": 1148,
+          "transfer": 1448
+        },
+        {
+          "path": "/assets/gst-BFVigaNH.js",
+          "start": 2268.1999999284744,
+          "responseStart": 2308.899999976158,
+          "end": 2367.6999999284744,
+          "bytes": 210,
+          "transfer": 510
+        },
+        {
+          "path": "/assets/financialSummary-orILtKoI.js",
+          "start": 2268.600000023842,
+          "responseStart": 2309.100000023842,
+          "end": 2367.7999999523163,
+          "bytes": 315,
+          "transfer": 615
+        },
+        {
+          "path": "/assets/GstFilings-SZeGtkck.js",
+          "start": 2269.1999999284744,
+          "responseStart": 2376.899999976158,
+          "end": 2399.5,
+          "bytes": 2373,
+          "transfer": 2673
+        },
+        {
+          "path": "/assets/Select-CKD_pg-D.js",
+          "start": 2270.100000023842,
+          "responseStart": 2392.7999999523163,
+          "end": 2415.600000023842,
+          "bytes": 462,
+          "transfer": 762
+        },
+        {
+          "path": "/assets/Field-cCmAp-GP.js",
+          "start": 2270.600000023842,
+          "responseStart": 2392.899999976158,
+          "end": 2415.6999999284744,
+          "bytes": 609,
+          "transfer": 909
+        },
+        {
+          "path": "/assets/status-CY5Hg9h8.js",
+          "start": 2271,
+          "responseStart": 2408.100000023842,
+          "end": 2431.5,
+          "bytes": 95,
+          "transfer": 395
+        },
+        {
+          "path": "/assets/PageHeader-f0T4_tpz.js",
+          "start": 2271.2999999523163,
+          "responseStart": 2408.100000023842,
+          "end": 2431.600000023842,
+          "bytes": 197,
+          "transfer": 497
+        },
+        {
+          "path": "/assets/DataTable-C1oT2L1x.js",
+          "start": 2271.6999999284744,
+          "responseStart": 2423.899999976158,
+          "end": 2511.399999976158,
+          "bytes": 14625,
+          "transfer": 14925
+        },
+        {
+          "path": "/assets/Badge-CLLwHzVv.js",
+          "start": 2272.5,
+          "responseStart": 2439.7999999523163,
+          "end": 2463.600000023842,
+          "bytes": 380,
+          "transfer": 680
+        },
+        {
+          "path": "/api/bookings/overview",
+          "start": 2593.7999999523163,
+          "responseStart": 2645.899999976158,
+          "end": 2670.1999999284744,
+          "bytes": 3191,
+          "transfer": 3491
+        },
+        {
+          "path": "/api/cash/summary",
+          "start": 2595.2999999523163,
+          "responseStart": 2635.600000023842,
+          "end": 2646.100000023842,
+          "bytes": 166,
+          "transfer": 466
+        },
+        {
+          "path": "/api/gst/filings",
+          "start": 2787.5,
+          "responseStart": 2828,
+          "end": 2844.6999999284744,
+          "bytes": 1374,
+          "transfer": 1674
+        },
+        {
+          "path": "/api/bookings/overview",
+          "start": 3535,
+          "responseStart": 3575.899999976158,
+          "end": 3611.1999999284744,
+          "bytes": 3191,
+          "transfer": 3491
+        }
+      ],
+      "bounds": [
+        {
+          "text": "Customer outstanding₹1,08,00,5001000 bookings to collectSynthetic customer 0₹10,800.50 dueVendor outstanding₹57,00,0002000 bills to paySynthetic vendor₹2,850 dueDecember2026Monthly revenue₹9,79,441.50+0.0% vs. last monthMonthly profit₹4,15,034.86Excludes GST and separately recorded TDS",
+          "rect": {
+            "x": 40,
+            "y": 214,
+            "width": 1360,
+            "height": 257.5,
+            "top": 214,
+            "right": 1400,
+            "bottom": 471.5,
+            "left": 40
+          }
+        },
+        {
+          "text": "₹1,08,00,500",
+          "rect": {
+            "x": 66,
+            "y": 293,
+            "width": 423.078125,
+            "height": 43.6875,
+            "top": 293,
+            "right": 489.078125,
+            "bottom": 336.6875,
+            "left": 66
+          }
+        },
+        {
+          "text": "₹57,00,000",
+          "rect": {
+            "x": 563.078125,
+            "y": 293,
+            "width": 423.09375,
+            "height": 43.6875,
+            "top": 293,
+            "right": 986.171875,
+            "bottom": 336.6875,
+            "left": 563.078125
+          }
+        }
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "route": "/app",
+      "mobile": false,
+      "sample": 2,
+      "entries": [
+        {
+          "ms": 1960,
+          "renderTime": 1960,
+          "loadTime": 1938.6000000238419,
+          "size": 2256,
+          "url": "http://127.0.0.1:4175/logo.png",
+          "element": "<img width=\"159\" height=\"155\" alt=\"\" class=\"brand-logo loading-logo\" src=\"/logo.png\">"
+        },
+        {
+          "ms": 2860,
+          "renderTime": 2860,
+          "loadTime": 0,
+          "size": 10764,
+          "url": "",
+          "element": "<p class=\"balance-value\">₹1,08,00,500</p>"
+        }
+      ],
+      "shifts": [],
+      "financialPaint": 2848.8000000715256,
+      "path": "/app",
+      "cls": 0,
+      "navigation": {
+        "name": "http://127.0.0.1:4175/app",
+        "entryType": "navigation",
+        "startTime": 0,
+        "duration": 830.8000000715256,
+        "navigationId": 3278,
+        "initiatorType": "navigation",
+        "deliveryType": "",
+        "nextHopProtocol": "http/1.1",
+        "renderBlockingStatus": "non-blocking",
+        "contentType": "text/html",
+        "contentEncoding": "gzip",
+        "workerStart": 0,
+        "workerRouterEvaluationStart": 0,
+        "workerCacheLookupStart": 0,
+        "workerMatchedRouterSource": "",
+        "workerFinalRouterSource": "",
+        "workerMatchedSourceType": "",
+        "workerFinalSourceType": "",
+        "redirectStart": 0,
+        "redirectEnd": 0,
+        "fetchStart": 0.40000009536743164,
+        "domainLookupStart": 0.40000009536743164,
+        "domainLookupEnd": 0.40000009536743164,
+        "connectStart": 0.40000009536743164,
+        "secureConnectionStart": 0,
+        "connectEnd": 0.40000009536743164,
+        "requestStart": 1.2000000476837158,
+        "responseStart": 41.300000071525574,
+        "firstInterimResponseStart": 0,
+        "finalResponseHeadersStart": 41.300000071525574,
+        "responseEnd": 69.60000002384186,
+        "transferSize": 989,
+        "encodedBodySize": 689,
+        "decodedBodySize": 1430,
+        "responseStatus": 200,
+        "serverTiming": [],
+        "unloadEventStart": 0,
+        "unloadEventEnd": 0,
+        "domInteractive": 570.9000000953674,
+        "domContentLoadedEventStart": 829.4000000953674,
+        "domContentLoadedEventEnd": 829.6000000238419,
+        "domComplete": 830,
+        "loadEventStart": 830.2000000476837,
+        "loadEventEnd": 830.8000000715256,
+        "type": "navigate",
+        "redirectCount": 0,
+        "activationStart": 0,
+        "criticalCHRestart": 0,
+        "notRestoredReasons": null,
+        "confidence": {
+          "randomizedTriggerRate": 0.4994798,
+          "value": "high"
+        }
+      },
+      "resources": [
+        {
+          "path": "/assets/index-CP3FjT2U.js",
+          "start": 94.40000009536743,
+          "responseStart": 136.10000002384186,
+          "end": 259.5,
+          "bytes": 6188,
+          "transfer": 6488
+        },
+        {
+          "path": "/assets/react-vendor-XAuiaRzI.js",
+          "start": 96.10000002384186,
+          "responseStart": 137.20000004768372,
+          "end": 764.4000000953674,
+          "bytes": 74954,
+          "transfer": 75254
+        },
+        {
+          "path": "/assets/icons-Cz6Ha1Ev.js",
+          "start": 96.20000004768372,
+          "responseStart": 137.90000009536743,
+          "end": 275.60000002384186,
+          "bytes": 4625,
+          "transfer": 4925
+        },
+        {
+          "path": "/registerSW.js",
+          "start": 96.40000009536743,
+          "responseStart": 137.90000009536743,
+          "end": 180.70000004768372,
+          "bytes": 134,
+          "transfer": 434
+        },
+        {
+          "path": "/assets/index-I8JQS80L.css",
+          "start": 96.40000009536743,
+          "responseStart": 137.90000009536743,
+          "end": 544.3000000715256,
+          "bytes": 31485,
+          "transfer": 31785
+        },
+        {
+          "path": "/logo.png",
+          "start": 874,
+          "responseStart": 914.7000000476837,
+          "end": 1685.4000000953674,
+          "bytes": 35348,
+          "transfer": 35648
+        },
+        {
+          "path": "/assets/inter-latin-wght-normal-CYcOjjCb.woff2",
+          "start": 894.9000000953674,
+          "responseStart": 935.5,
+          "end": 1952.8000000715256,
+          "bytes": 49084,
+          "transfer": 49384
+        },
+        {
+          "path": "/api/auth/session",
+          "start": 922.1000000238419,
+          "responseStart": 963,
+          "end": 978.4000000953674,
+          "bytes": 424,
+          "transfer": 724
+        },
+        {
+          "path": "/logo.png",
+          "start": 925.2000000476837,
+          "responseStart": 965.7000000476837,
+          "end": 1811.4000000953674,
+          "bytes": 35348,
+          "transfer": 35648
+        },
+        {
+          "path": "/assets/AdminLayout-DTzf3vwF.js",
+          "start": 990.2000000476837,
+          "responseStart": 1030.9000000953674,
+          "end": 1097.2000000476837,
+          "bytes": 1989,
+          "transfer": 2289
+        },
+        {
+          "path": "/assets/Button-CGWzcGbd.js",
+          "start": 991.4000000953674,
+          "responseStart": 1031.7000000476837,
+          "end": 1066.1000000238419,
+          "bytes": 369,
+          "transfer": 669
+        },
+        {
+          "path": "/assets/ui-vendor-WaLP5tdT.js",
+          "start": 992.5,
+          "responseStart": 1033.9000000953674,
+          "end": 2127.100000023842,
+          "bytes": 74467,
+          "transfer": 74767
+        },
+        {
+          "path": "/assets/Dropdown-CJoWPqjd.js",
+          "start": 993.3000000715256,
+          "responseStart": 1106.3000000715256,
+          "end": 1144.6000000238419,
+          "bytes": 601,
+          "transfer": 901
+        },
+        {
+          "path": "/logo.png",
+          "start": 1000,
+          "responseStart": 1137.5,
+          "end": 1936.8000000715256,
+          "bytes": 35348,
+          "transfer": 35648
+        },
+        {
+          "path": "/assets/DashboardHome-VUHTLajd.js",
+          "start": 2279.9000000953674,
+          "responseStart": 2320.7000000476837,
+          "end": 2396,
+          "bytes": 2893,
+          "transfer": 3193
+        },
+        {
+          "path": "/assets/money-DAQEKOgr.js",
+          "start": 2281,
+          "responseStart": 2321.3000000715256,
+          "end": 2349.3000000715256,
+          "bytes": 340,
+          "transfer": 640
+        },
+        {
+          "path": "/assets/EmptyState-f-qlJTnM.js",
+          "start": 2281.2000000476837,
+          "responseStart": 2321.7000000476837,
+          "end": 2352.5,
+          "bytes": 510,
+          "transfer": 810
+        },
+        {
+          "path": "/assets/analytics-BQ-fRk-g.js",
+          "start": 2281.4000000953674,
+          "responseStart": 2321.9000000953674,
+          "end": 2365.3000000715256,
+          "bytes": 1148,
+          "transfer": 1448
+        },
+        {
+          "path": "/assets/gst-BFVigaNH.js",
+          "start": 2282.3000000715256,
+          "responseStart": 2322.8000000715256,
+          "end": 2369.3000000715256,
+          "bytes": 210,
+          "transfer": 510
+        },
+        {
+          "path": "/assets/financialSummary-orILtKoI.js",
+          "start": 2282.7000000476837,
+          "responseStart": 2323.100000023842,
+          "end": 2380.2000000476837,
+          "bytes": 315,
+          "transfer": 615
+        },
+        {
+          "path": "/assets/GstFilings-SZeGtkck.js",
+          "start": 2283.2000000476837,
+          "responseStart": 2389.600000023842,
+          "end": 2412.4000000953674,
+          "bytes": 2373,
+          "transfer": 2673
+        },
+        {
+          "path": "/assets/Select-CKD_pg-D.js",
+          "start": 2283.7000000476837,
+          "responseStart": 2392.7000000476837,
+          "end": 2412.2000000476837,
+          "bytes": 462,
+          "transfer": 762
+        },
+        {
+          "path": "/assets/Field-cCmAp-GP.js",
+          "start": 2284.600000023842,
+          "responseStart": 2405.7000000476837,
+          "end": 2428.2000000476837,
+          "bytes": 609,
+          "transfer": 909
+        },
+        {
+          "path": "/assets/status-CY5Hg9h8.js",
+          "start": 2285.5,
+          "responseStart": 2409.600000023842,
+          "end": 2428.4000000953674,
+          "bytes": 95,
+          "transfer": 395
+        },
+        {
+          "path": "/assets/PageHeader-f0T4_tpz.js",
+          "start": 2286.100000023842,
+          "responseStart": 2420.5,
+          "end": 2444.3000000715256,
+          "bytes": 197,
+          "transfer": 497
+        },
+        {
+          "path": "/assets/DataTable-C1oT2L1x.js",
+          "start": 2286.5,
+          "responseStart": 2436.4000000953674,
+          "end": 2539.2000000476837,
+          "bytes": 14625,
+          "transfer": 14925
+        },
+        {
+          "path": "/assets/Badge-CLLwHzVv.js",
+          "start": 2286.9000000953674,
+          "responseStart": 2452.600000023842,
+          "end": 2476.3000000715256,
+          "bytes": 380,
+          "transfer": 680
+        },
+        {
+          "path": "/api/bookings/overview",
+          "start": 2600.7000000476837,
+          "responseStart": 2642.4000000953674,
+          "end": 2666.3000000715256,
+          "bytes": 3191,
+          "transfer": 3491
+        },
+        {
+          "path": "/api/cash/summary",
+          "start": 2602.7000000476837,
+          "responseStart": 2643.2000000476837,
+          "end": 2665.7000000476837,
+          "bytes": 166,
+          "transfer": 466
+        },
+        {
+          "path": "/api/gst/filings",
+          "start": 2848.3000000715256,
+          "responseStart": 2888.8000000715256,
+          "end": 2920.5,
+          "bytes": 1374,
+          "transfer": 1674
+        },
+        {
+          "path": "/api/bookings/overview",
+          "start": 3469.9000000953674,
+          "responseStart": 3510.7000000476837,
+          "end": 3555.100000023842,
+          "bytes": 3191,
+          "transfer": 3491
+        }
+      ],
+      "bounds": [
+        {
+          "text": "Customer outstanding₹1,08,00,5001000 bookings to collectSynthetic customer 0₹10,800.50 dueVendor outstanding₹57,00,0002000 bills to paySynthetic vendor₹2,850 dueDecember2026Monthly revenue₹9,79,441.50+0.0% vs. last monthMonthly profit₹4,15,034.86Excludes GST and separately recorded TDS",
+          "rect": {
+            "x": 40,
+            "y": 214,
+            "width": 1360,
+            "height": 257.5,
+            "top": 214,
+            "right": 1400,
+            "bottom": 471.5,
+            "left": 40
+          }
+        },
+        {
+          "text": "₹1,08,00,500",
+          "rect": {
+            "x": 66,
+            "y": 293,
+            "width": 423.078125,
+            "height": 43.6875,
+            "top": 293,
+            "right": 489.078125,
+            "bottom": 336.6875,
+            "left": 66
+          }
+        },
+        {
+          "text": "₹57,00,000",
+          "rect": {
+            "x": 563.078125,
+            "y": 293,
+            "width": 423.09375,
+            "height": 43.6875,
+            "top": 293,
+            "right": 986.171875,
+            "bottom": 336.6875,
+            "left": 563.078125
+          }
+        }
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "route": "/app",
+      "mobile": false,
+      "sample": 3,
+      "entries": [
+        {
+          "ms": 1940,
+          "renderTime": 1940,
+          "loadTime": 1919.5,
+          "size": 2256,
+          "url": "http://127.0.0.1:4175/logo.png",
+          "element": "<img width=\"159\" height=\"155\" alt=\"\" class=\"brand-logo loading-logo\" src=\"/logo.png\">"
+        },
+        {
+          "ms": 2896,
+          "renderTime": 2896,
+          "loadTime": 0,
+          "size": 10764,
+          "url": "",
+          "element": "<p class=\"balance-value\">₹1,08,00,500</p>"
+        }
+      ],
+      "shifts": [],
+      "financialPaint": 2882.2999999523163,
+      "path": "/app",
+      "cls": 0,
+      "navigation": {
+        "name": "http://127.0.0.1:4175/app",
+        "entryType": "navigation",
+        "startTime": 0,
+        "duration": 812.1000000238419,
+        "navigationId": 232,
+        "initiatorType": "navigation",
+        "deliveryType": "",
+        "nextHopProtocol": "http/1.1",
+        "renderBlockingStatus": "non-blocking",
+        "contentType": "text/html",
+        "contentEncoding": "gzip",
+        "workerStart": 0,
+        "workerRouterEvaluationStart": 0,
+        "workerCacheLookupStart": 0,
+        "workerMatchedRouterSource": "",
+        "workerFinalRouterSource": "",
+        "workerMatchedSourceType": "",
+        "workerFinalSourceType": "",
+        "redirectStart": 0,
+        "redirectEnd": 0,
+        "fetchStart": 0.3999999761581421,
+        "domainLookupStart": 0.3999999761581421,
+        "domainLookupEnd": 0.3999999761581421,
+        "connectStart": 0.3999999761581421,
+        "secureConnectionStart": 0,
+        "connectEnd": 0.3999999761581421,
+        "requestStart": 1.399999976158142,
+        "responseStart": 41.5,
+        "firstInterimResponseStart": 0,
+        "finalResponseHeadersStart": 41.5,
+        "responseEnd": 64.60000002384186,
+        "transferSize": 989,
+        "encodedBodySize": 689,
+        "decodedBodySize": 1430,
+        "responseStatus": 200,
+        "serverTiming": [],
+        "unloadEventStart": 0,
+        "unloadEventEnd": 0,
+        "domInteractive": 568.5,
+        "domContentLoadedEventStart": 810.3999999761581,
+        "domContentLoadedEventEnd": 810.6000000238419,
+        "domComplete": 811,
+        "loadEventStart": 811.2000000476837,
+        "loadEventEnd": 812.1000000238419,
+        "type": "navigate",
+        "redirectCount": 0,
+        "activationStart": 0,
+        "criticalCHRestart": 0,
+        "notRestoredReasons": null,
+        "confidence": {
+          "randomizedTriggerRate": 0.4994798,
+          "value": "low"
+        }
+      },
+      "resources": [
+        {
+          "path": "/assets/index-CP3FjT2U.js",
+          "start": 79.89999997615814,
+          "responseStart": 121.10000002384186,
+          "end": 270,
+          "bytes": 6188,
+          "transfer": 6488
+        },
+        {
+          "path": "/assets/react-vendor-XAuiaRzI.js",
+          "start": 80.89999997615814,
+          "responseStart": 122,
+          "end": 745.2999999523163,
+          "bytes": 74954,
+          "transfer": 75254
+        },
+        {
+          "path": "/assets/icons-Cz6Ha1Ev.js",
+          "start": 82.20000004768372,
+          "responseStart": 123.10000002384186,
+          "end": 254.89999997615814,
+          "bytes": 4625,
+          "transfer": 4925
+        },
+        {
+          "path": "/assets/index-I8JQS80L.css",
+          "start": 82.70000004768372,
+          "responseStart": 123.70000004768372,
+          "end": 541.1000000238419,
+          "bytes": 31485,
+          "transfer": 31785
+        },
+        {
+          "path": "/registerSW.js",
+          "start": 83.29999995231628,
+          "responseStart": 124.10000002384186,
+          "end": 159.70000004768372,
+          "bytes": 134,
+          "transfer": 434
+        },
+        {
+          "path": "/logo.png",
+          "start": 856.7999999523163,
+          "responseStart": 897.5,
+          "end": 1584.2999999523163,
+          "bytes": 35348,
+          "transfer": 35648
+        },
+        {
+          "path": "/assets/inter-latin-wght-normal-CYcOjjCb.woff2",
+          "start": 882.7999999523163,
+          "responseStart": 923.2999999523163,
+          "end": 1950.2000000476837,
+          "bytes": 49084,
+          "transfer": 49384
+        },
+        {
+          "path": "/api/auth/session",
+          "start": 915.7999999523163,
+          "responseStart": 956.3999999761581,
+          "end": 982.8999999761581,
+          "bytes": 424,
+          "transfer": 724
+        },
+        {
+          "path": "/logo.png",
+          "start": 919.5,
+          "responseStart": 960.7999999523163,
+          "end": 1775,
+          "bytes": 35348,
+          "transfer": 35648
+        },
+        {
+          "path": "/assets/AdminLayout-DTzf3vwF.js",
+          "start": 994,
+          "responseStart": 1034.7000000476837,
+          "end": 1108,
+          "bytes": 1989,
+          "transfer": 2289
+        },
+        {
+          "path": "/assets/Button-CGWzcGbd.js",
+          "start": 996,
+          "responseStart": 1037.5,
+          "end": 1076.1000000238419,
+          "bytes": 369,
+          "transfer": 669
+        },
+        {
+          "path": "/assets/ui-vendor-WaLP5tdT.js",
+          "start": 997.2999999523163,
+          "responseStart": 1038.2999999523163,
+          "end": 2108.399999976158,
+          "bytes": 74467,
+          "transfer": 74767
+        },
+        {
+          "path": "/assets/Dropdown-CJoWPqjd.js",
+          "start": 998,
+          "responseStart": 1116.3999999761581,
+          "end": 1156.2000000476837,
+          "bytes": 601,
+          "transfer": 901
+        },
+        {
+          "path": "/logo.png",
+          "start": 1005.7999999523163,
+          "responseStart": 1148.2999999523163,
+          "end": 1918.1000000238419,
+          "bytes": 35348,
+          "transfer": 35648
+        },
+        {
+          "path": "/assets/DashboardHome-VUHTLajd.js",
+          "start": 2274.2999999523163,
+          "responseStart": 2315.100000023842,
+          "end": 2392.7000000476837,
+          "bytes": 2893,
+          "transfer": 3193
+        },
+        {
+          "path": "/assets/money-DAQEKOgr.js",
+          "start": 2275.2999999523163,
+          "responseStart": 2315.7000000476837,
+          "end": 2345.2000000476837,
+          "bytes": 340,
+          "transfer": 640
+        },
+        {
+          "path": "/assets/EmptyState-f-qlJTnM.js",
+          "start": 2276,
+          "responseStart": 2316.2000000476837,
+          "end": 2361,
+          "bytes": 510,
+          "transfer": 810
+        },
+        {
+          "path": "/assets/analytics-BQ-fRk-g.js",
+          "start": 2276.7999999523163,
+          "responseStart": 2317.100000023842,
+          "end": 2361.2000000476837,
+          "bytes": 1148,
+          "transfer": 1448
+        },
+        {
+          "path": "/assets/gst-BFVigaNH.js",
+          "start": 2277.2000000476837,
+          "responseStart": 2317.5,
+          "end": 2377,
+          "bytes": 210,
+          "transfer": 510
+        },
+        {
+          "path": "/assets/financialSummary-orILtKoI.js",
+          "start": 2277.7999999523163,
+          "responseStart": 2319,
+          "end": 2377.100000023842,
+          "bytes": 315,
+          "transfer": 615
+        },
+        {
+          "path": "/assets/GstFilings-SZeGtkck.js",
+          "start": 2279.7000000476837,
+          "responseStart": 2385.5,
+          "end": 2408.7000000476837,
+          "bytes": 2373,
+          "transfer": 2673
+        },
+        {
+          "path": "/assets/Select-CKD_pg-D.js",
+          "start": 2280.2999999523163,
+          "responseStart": 2401.399999976158,
+          "end": 2410.100000023842,
+          "bytes": 462,
+          "transfer": 762
+        },
+        {
+          "path": "/assets/Field-cCmAp-GP.js",
+          "start": 2280.7000000476837,
+          "responseStart": 2401.399999976158,
+          "end": 2424.899999976158,
+          "bytes": 609,
+          "transfer": 909
+        },
+        {
+          "path": "/assets/status-CY5Hg9h8.js",
+          "start": 2281.100000023842,
+          "responseStart": 2417.2999999523163,
+          "end": 2440.899999976158,
+          "bytes": 95,
+          "transfer": 395
+        },
+        {
+          "path": "/assets/PageHeader-f0T4_tpz.js",
+          "start": 2281.399999976158,
+          "responseStart": 2417.2999999523163,
+          "end": 2441,
+          "bytes": 197,
+          "transfer": 497
+        },
+        {
+          "path": "/assets/DataTable-C1oT2L1x.js",
+          "start": 2281.7000000476837,
+          "responseStart": 2433,
+          "end": 2534.7999999523163,
+          "bytes": 14625,
+          "transfer": 14925
+        },
+        {
+          "path": "/assets/Badge-CLLwHzVv.js",
+          "start": 2282.2000000476837,
+          "responseStart": 2449.100000023842,
+          "end": 2472.899999976158,
+          "bytes": 380,
+          "transfer": 680
+        },
+        {
+          "path": "/api/bookings/overview",
+          "start": 2608.2999999523163,
+          "responseStart": 2649.100000023842,
+          "end": 2693.100000023842,
+          "bytes": 3191,
+          "transfer": 3491
+        },
+        {
+          "path": "/api/cash/summary",
+          "start": 2610.5,
+          "responseStart": 2650.899999976158,
+          "end": 2678.7000000476837,
+          "bytes": 166,
+          "transfer": 466
+        },
+        {
+          "path": "/api/gst/filings",
+          "start": 2879.7000000476837,
+          "responseStart": 2920.399999976158,
+          "end": 2947.600000023842,
+          "bytes": 1374,
+          "transfer": 1674
+        },
+        {
+          "path": "/api/bookings/overview",
+          "start": 3520,
+          "responseStart": 3560.600000023842,
+          "end": 3579.7999999523163,
+          "bytes": 3191,
+          "transfer": 3491
+        }
+      ],
+      "bounds": [
+        {
+          "text": "Customer outstanding₹1,08,00,5001000 bookings to collectSynthetic customer 0₹10,800.50 dueVendor outstanding₹57,00,0002000 bills to paySynthetic vendor₹2,850 dueDecember2026Monthly revenue₹9,79,441.50+0.0% vs. last monthMonthly profit₹4,15,034.86Excludes GST and separately recorded TDS",
+          "rect": {
+            "x": 40,
+            "y": 214,
+            "width": 1360,
+            "height": 257.5,
+            "top": 214,
+            "right": 1400,
+            "bottom": 471.5,
+            "left": 40
+          }
+        },
+        {
+          "text": "₹1,08,00,500",
+          "rect": {
+            "x": 66,
+            "y": 293,
+            "width": 423.078125,
+            "height": 43.6875,
+            "top": 293,
+            "right": 489.078125,
+            "bottom": 336.6875,
+            "left": 66
+          }
+        },
+        {
+          "text": "₹57,00,000",
+          "rect": {
+            "x": 563.078125,
+            "y": 293,
+            "width": 423.09375,
+            "height": 43.6875,
+            "top": 293,
+            "right": 986.171875,
+            "bottom": 336.6875,
+            "left": 563.078125
+          }
+        }
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "route": "/",
+      "mobile": false,
+      "sample": 1,
+      "entries": [
+        {
+          "ms": 1152,
+          "renderTime": 1152,
+          "loadTime": 0,
+          "size": 9073,
+          "url": "",
+          "element": "<h1>Welcome back.</h1>"
+        }
+      ],
+      "shifts": [
+        {
+          "ms": 2289.100000023842,
+          "value": 0.00011423269766348379,
+          "sources": [
+            {
+              "previous": {
+                "x": 550,
+                "y": 443.640625,
+                "width": 340,
+                "height": 39,
+                "top": 443.640625,
+                "right": 890,
+                "bottom": 482.640625,
+                "left": 550
+              },
+              "current": {
+                "x": 550,
+                "y": 445.640625,
+                "width": 340,
+                "height": 39,
+                "top": 445.640625,
+                "right": 890,
+                "bottom": 484.640625,
+                "left": 550
+              }
+            },
+            {
+              "previous": {
+                "x": 550,
+                "y": 496.03125,
+                "width": 340,
+                "height": 17,
+                "top": 496.03125,
+                "right": 890,
+                "bottom": 513.03125,
+                "left": 550
+              },
+              "current": {
+                "x": 550,
+                "y": 497.03125,
+                "width": 340,
+                "height": 17,
+                "top": 497.03125,
+                "right": 890,
+                "bottom": 514.03125,
+                "left": 550
+              }
+            },
+            {
+              "element": "<span>Velocity Tours</span>",
+              "previous": {
+                "x": 694.78125,
+                "y": 361.046875,
+                "width": 114,
+                "height": 28.5,
+                "top": 361.046875,
+                "right": 808.78125,
+                "bottom": 389.546875,
+                "left": 694.78125
+              },
+              "current": {
+                "x": 689.5625,
+                "y": 361.046875,
+                "width": 125,
+                "height": 28.5,
+                "top": 361.046875,
+                "right": 814.5625,
+                "bottom": 389.546875,
+                "left": 689.5625
+              }
+            },
+            {
+              "element": "<img width=\"159\" height=\"155\" alt=\"\" class=\"brand-logo \" src=\"/logo.png\">",
+              "previous": {
+                "x": 631.78125,
+                "y": 349.953125,
+                "width": 52,
+                "height": 50.6875,
+                "top": 349.953125,
+                "right": 683.78125,
+                "bottom": 400.640625,
+                "left": 631.78125
+              },
+              "current": {
+                "x": 625.5625,
+                "y": 349.953125,
+                "width": 52,
+                "height": 50.6875,
+                "top": 349.953125,
+                "right": 677.5625,
+                "bottom": 400.640625,
+                "left": 625.5625
+              }
+            }
+          ]
+        },
+        {
+          "ms": 2357.600000023842,
+          "value": 0.00000808226032021605,
+          "sources": [
+            {
+              "element": "<span>Continue with Google</span>",
+              "previous": {
+                "x": 666.1875,
+                "y": 558.03125,
+                "width": 137.609375,
+                "height": 20,
+                "top": 558.03125,
+                "right": 803.796875,
+                "bottom": 578.03125,
+                "left": 666.1875
+              },
+              "current": {
+                "x": 661.34375,
+                "y": 558.03125,
+                "width": 147.3125,
+                "height": 20,
+                "top": 558.03125,
+                "right": 808.65625,
+                "bottom": 578.03125,
+                "left": 661.34375
+              }
+            },
+            {
+              "element": "<img width=\"20\" height=\"20\" alt=\"\" aria-hidden=\"true\" src=\"/google-g.png\">",
+              "previous": {
+                "x": 636.1875,
+                "y": 557.828125,
+                "width": 20,
+                "height": 20.390625,
+                "top": 557.828125,
+                "right": 656.1875,
+                "bottom": 578.21875,
+                "left": 636.1875
+              },
+              "current": {
+                "x": 631.34375,
+                "y": 557.828125,
+                "width": 20,
+                "height": 20.390625,
+                "top": 557.828125,
+                "right": 651.34375,
+                "bottom": 578.21875,
+                "left": 631.34375
+              }
+            }
+          ]
+        }
+      ],
+      "financialPaint": null,
+      "path": "/login",
+      "cls": 0.00012231495798369985,
+      "navigation": {
+        "name": "http://127.0.0.1:4175/",
+        "entryType": "navigation",
+        "startTime": 0,
+        "duration": 789.9000000953674,
+        "navigationId": 5809,
+        "initiatorType": "navigation",
+        "deliveryType": "",
+        "nextHopProtocol": "http/1.1",
+        "renderBlockingStatus": "non-blocking",
+        "contentType": "text/html",
+        "contentEncoding": "gzip",
+        "workerStart": 0,
+        "workerRouterEvaluationStart": 0,
+        "workerCacheLookupStart": 0,
+        "workerMatchedRouterSource": "",
+        "workerFinalRouterSource": "",
+        "workerMatchedSourceType": "",
+        "workerFinalSourceType": "",
+        "redirectStart": 0,
+        "redirectEnd": 0,
+        "fetchStart": 0.40000009536743164,
+        "domainLookupStart": 0.40000009536743164,
+        "domainLookupEnd": 0.40000009536743164,
+        "connectStart": 0.40000009536743164,
+        "secureConnectionStart": 0,
+        "connectEnd": 0.40000009536743164,
+        "requestStart": 1.100000023841858,
+        "responseStart": 41.200000047683716,
+        "firstInterimResponseStart": 0,
+        "finalResponseHeadersStart": 41.200000047683716,
+        "responseEnd": 50.200000047683716,
+        "transferSize": 989,
+        "encodedBodySize": 689,
+        "decodedBodySize": 1430,
+        "responseStatus": 200,
+        "serverTiming": [],
+        "unloadEventStart": 0,
+        "unloadEventEnd": 0,
+        "domInteractive": 562.8000000715256,
+        "domContentLoadedEventStart": 787.8000000715256,
+        "domContentLoadedEventEnd": 788.3000000715256,
+        "domComplete": 788.8000000715256,
+        "loadEventStart": 788.8000000715256,
+        "loadEventEnd": 789.9000000953674,
+        "type": "navigate",
+        "redirectCount": 0,
+        "activationStart": 0,
+        "criticalCHRestart": 0,
+        "notRestoredReasons": null,
+        "confidence": {
+          "randomizedTriggerRate": 0.4994798,
+          "value": "high"
+        }
+      },
+      "resources": [
+        {
+          "path": "/assets/index-CP3FjT2U.js",
+          "start": 63.90000009536743,
+          "responseStart": 105.10000002384186,
+          "end": 254.5,
+          "bytes": 6188,
+          "transfer": 6488
+        },
+        {
+          "path": "/assets/react-vendor-XAuiaRzI.js",
+          "start": 65,
+          "responseStart": 106.10000002384186,
+          "end": 745,
+          "bytes": 74954,
+          "transfer": 75254
+        },
+        {
+          "path": "/assets/icons-Cz6Ha1Ev.js",
+          "start": 65.30000007152557,
+          "responseStart": 106.90000009536743,
+          "end": 238.70000004768372,
+          "bytes": 4625,
+          "transfer": 4925
+        },
+        {
+          "path": "/assets/index-I8JQS80L.css",
+          "start": 67,
+          "responseStart": 107.90000009536743,
+          "end": 523.9000000953674,
+          "bytes": 31485,
+          "transfer": 31785
+        },
+        {
+          "path": "/registerSW.js",
+          "start": 68.40000009536743,
+          "responseStart": 109.20000004768372,
+          "end": 160.80000007152557,
+          "bytes": 134,
+          "transfer": 434
+        },
+        {
+          "path": "/api/auth/session",
+          "start": 907.9000000953674,
+          "responseStart": 950,
+          "end": 967.1000000238419,
+          "bytes": 69,
+          "transfer": 369
+        },
+        {
+          "path": "/logo.png",
+          "start": 909.4000000953674,
+          "responseStart": 950.5,
+          "end": 1883.8000000715256,
+          "bytes": 35348,
+          "transfer": 35648
+        },
+        {
+          "path": "/logo.png",
+          "start": 920.4000000953674,
+          "responseStart": 961.1000000238419,
+          "end": 1916.3000000715256,
+          "bytes": 35348,
+          "transfer": 35648
+        },
+        {
+          "path": "/logo.png",
+          "start": 935.1000000238419,
+          "responseStart": 976,
+          "end": 1931.9000000953674,
+          "bytes": 35348,
+          "transfer": 35648
+        },
+        {
+          "path": "/assets/inter-latin-wght-normal-CYcOjjCb.woff2",
+          "start": 976.3000000715256,
+          "responseStart": 1017.5,
+          "end": 2265.600000023842,
+          "bytes": 49084,
+          "transfer": 49384
+        },
+        {
+          "path": "/logo.png",
+          "start": 1058.1000000238419,
+          "responseStart": 1098.9000000953674,
+          "end": 2123.5,
+          "bytes": 35348,
+          "transfer": 35648
+        },
+        {
+          "path": "/logo.png",
+          "start": 1063.5,
+          "responseStart": 1104.7000000476837,
+          "end": 2139.5,
+          "bytes": 35348,
+          "transfer": 35648
+        },
+        {
+          "path": "/google-g.png",
+          "start": 1064.5,
+          "responseStart": 1956.6000000238419,
+          "end": 2409.4000000953674,
+          "bytes": 33661,
+          "transfer": 33961
+        },
+        {
+          "path": "/assets/google-sans-latin-500-normal-E4S5eqlD.woff2",
+          "start": 1074.7000000476837,
+          "responseStart": 1924.1000000238419,
+          "end": 2345.5,
+          "bytes": 22228,
+          "transfer": 22528
+        }
+      ],
+      "bounds": [
+        {
+          "text": "Welcome back.",
+          "rect": {
+            "x": 550,
+            "y": 446.640625,
+            "width": 340,
+            "height": 38.390625,
+            "top": 446.640625,
+            "right": 890,
+            "bottom": 485.03125,
+            "left": 550
+          }
+        }
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "route": "/",
+      "mobile": false,
+      "sample": 2,
+      "entries": [
+        {
+          "ms": 1056,
+          "renderTime": 1056,
+          "loadTime": 0,
+          "size": 9073,
+          "url": "",
+          "element": "<h1>Welcome back.</h1>"
+        }
+      ],
+      "shifts": [
+        {
+          "ms": 2264.7999999523163,
+          "value": 0.00011423269766348379,
+          "sources": [
+            {
+              "previous": {
+                "x": 550,
+                "y": 443.640625,
+                "width": 340,
+                "height": 39,
+                "top": 443.640625,
+                "right": 890,
+                "bottom": 482.640625,
+                "left": 550
+              },
+              "current": {
+                "x": 550,
+                "y": 445.640625,
+                "width": 340,
+                "height": 39,
+                "top": 445.640625,
+                "right": 890,
+                "bottom": 484.640625,
+                "left": 550
+              }
+            },
+            {
+              "previous": {
+                "x": 550,
+                "y": 496.03125,
+                "width": 340,
+                "height": 17,
+                "top": 496.03125,
+                "right": 890,
+                "bottom": 513.03125,
+                "left": 550
+              },
+              "current": {
+                "x": 550,
+                "y": 497.03125,
+                "width": 340,
+                "height": 17,
+                "top": 497.03125,
+                "right": 890,
+                "bottom": 514.03125,
+                "left": 550
+              }
+            },
+            {
+              "element": "<span>Velocity Tours</span>",
+              "previous": {
+                "x": 694.78125,
+                "y": 361.046875,
+                "width": 114,
+                "height": 28.5,
+                "top": 361.046875,
+                "right": 808.78125,
+                "bottom": 389.546875,
+                "left": 694.78125
+              },
+              "current": {
+                "x": 689.5625,
+                "y": 361.046875,
+                "width": 125,
+                "height": 28.5,
+                "top": 361.046875,
+                "right": 814.5625,
+                "bottom": 389.546875,
+                "left": 689.5625
+              }
+            },
+            {
+              "element": "<img width=\"159\" height=\"155\" alt=\"\" class=\"brand-logo \" src=\"/logo.png\">",
+              "previous": {
+                "x": 631.78125,
+                "y": 349.953125,
+                "width": 52,
+                "height": 50.6875,
+                "top": 349.953125,
+                "right": 683.78125,
+                "bottom": 400.640625,
+                "left": 631.78125
+              },
+              "current": {
+                "x": 625.5625,
+                "y": 349.953125,
+                "width": 52,
+                "height": 50.6875,
+                "top": 349.953125,
+                "right": 677.5625,
+                "bottom": 400.640625,
+                "left": 625.5625
+              }
+            }
+          ]
+        },
+        {
+          "ms": 2311.399999976158,
+          "value": 0.00000808226032021605,
+          "sources": [
+            {
+              "element": "<span>Continue with Google</span>",
+              "previous": {
+                "x": 666.1875,
+                "y": 558.03125,
+                "width": 137.609375,
+                "height": 20,
+                "top": 558.03125,
+                "right": 803.796875,
+                "bottom": 578.03125,
+                "left": 666.1875
+              },
+              "current": {
+                "x": 661.34375,
+                "y": 558.03125,
+                "width": 147.3125,
+                "height": 20,
+                "top": 558.03125,
+                "right": 808.65625,
+                "bottom": 578.03125,
+                "left": 661.34375
+              }
+            },
+            {
+              "element": "<img width=\"20\" height=\"20\" alt=\"\" aria-hidden=\"true\" src=\"/google-g.png\">",
+              "previous": {
+                "x": 636.1875,
+                "y": 557.828125,
+                "width": 20,
+                "height": 20.390625,
+                "top": 557.828125,
+                "right": 656.1875,
+                "bottom": 578.21875,
+                "left": 636.1875
+              },
+              "current": {
+                "x": 631.34375,
+                "y": 557.828125,
+                "width": 20,
+                "height": 20.390625,
+                "top": 557.828125,
+                "right": 651.34375,
+                "bottom": 578.21875,
+                "left": 631.34375
+              }
+            }
+          ]
+        }
+      ],
+      "financialPaint": null,
+      "path": "/login",
+      "cls": 0.00012231495798369985,
+      "navigation": {
+        "name": "http://127.0.0.1:4175/",
+        "entryType": "navigation",
+        "startTime": 0,
+        "duration": 828.7000000476837,
+        "navigationId": 7990,
+        "initiatorType": "navigation",
+        "deliveryType": "",
+        "nextHopProtocol": "http/1.1",
+        "renderBlockingStatus": "non-blocking",
+        "contentType": "text/html",
+        "contentEncoding": "gzip",
+        "workerStart": 0,
+        "workerRouterEvaluationStart": 0,
+        "workerCacheLookupStart": 0,
+        "workerMatchedRouterSource": "",
+        "workerFinalRouterSource": "",
+        "workerMatchedSourceType": "",
+        "workerFinalSourceType": "",
+        "redirectStart": 0,
+        "redirectEnd": 0,
+        "fetchStart": 0.2999999523162842,
+        "domainLookupStart": 0.2999999523162842,
+        "domainLookupEnd": 0.2999999523162842,
+        "connectStart": 0.2999999523162842,
+        "secureConnectionStart": 0,
+        "connectEnd": 0.2999999523162842,
+        "requestStart": 1.100000023841858,
+        "responseStart": 41.200000047683716,
+        "firstInterimResponseStart": 0,
+        "finalResponseHeadersStart": 41.200000047683716,
+        "responseEnd": 54.60000002384186,
+        "transferSize": 989,
+        "encodedBodySize": 689,
+        "decodedBodySize": 1430,
+        "responseStatus": 200,
+        "serverTiming": [],
+        "unloadEventStart": 0,
+        "unloadEventEnd": 0,
+        "domInteractive": 557.2999999523163,
+        "domContentLoadedEventStart": 826.1000000238419,
+        "domContentLoadedEventEnd": 826.7000000476837,
+        "domComplete": 827.2999999523163,
+        "loadEventStart": 827.2999999523163,
+        "loadEventEnd": 828.7000000476837,
+        "type": "navigate",
+        "redirectCount": 0,
+        "activationStart": 0,
+        "criticalCHRestart": 0,
+        "notRestoredReasons": null,
+        "confidence": {
+          "randomizedTriggerRate": 0.4994798,
+          "value": "high"
+        }
+      },
+      "resources": [
+        {
+          "path": "/assets/index-CP3FjT2U.js",
+          "start": 68.89999997615814,
+          "responseStart": 109.89999997615814,
+          "end": 260.2999999523163,
+          "bytes": 6188,
+          "transfer": 6488
+        },
+        {
+          "path": "/assets/react-vendor-XAuiaRzI.js",
+          "start": 69.70000004768372,
+          "responseStart": 110.70000004768372,
+          "end": 751.6000000238419,
+          "bytes": 74954,
+          "transfer": 75254
+        },
+        {
+          "path": "/assets/icons-Cz6Ha1Ev.js",
+          "start": 70.5,
+          "responseStart": 111.60000002384186,
+          "end": 244.29999995231628,
+          "bytes": 4625,
+          "transfer": 4925
+        },
+        {
+          "path": "/assets/index-I8JQS80L.css",
+          "start": 71,
+          "responseStart": 112,
+          "end": 531.5,
+          "bytes": 31485,
+          "transfer": 31785
+        },
+        {
+          "path": "/registerSW.js",
+          "start": 73,
+          "responseStart": 114.29999995231628,
+          "end": 168.70000004768372,
+          "bytes": 134,
+          "transfer": 434
+        },
+        {
+          "path": "/api/auth/session",
+          "start": 879,
+          "responseStart": 919.7000000476837,
+          "end": 926.3999999761581,
+          "bytes": 69,
+          "transfer": 369
+        },
+        {
+          "path": "/logo.png",
+          "start": 882.6000000238419,
+          "responseStart": 923.2000000476837,
+          "end": 1876.7999999523163,
+          "bytes": 35348,
+          "transfer": 35648
+        },
+        {
+          "path": "/logo.png",
+          "start": 889.5,
+          "responseStart": 930.2000000476837,
+          "end": 1923.7999999523163,
+          "bytes": 35348,
+          "transfer": 35648
+        },
+        {
+          "path": "/logo.png",
+          "start": 898.2999999523163,
+          "responseStart": 939,
+          "end": 1939.7000000476837,
+          "bytes": 35348,
+          "transfer": 35648
+        },
+        {
+          "path": "/assets/inter-latin-wght-normal-CYcOjjCb.woff2",
+          "start": 920.1000000238419,
+          "responseStart": 961.2999999523163,
+          "end": 2241.7000000476837,
+          "bytes": 49084,
+          "transfer": 49384
+        },
+        {
+          "path": "/logo.png",
+          "start": 973.7000000476837,
+          "responseStart": 1014.6000000238419,
+          "end": 2051.399999976158,
+          "bytes": 35348,
+          "transfer": 35648
+        },
+        {
+          "path": "/logo.png",
+          "start": 985,
+          "responseStart": 1026.3999999761581,
+          "end": 2051.600000023842,
+          "bytes": 35348,
+          "transfer": 35648
+        },
+        {
+          "path": "/google-g.png",
+          "start": 986.1000000238419,
+          "responseStart": 1964.1000000238419,
+          "end": 2368.7000000476837,
+          "bytes": 33661,
+          "transfer": 33961
+        },
+        {
+          "path": "/assets/google-sans-latin-500-normal-E4S5eqlD.woff2",
+          "start": 991.1000000238419,
+          "responseStart": 1917.1000000238419,
+          "end": 2305.7999999523163,
+          "bytes": 22228,
+          "transfer": 22528
+        }
+      ],
+      "bounds": [
+        {
+          "text": "Welcome back.",
+          "rect": {
+            "x": 550,
+            "y": 446.640625,
+            "width": 340,
+            "height": 38.390625,
+            "top": 446.640625,
+            "right": 890,
+            "bottom": 485.03125,
+            "left": 550
+          }
+        }
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "route": "/",
+      "mobile": false,
+      "sample": 3,
+      "entries": [
+        {
+          "ms": 1128,
+          "renderTime": 1128,
+          "loadTime": 0,
+          "size": 9073,
+          "url": "",
+          "element": "<h1>Welcome back.</h1>"
+        }
+      ],
+      "shifts": [
+        {
+          "ms": 2296,
+          "value": 0.00011423269766348379,
+          "sources": [
+            {
+              "previous": {
+                "x": 550,
+                "y": 443.640625,
+                "width": 340,
+                "height": 39,
+                "top": 443.640625,
+                "right": 890,
+                "bottom": 482.640625,
+                "left": 550
+              },
+              "current": {
+                "x": 550,
+                "y": 445.640625,
+                "width": 340,
+                "height": 39,
+                "top": 445.640625,
+                "right": 890,
+                "bottom": 484.640625,
+                "left": 550
+              }
+            },
+            {
+              "previous": {
+                "x": 550,
+                "y": 496.03125,
+                "width": 340,
+                "height": 17,
+                "top": 496.03125,
+                "right": 890,
+                "bottom": 513.03125,
+                "left": 550
+              },
+              "current": {
+                "x": 550,
+                "y": 497.03125,
+                "width": 340,
+                "height": 17,
+                "top": 497.03125,
+                "right": 890,
+                "bottom": 514.03125,
+                "left": 550
+              }
+            },
+            {
+              "element": "<span>Velocity Tours</span>",
+              "previous": {
+                "x": 694.78125,
+                "y": 361.046875,
+                "width": 114,
+                "height": 28.5,
+                "top": 361.046875,
+                "right": 808.78125,
+                "bottom": 389.546875,
+                "left": 694.78125
+              },
+              "current": {
+                "x": 689.5625,
+                "y": 361.046875,
+                "width": 125,
+                "height": 28.5,
+                "top": 361.046875,
+                "right": 814.5625,
+                "bottom": 389.546875,
+                "left": 689.5625
+              }
+            },
+            {
+              "element": "<img width=\"159\" height=\"155\" alt=\"\" class=\"brand-logo \" src=\"/logo.png\">",
+              "previous": {
+                "x": 631.78125,
+                "y": 349.953125,
+                "width": 52,
+                "height": 50.6875,
+                "top": 349.953125,
+                "right": 683.78125,
+                "bottom": 400.640625,
+                "left": 631.78125
+              },
+              "current": {
+                "x": 625.5625,
+                "y": 349.953125,
+                "width": 52,
+                "height": 50.6875,
+                "top": 349.953125,
+                "right": 677.5625,
+                "bottom": 400.640625,
+                "left": 625.5625
+              }
+            }
+          ]
+        },
+        {
+          "ms": 2342.8000000715256,
+          "value": 0.00000808226032021605,
+          "sources": [
+            {
+              "element": "<span>Continue with Google</span>",
+              "previous": {
+                "x": 666.1875,
+                "y": 558.03125,
+                "width": 137.609375,
+                "height": 20,
+                "top": 558.03125,
+                "right": 803.796875,
+                "bottom": 578.03125,
+                "left": 666.1875
+              },
+              "current": {
+                "x": 661.34375,
+                "y": 558.03125,
+                "width": 147.3125,
+                "height": 20,
+                "top": 558.03125,
+                "right": 808.65625,
+                "bottom": 578.03125,
+                "left": 661.34375
+              }
+            },
+            {
+              "element": "<img width=\"20\" height=\"20\" alt=\"\" aria-hidden=\"true\" src=\"/google-g.png\">",
+              "previous": {
+                "x": 636.1875,
+                "y": 557.828125,
+                "width": 20,
+                "height": 20.390625,
+                "top": 557.828125,
+                "right": 656.1875,
+                "bottom": 578.21875,
+                "left": 636.1875
+              },
+              "current": {
+                "x": 631.34375,
+                "y": 557.828125,
+                "width": 20,
+                "height": 20.390625,
+                "top": 557.828125,
+                "right": 651.34375,
+                "bottom": 578.21875,
+                "left": 631.34375
+              }
+            }
+          ]
+        }
+      ],
+      "financialPaint": null,
+      "path": "/login",
+      "cls": 0.00012231495798369985,
+      "navigation": {
+        "name": "http://127.0.0.1:4175/",
+        "entryType": "navigation",
+        "startTime": 0,
+        "duration": 854,
+        "navigationId": 2995,
+        "initiatorType": "navigation",
+        "deliveryType": "",
+        "nextHopProtocol": "http/1.1",
+        "renderBlockingStatus": "non-blocking",
+        "contentType": "text/html",
+        "contentEncoding": "gzip",
+        "workerStart": 0,
+        "workerRouterEvaluationStart": 0,
+        "workerCacheLookupStart": 0,
+        "workerMatchedRouterSource": "",
+        "workerFinalRouterSource": "",
+        "workerMatchedSourceType": "",
+        "workerFinalSourceType": "",
+        "redirectStart": 0,
+        "redirectEnd": 0,
+        "fetchStart": 0.30000007152557373,
+        "domainLookupStart": 0.30000007152557373,
+        "domainLookupEnd": 0.30000007152557373,
+        "connectStart": 0.30000007152557373,
+        "secureConnectionStart": 0,
+        "connectEnd": 0.30000007152557373,
+        "requestStart": 1,
+        "responseStart": 41.200000047683716,
+        "firstInterimResponseStart": 0,
+        "finalResponseHeadersStart": 41.200000047683716,
+        "responseEnd": 61.39999997615814,
+        "transferSize": 989,
+        "encodedBodySize": 689,
+        "decodedBodySize": 1430,
+        "responseStatus": 200,
+        "serverTiming": [],
+        "unloadEventStart": 0,
+        "unloadEventEnd": 0,
+        "domInteractive": 556.3999999761581,
+        "domContentLoadedEventStart": 852.3000000715256,
+        "domContentLoadedEventEnd": 852.6000000238419,
+        "domComplete": 853.1000000238419,
+        "loadEventStart": 853.1000000238419,
+        "loadEventEnd": 854,
+        "type": "navigate",
+        "redirectCount": 0,
+        "activationStart": 0,
+        "criticalCHRestart": 0,
+        "notRestoredReasons": null,
+        "confidence": {
+          "randomizedTriggerRate": 0.4994798,
+          "value": "high"
+        }
+      },
+      "resources": [
+        {
+          "path": "/assets/index-CP3FjT2U.js",
+          "start": 75.30000007152557,
+          "responseStart": 118,
+          "end": 265.10000002384186,
+          "bytes": 6188,
+          "transfer": 6488
+        },
+        {
+          "path": "/assets/react-vendor-XAuiaRzI.js",
+          "start": 77.70000004768372,
+          "responseStart": 119.30000007152557,
+          "end": 753.3000000715256,
+          "bytes": 74954,
+          "transfer": 75254
+        },
+        {
+          "path": "/assets/icons-Cz6Ha1Ev.js",
+          "start": 78,
+          "responseStart": 120.30000007152557,
+          "end": 249.30000007152557,
+          "bytes": 4625,
+          "transfer": 4925
+        },
+        {
+          "path": "/assets/index-I8JQS80L.css",
+          "start": 78.20000004768372,
+          "responseStart": 120.30000007152557,
+          "end": 532.8999999761581,
+          "bytes": 31485,
+          "transfer": 31785
+        },
+        {
+          "path": "/registerSW.js",
+          "start": 78.39999997615814,
+          "responseStart": 120.39999997615814,
+          "end": 155.20000004768372,
+          "bytes": 134,
+          "transfer": 434
+        },
+        {
+          "path": "/api/auth/session",
+          "start": 908.1000000238419,
+          "responseStart": 949,
+          "end": 958.3000000715256,
+          "bytes": 69,
+          "transfer": 369
+        },
+        {
+          "path": "/logo.png",
+          "start": 913.1000000238419,
+          "responseStart": 953.8999999761581,
+          "end": 1894.6000000238419,
+          "bytes": 35348,
+          "transfer": 35648
+        },
+        {
+          "path": "/logo.png",
+          "start": 919.6000000238419,
+          "responseStart": 960,
+          "end": 1926.6000000238419,
+          "bytes": 35348,
+          "transfer": 35648
+        },
+        {
+          "path": "/logo.png",
+          "start": 935.7000000476837,
+          "responseStart": 976.3999999761581,
+          "end": 1941.8000000715256,
+          "bytes": 35348,
+          "transfer": 35648
+        },
+        {
+          "path": "/assets/inter-latin-wght-normal-CYcOjjCb.woff2",
+          "start": 968,
+          "responseStart": 1008.7000000476837,
+          "end": 2274.2000000476837,
+          "bytes": 49084,
+          "transfer": 49384
+        },
+        {
+          "path": "/logo.png",
+          "start": 1032.2000000476837,
+          "responseStart": 1073,
+          "end": 2098.3000000715256,
+          "bytes": 35348,
+          "transfer": 35648
+        },
+        {
+          "path": "/logo.png",
+          "start": 1044,
+          "responseStart": 1085.3999999761581,
+          "end": 2130.2000000476837,
+          "bytes": 35348,
+          "transfer": 35648
+        },
+        {
+          "path": "/google-g.png",
+          "start": 1045,
+          "responseStart": 1966.8999999761581,
+          "end": 2400.3000000715256,
+          "bytes": 33661,
+          "transfer": 33961
+        },
+        {
+          "path": "/assets/google-sans-latin-500-normal-E4S5eqlD.woff2",
+          "start": 1048.5,
+          "responseStart": 1934.8999999761581,
+          "end": 2337.100000023842,
+          "bytes": 22228,
+          "transfer": 22528
+        }
+      ],
+      "bounds": [
+        {
+          "text": "Welcome back.",
+          "rect": {
+            "x": 550,
+            "y": 446.640625,
+            "width": 340,
+            "height": 38.390625,
+            "top": 446.640625,
+            "right": 890,
+            "bottom": 485.03125,
+            "left": 550
+          }
+        }
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "route": "/app",
+      "mobile": true,
+      "sample": 1,
+      "entries": [
+        {
+          "ms": 1972,
+          "renderTime": 1972,
+          "loadTime": 1948.6000000238419,
+          "size": 2256,
+          "url": "http://127.0.0.1:4175/logo.png",
+          "element": "<img width=\"159\" height=\"155\" alt=\"\" class=\"brand-logo loading-logo\" src=\"/logo.png\">"
+        },
+        {
+          "ms": 2948,
+          "renderTime": 2948,
+          "loadTime": 0,
+          "size": 10640,
+          "url": "",
+          "element": "<p class=\"balance-value\">₹1,08,00,500</p>"
+        }
+      ],
+      "shifts": [],
+      "financialPaint": 2923.399999976158,
+      "path": "/app",
+      "cls": 0,
+      "navigation": {
+        "name": "http://127.0.0.1:4175/app",
+        "entryType": "navigation",
+        "startTime": 0,
+        "duration": 830.8999999761581,
+        "navigationId": 9808,
+        "initiatorType": "navigation",
+        "deliveryType": "",
+        "nextHopProtocol": "http/1.1",
+        "renderBlockingStatus": "non-blocking",
+        "contentType": "text/html",
+        "contentEncoding": "gzip",
+        "workerStart": 0,
+        "workerRouterEvaluationStart": 0,
+        "workerCacheLookupStart": 0,
+        "workerMatchedRouterSource": "",
+        "workerFinalRouterSource": "",
+        "workerMatchedSourceType": "",
+        "workerFinalSourceType": "",
+        "redirectStart": 0,
+        "redirectEnd": 0,
+        "fetchStart": 0.3999999761581421,
+        "domainLookupStart": 0.3999999761581421,
+        "domainLookupEnd": 0.3999999761581421,
+        "connectStart": 0.3999999761581421,
+        "secureConnectionStart": 0,
+        "connectEnd": 0.3999999761581421,
+        "requestStart": 1.2000000476837158,
+        "responseStart": 41.200000047683716,
+        "firstInterimResponseStart": 0,
+        "finalResponseHeadersStart": 41.200000047683716,
+        "responseEnd": 54.200000047683716,
+        "transferSize": 989,
+        "encodedBodySize": 689,
+        "decodedBodySize": 1430,
+        "responseStatus": 200,
+        "serverTiming": [],
+        "unloadEventStart": 0,
+        "unloadEventEnd": 0,
+        "domInteractive": 564.6000000238419,
+        "domContentLoadedEventStart": 828,
+        "domContentLoadedEventEnd": 828.5,
+        "domComplete": 829.2000000476837,
+        "loadEventStart": 829.2000000476837,
+        "loadEventEnd": 830.8999999761581,
+        "type": "navigate",
+        "redirectCount": 0,
+        "activationStart": 0,
+        "criticalCHRestart": 0,
+        "notRestoredReasons": null,
+        "confidence": {
+          "randomizedTriggerRate": 0.4994798,
+          "value": "low"
+        }
+      },
+      "resources": [
+        {
+          "path": "/assets/index-CP3FjT2U.js",
+          "start": 80.39999997615814,
+          "responseStart": 122.20000004768372,
+          "end": 268.8000000715256,
+          "bytes": 6188,
+          "transfer": 6488
+        },
+        {
+          "path": "/assets/react-vendor-XAuiaRzI.js",
+          "start": 81.70000004768372,
+          "responseStart": 123.10000002384186,
+          "end": 763,
+          "bytes": 74954,
+          "transfer": 75254
+        },
+        {
+          "path": "/assets/icons-Cz6Ha1Ev.js",
+          "start": 82.89999997615814,
+          "responseStart": 124,
+          "end": 252.70000004768372,
+          "bytes": 4625,
+          "transfer": 4925
+        },
+        {
+          "path": "/assets/index-I8JQS80L.css",
+          "start": 83.70000004768372,
+          "responseStart": 124.60000002384186,
+          "end": 538.7000000476837,
+          "bytes": 31485,
+          "transfer": 31785
+        },
+        {
+          "path": "/registerSW.js",
+          "start": 84.39999997615814,
+          "responseStart": 125.10000002384186,
+          "end": 170.39999997615814,
+          "bytes": 134,
+          "transfer": 434
+        },
+        {
+          "path": "/logo.png",
+          "start": 882.1000000238419,
+          "responseStart": 922.5,
+          "end": 1615.3000000715256,
+          "bytes": 35348,
+          "transfer": 35648
+        },
+        {
+          "path": "/assets/inter-latin-wght-normal-CYcOjjCb.woff2",
+          "start": 905.3999999761581,
+          "responseStart": 946.3999999761581,
+          "end": 1962.6000000238419,
+          "bytes": 49084,
+          "transfer": 49384
+        },
+        {
+          "path": "/api/auth/session",
+          "start": 940.6000000238419,
+          "responseStart": 981.1000000238419,
+          "end": 1001.1000000238419,
+          "bytes": 424,
+          "transfer": 724
+        },
+        {
+          "path": "/logo.png",
+          "start": 944.5,
+          "responseStart": 985,
+          "end": 1821.2000000476837,
+          "bytes": 35348,
+          "transfer": 35648
+        },
+        {
+          "path": "/assets/AdminLayout-DTzf3vwF.js",
+          "start": 1016.8999999761581,
+          "responseStart": 1057.5,
+          "end": 1126.1000000238419,
+          "bytes": 1989,
+          "transfer": 2289
+        },
+        {
+          "path": "/assets/Button-CGWzcGbd.js",
+          "start": 1017.8999999761581,
+          "responseStart": 1058.2000000476837,
+          "end": 1094.6000000238419,
+          "bytes": 369,
+          "transfer": 669
+        },
+        {
+          "path": "/assets/ui-vendor-WaLP5tdT.js",
+          "start": 1018.3000000715256,
+          "responseStart": 1059.3999999761581,
+          "end": 2137.600000023842,
+          "bytes": 74467,
+          "transfer": 74767
+        },
+        {
+          "path": "/assets/Dropdown-CJoWPqjd.js",
+          "start": 1018.8999999761581,
+          "responseStart": 1134.8999999761581,
+          "end": 1174.2000000476837,
+          "bytes": 601,
+          "transfer": 901
+        },
+        {
+          "path": "/logo.png",
+          "start": 1026.1000000238419,
+          "responseStart": 1166.3999999761581,
+          "end": 1947.6000000238419,
+          "bytes": 35348,
+          "transfer": 35648
+        },
+        {
+          "path": "/assets/DashboardHome-VUHTLajd.js",
+          "start": 2307.8000000715256,
+          "responseStart": 2348.5,
+          "end": 2422.5,
+          "bytes": 2893,
+          "transfer": 3193
+        },
+        {
+          "path": "/assets/money-DAQEKOgr.js",
+          "start": 2309.2000000476837,
+          "responseStart": 2349.8000000715256,
+          "end": 2374.8000000715256,
+          "bytes": 340,
+          "transfer": 640
+        },
+        {
+          "path": "/assets/EmptyState-f-qlJTnM.js",
+          "start": 2310,
+          "responseStart": 2350.2000000476837,
+          "end": 2390.8000000715256,
+          "bytes": 510,
+          "transfer": 810
+        },
+        {
+          "path": "/assets/analytics-BQ-fRk-g.js",
+          "start": 2310.399999976158,
+          "responseStart": 2350.8000000715256,
+          "end": 2391,
+          "bytes": 1148,
+          "transfer": 1448
+        },
+        {
+          "path": "/assets/gst-BFVigaNH.js",
+          "start": 2310.899999976158,
+          "responseStart": 2351.100000023842,
+          "end": 2406.7000000476837,
+          "bytes": 210,
+          "transfer": 510
+        },
+        {
+          "path": "/assets/financialSummary-orILtKoI.js",
+          "start": 2311.600000023842,
+          "responseStart": 2351.899999976158,
+          "end": 2406.899999976158,
+          "bytes": 315,
+          "transfer": 615
+        },
+        {
+          "path": "/assets/GstFilings-SZeGtkck.js",
+          "start": 2312.399999976158,
+          "responseStart": 2415.100000023842,
+          "end": 2439.3000000715256,
+          "bytes": 2373,
+          "transfer": 2673
+        },
+        {
+          "path": "/assets/Select-CKD_pg-D.js",
+          "start": 2312.899999976158,
+          "responseStart": 2431.100000023842,
+          "end": 2454.7000000476837,
+          "bytes": 462,
+          "transfer": 762
+        },
+        {
+          "path": "/assets/Field-cCmAp-GP.js",
+          "start": 2313.399999976158,
+          "responseStart": 2431.2000000476837,
+          "end": 2454.8000000715256,
+          "bytes": 609,
+          "transfer": 909
+        },
+        {
+          "path": "/assets/status-CY5Hg9h8.js",
+          "start": 2313.8000000715256,
+          "responseStart": 2447.100000023842,
+          "end": 2470.7000000476837,
+          "bytes": 95,
+          "transfer": 395
+        },
+        {
+          "path": "/assets/PageHeader-f0T4_tpz.js",
+          "start": 2314.7000000476837,
+          "responseStart": 2447.100000023842,
+          "end": 2470.899999976158,
+          "bytes": 197,
+          "transfer": 497
+        },
+        {
+          "path": "/assets/DataTable-C1oT2L1x.js",
+          "start": 2315.7000000476837,
+          "responseStart": 2462.8000000715256,
+          "end": 2550.5,
+          "bytes": 14625,
+          "transfer": 14925
+        },
+        {
+          "path": "/assets/Badge-CLLwHzVv.js",
+          "start": 2316.8000000715256,
+          "responseStart": 2479.7000000476837,
+          "end": 2502.7000000476837,
+          "bytes": 380,
+          "transfer": 680
+        },
+        {
+          "path": "/api/bookings/overview",
+          "start": 2650.399999976158,
+          "responseStart": 2691.3000000715256,
+          "end": 2724.5,
+          "bytes": 3191,
+          "transfer": 3491
+        },
+        {
+          "path": "/api/cash/summary",
+          "start": 2652.399999976158,
+          "responseStart": 2692.8000000715256,
+          "end": 2709.7000000476837,
+          "bytes": 166,
+          "transfer": 466
+        },
+        {
+          "path": "/api/gst/filings",
+          "start": 2920.3000000715256,
+          "responseStart": 2960.8000000715256,
+          "end": 2978.3000000715256,
+          "bytes": 1374,
+          "transfer": 1674
+        },
+        {
+          "path": "/api/bookings/overview",
+          "start": 3529.399999976158,
+          "responseStart": 3569.899999976158,
+          "end": 3599.3000000715256,
+          "bytes": 3191,
+          "transfer": 3491
+        }
+      ],
+      "bounds": [
+        {
+          "text": "Customer outstanding₹1,08,00,5001000 bookings to collectSynthetic customer 0₹10,800.50 dueVendor outstanding₹57,00,0002000 bills to paySynthetic vendor₹2,850 dueDecember2026Monthly revenue₹9,79,441.50+0.0% vs. last monthMonthly profit₹4,15,034.86Excludes GST and separately recorded TDS",
+          "rect": {
+            "x": 16,
+            "y": 260,
+            "width": 358,
+            "height": 452.234375,
+            "top": 260,
+            "right": 374,
+            "bottom": 712.234375,
+            "left": 16
+          }
+        },
+        {
+          "text": "₹1,08,00,500",
+          "rect": {
+            "x": 31,
+            "y": 349.84375,
+            "width": 142,
+            "height": 73.59375,
+            "top": 349.84375,
+            "right": 173,
+            "bottom": 423.4375,
+            "left": 31
+          }
+        },
+        {
+          "text": "₹57,00,000",
+          "rect": {
+            "x": 217,
+            "y": 349.84375,
+            "width": 142,
+            "height": 73.59375,
+            "top": 349.84375,
+            "right": 359,
+            "bottom": 423.4375,
+            "left": 217
+          }
+        }
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "route": "/app",
+      "mobile": true,
+      "sample": 2,
+      "entries": [
+        {
+          "ms": 1940,
+          "renderTime": 1940,
+          "loadTime": 1911.8000000715256,
+          "size": 2256,
+          "url": "http://127.0.0.1:4175/logo.png",
+          "element": "<img width=\"159\" height=\"155\" alt=\"\" class=\"brand-logo loading-logo\" src=\"/logo.png\">"
+        },
+        {
+          "ms": 2940,
+          "renderTime": 2940,
+          "loadTime": 0,
+          "size": 10640,
+          "url": "",
+          "element": "<p class=\"balance-value\">₹1,08,00,500</p>"
+        }
+      ],
+      "shifts": [],
+      "financialPaint": 2927.600000023842,
+      "path": "/app",
+      "cls": 0,
+      "navigation": {
+        "name": "http://127.0.0.1:4175/app",
+        "entryType": "navigation",
+        "startTime": 0,
+        "duration": 805.1000000238419,
+        "navigationId": 4478,
+        "initiatorType": "navigation",
+        "deliveryType": "",
+        "nextHopProtocol": "http/1.1",
+        "renderBlockingStatus": "non-blocking",
+        "contentType": "text/html",
+        "contentEncoding": "gzip",
+        "workerStart": 0,
+        "workerRouterEvaluationStart": 0,
+        "workerCacheLookupStart": 0,
+        "workerMatchedRouterSource": "",
+        "workerFinalRouterSource": "",
+        "workerMatchedSourceType": "",
+        "workerFinalSourceType": "",
+        "redirectStart": 0,
+        "redirectEnd": 0,
+        "fetchStart": 0.3999999761581421,
+        "domainLookupStart": 0.3999999761581421,
+        "domainLookupEnd": 0.3999999761581421,
+        "connectStart": 0.3999999761581421,
+        "secureConnectionStart": 0,
+        "connectEnd": 0.3999999761581421,
+        "requestStart": 1.2000000476837158,
+        "responseStart": 41.200000047683716,
+        "firstInterimResponseStart": 0,
+        "finalResponseHeadersStart": 41.200000047683716,
+        "responseEnd": 58.200000047683716,
+        "transferSize": 989,
+        "encodedBodySize": 689,
+        "decodedBodySize": 1430,
+        "responseStatus": 200,
+        "serverTiming": [],
+        "unloadEventStart": 0,
+        "unloadEventEnd": 0,
+        "domInteractive": 559.6000000238419,
+        "domContentLoadedEventStart": 803.3999999761581,
+        "domContentLoadedEventEnd": 803.6000000238419,
+        "domComplete": 804.3000000715256,
+        "loadEventStart": 804.3000000715256,
+        "loadEventEnd": 805.1000000238419,
+        "type": "navigate",
+        "redirectCount": 0,
+        "activationStart": 0,
+        "criticalCHRestart": 0,
+        "notRestoredReasons": null,
+        "confidence": {
+          "randomizedTriggerRate": 0.4994798,
+          "value": "high"
+        }
+      },
+      "resources": [
+        {
+          "path": "/assets/index-CP3FjT2U.js",
+          "start": 72.80000007152557,
+          "responseStart": 114.30000007152557,
+          "end": 262.39999997615814,
+          "bytes": 6188,
+          "transfer": 6488
+        },
+        {
+          "path": "/assets/react-vendor-XAuiaRzI.js",
+          "start": 73.60000002384186,
+          "responseStart": 115.30000007152557,
+          "end": 738.2000000476837,
+          "bytes": 74954,
+          "transfer": 75254
+        },
+        {
+          "path": "/assets/icons-Cz6Ha1Ev.js",
+          "start": 73.80000007152557,
+          "responseStart": 115.30000007152557,
+          "end": 246.5,
+          "bytes": 4625,
+          "transfer": 4925
+        },
+        {
+          "path": "/assets/index-I8JQS80L.css",
+          "start": 74,
+          "responseStart": 115.80000007152557,
+          "end": 533,
+          "bytes": 31485,
+          "transfer": 31785
+        },
+        {
+          "path": "/registerSW.js",
+          "start": 75.5,
+          "responseStart": 116.5,
+          "end": 167.20000004768372,
+          "bytes": 134,
+          "transfer": 434
+        },
+        {
+          "path": "/logo.png",
+          "start": 847.3000000715256,
+          "responseStart": 888,
+          "end": 1578.5,
+          "bytes": 35348,
+          "transfer": 35648
+        },
+        {
+          "path": "/assets/inter-latin-wght-normal-CYcOjjCb.woff2",
+          "start": 871.8000000715256,
+          "responseStart": 912.7000000476837,
+          "end": 1926.2000000476837,
+          "bytes": 49084,
+          "transfer": 49384
+        },
+        {
+          "path": "/api/auth/session",
+          "start": 909.3000000715256,
+          "responseStart": 950.1000000238419,
+          "end": 975.2000000476837,
+          "bytes": 424,
+          "transfer": 724
+        },
+        {
+          "path": "/logo.png",
+          "start": 915.1000000238419,
+          "responseStart": 955.5,
+          "end": 1767.8000000715256,
+          "bytes": 35348,
+          "transfer": 35648
+        },
+        {
+          "path": "/assets/AdminLayout-DTzf3vwF.js",
+          "start": 989.8000000715256,
+          "responseStart": 1030.3999999761581,
+          "end": 1101.6000000238419,
+          "bytes": 1989,
+          "transfer": 2289
+        },
+        {
+          "path": "/assets/Button-CGWzcGbd.js",
+          "start": 990.3999999761581,
+          "responseStart": 1030.8000000715256,
+          "end": 1069.5,
+          "bytes": 369,
+          "transfer": 669
+        },
+        {
+          "path": "/assets/ui-vendor-WaLP5tdT.js",
+          "start": 991.3999999761581,
+          "responseStart": 1032.3000000715256,
+          "end": 2101.3000000715256,
+          "bytes": 74467,
+          "transfer": 74767
+        },
+        {
+          "path": "/assets/Dropdown-CJoWPqjd.js",
+          "start": 992.3000000715256,
+          "responseStart": 1109.8000000715256,
+          "end": 1148.7000000476837,
+          "bytes": 601,
+          "transfer": 901
+        },
+        {
+          "path": "/logo.png",
+          "start": 1004.3999999761581,
+          "responseStart": 1142.2000000476837,
+          "end": 1910.2000000476837,
+          "bytes": 35348,
+          "transfer": 35648
+        },
+        {
+          "path": "/assets/DashboardHome-VUHTLajd.js",
+          "start": 2279.600000023842,
+          "responseStart": 2320.3000000715256,
+          "end": 2385.5,
+          "bytes": 2893,
+          "transfer": 3193
+        },
+        {
+          "path": "/assets/money-DAQEKOgr.js",
+          "start": 2280.899999976158,
+          "responseStart": 2321.2000000476837,
+          "end": 2353.7000000476837,
+          "bytes": 340,
+          "transfer": 640
+        },
+        {
+          "path": "/assets/EmptyState-f-qlJTnM.js",
+          "start": 2281.3000000715256,
+          "responseStart": 2321.7000000476837,
+          "end": 2353.8000000715256,
+          "bytes": 510,
+          "transfer": 810
+        },
+        {
+          "path": "/assets/analytics-BQ-fRk-g.js",
+          "start": 2281.5,
+          "responseStart": 2321.8000000715256,
+          "end": 2369.600000023842,
+          "bytes": 1148,
+          "transfer": 1448
+        },
+        {
+          "path": "/assets/gst-BFVigaNH.js",
+          "start": 2281.899999976158,
+          "responseStart": 2322.3000000715256,
+          "end": 2369.7000000476837,
+          "bytes": 210,
+          "transfer": 510
+        },
+        {
+          "path": "/assets/financialSummary-orILtKoI.js",
+          "start": 2282,
+          "responseStart": 2323,
+          "end": 2385.7000000476837,
+          "bytes": 315,
+          "transfer": 615
+        },
+        {
+          "path": "/assets/GstFilings-SZeGtkck.js",
+          "start": 2283,
+          "responseStart": 2394,
+          "end": 2433.600000023842,
+          "bytes": 2373,
+          "transfer": 2673
+        },
+        {
+          "path": "/assets/Select-CKD_pg-D.js",
+          "start": 2283.5,
+          "responseStart": 2394.100000023842,
+          "end": 2418.2000000476837,
+          "bytes": 462,
+          "transfer": 762
+        },
+        {
+          "path": "/assets/Field-cCmAp-GP.js",
+          "start": 2284,
+          "responseStart": 2409.8000000715256,
+          "end": 2418.5,
+          "bytes": 609,
+          "transfer": 909
+        },
+        {
+          "path": "/assets/status-CY5Hg9h8.js",
+          "start": 2284.5,
+          "responseStart": 2409.899999976158,
+          "end": 2433.399999976158,
+          "bytes": 95,
+          "transfer": 395
+        },
+        {
+          "path": "/assets/PageHeader-f0T4_tpz.js",
+          "start": 2284.8000000715256,
+          "responseStart": 2425.899999976158,
+          "end": 2448.5,
+          "bytes": 197,
+          "transfer": 497
+        },
+        {
+          "path": "/assets/DataTable-C1oT2L1x.js",
+          "start": 2285.100000023842,
+          "responseStart": 2425.899999976158,
+          "end": 2526.3000000715256,
+          "bytes": 14625,
+          "transfer": 14925
+        },
+        {
+          "path": "/assets/Badge-CLLwHzVv.js",
+          "start": 2285.399999976158,
+          "responseStart": 2458.899999976158,
+          "end": 2480.899999976158,
+          "bytes": 380,
+          "transfer": 680
+        },
+        {
+          "path": "/api/bookings/overview",
+          "start": 2607.3000000715256,
+          "responseStart": 2648.100000023842,
+          "end": 2684.7000000476837,
+          "bytes": 3191,
+          "transfer": 3491
+        },
+        {
+          "path": "/api/cash/summary",
+          "start": 2609,
+          "responseStart": 2649.5,
+          "end": 2669,
+          "bytes": 166,
+          "transfer": 466
+        },
+        {
+          "path": "/api/gst/filings",
+          "start": 2926.2000000476837,
+          "responseStart": 2966.8000000715256,
+          "end": 2988.2000000476837,
+          "bytes": 1374,
+          "transfer": 1674
+        },
+        {
+          "path": "/api/bookings/overview",
+          "start": 3538,
+          "responseStart": 3578.600000023842,
+          "end": 3621.2000000476837,
+          "bytes": 3191,
+          "transfer": 3491
+        }
+      ],
+      "bounds": [
+        {
+          "text": "Customer outstanding₹1,08,00,5001000 bookings to collectSynthetic customer 0₹10,800.50 dueVendor outstanding₹57,00,0002000 bills to paySynthetic vendor₹2,850 dueDecember2026Monthly revenue₹9,79,441.50+0.0% vs. last monthMonthly profit₹4,15,034.86Excludes GST and separately recorded TDS",
+          "rect": {
+            "x": 16,
+            "y": 260,
+            "width": 358,
+            "height": 452.234375,
+            "top": 260,
+            "right": 374,
+            "bottom": 712.234375,
+            "left": 16
+          }
+        },
+        {
+          "text": "₹1,08,00,500",
+          "rect": {
+            "x": 31,
+            "y": 349.84375,
+            "width": 142,
+            "height": 73.59375,
+            "top": 349.84375,
+            "right": 173,
+            "bottom": 423.4375,
+            "left": 31
+          }
+        },
+        {
+          "text": "₹57,00,000",
+          "rect": {
+            "x": 217,
+            "y": 349.84375,
+            "width": 142,
+            "height": 73.59375,
+            "top": 349.84375,
+            "right": 359,
+            "bottom": 423.4375,
+            "left": 217
+          }
+        }
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "route": "/app",
+      "mobile": true,
+      "sample": 3,
+      "entries": [
+        {
+          "ms": 2016,
+          "renderTime": 2016,
+          "loadTime": 1992.6999999284744,
+          "size": 2256,
+          "url": "http://127.0.0.1:4175/logo.png",
+          "element": "<img width=\"159\" height=\"155\" alt=\"\" class=\"brand-logo loading-logo\" src=\"/logo.png\">"
+        },
+        {
+          "ms": 3008,
+          "renderTime": 3008,
+          "loadTime": 0,
+          "size": 10640,
+          "url": "",
+          "element": "<p class=\"balance-value\">₹1,08,00,500</p>"
+        }
+      ],
+      "shifts": [],
+      "financialPaint": 2997.5999999046326,
+      "path": "/app",
+      "cls": 0,
+      "navigation": {
+        "name": "http://127.0.0.1:4175/app",
+        "entryType": "navigation",
+        "startTime": 0,
+        "duration": 862.6999999284744,
+        "navigationId": 1440,
+        "initiatorType": "navigation",
+        "deliveryType": "",
+        "nextHopProtocol": "http/1.1",
+        "renderBlockingStatus": "non-blocking",
+        "contentType": "text/html",
+        "contentEncoding": "gzip",
+        "workerStart": 0,
+        "workerRouterEvaluationStart": 0,
+        "workerCacheLookupStart": 0,
+        "workerMatchedRouterSource": "",
+        "workerFinalRouterSource": "",
+        "workerMatchedSourceType": "",
+        "workerFinalSourceType": "",
+        "redirectStart": 0,
+        "redirectEnd": 0,
+        "fetchStart": 0.3999999761581421,
+        "domainLookupStart": 0.3999999761581421,
+        "domainLookupEnd": 0.3999999761581421,
+        "connectStart": 0.3999999761581421,
+        "secureConnectionStart": 0,
+        "connectEnd": 0.3999999761581421,
+        "requestStart": 1.0999999046325684,
+        "responseStart": 41.299999952316284,
+        "firstInterimResponseStart": 0,
+        "finalResponseHeadersStart": 41.299999952316284,
+        "responseEnd": 72.29999995231628,
+        "transferSize": 989,
+        "encodedBodySize": 689,
+        "decodedBodySize": 1430,
+        "responseStatus": 200,
+        "serverTiming": [],
+        "unloadEventStart": 0,
+        "unloadEventEnd": 0,
+        "domInteractive": 593.8999999761581,
+        "domContentLoadedEventStart": 859.1999999284744,
+        "domContentLoadedEventEnd": 859.5999999046326,
+        "domComplete": 860.5999999046326,
+        "loadEventStart": 860.5999999046326,
+        "loadEventEnd": 862.6999999284744,
+        "type": "navigate",
+        "redirectCount": 0,
+        "activationStart": 0,
+        "criticalCHRestart": 0,
+        "notRestoredReasons": null,
+        "confidence": {
+          "randomizedTriggerRate": 0.4994798,
+          "value": "high"
+        }
+      },
+      "resources": [
+        {
+          "path": "/assets/index-CP3FjT2U.js",
+          "start": 95.39999997615814,
+          "responseStart": 137,
+          "end": 294.59999990463257,
+          "bytes": 6188,
+          "transfer": 6488
+        },
+        {
+          "path": "/assets/react-vendor-XAuiaRzI.js",
+          "start": 96.79999995231628,
+          "responseStart": 137.79999995231628,
+          "end": 769,
+          "bytes": 74954,
+          "transfer": 75254
+        },
+        {
+          "path": "/assets/icons-Cz6Ha1Ev.js",
+          "start": 98.09999990463257,
+          "responseStart": 139.39999997615814,
+          "end": 278.59999990463257,
+          "bytes": 4625,
+          "transfer": 4925
+        },
+        {
+          "path": "/assets/index-I8JQS80L.css",
+          "start": 98.29999995231628,
+          "responseStart": 139.29999995231628,
+          "end": 563.8999999761581,
+          "bytes": 31485,
+          "transfer": 31785
+        },
+        {
+          "path": "/registerSW.js",
+          "start": 99,
+          "responseStart": 139.89999997615814,
+          "end": 199.09999990463257,
+          "bytes": 134,
+          "transfer": 434
+        },
+        {
+          "path": "/logo.png",
+          "start": 917.5,
+          "responseStart": 958.1999999284744,
+          "end": 1594.5,
+          "bytes": 35348,
+          "transfer": 35648
+        },
+        {
+          "path": "/assets/inter-latin-wght-normal-CYcOjjCb.woff2",
+          "start": 948.5,
+          "responseStart": 989.2999999523163,
+          "end": 1974.8999999761581,
+          "bytes": 49084,
+          "transfer": 49384
+        },
+        {
+          "path": "/api/auth/session",
+          "start": 997.8999999761581,
+          "responseStart": 1039.0999999046326,
+          "end": 1070.3999999761581,
+          "bytes": 424,
+          "transfer": 724
+        },
+        {
+          "path": "/logo.png",
+          "start": 1001.7999999523163,
+          "responseStart": 1042.3999999761581,
+          "end": 1846.8999999761581,
+          "bytes": 35348,
+          "transfer": 35648
+        },
+        {
+          "path": "/assets/AdminLayout-DTzf3vwF.js",
+          "start": 1087,
+          "responseStart": 1127.5999999046326,
+          "end": 1196.2999999523163,
+          "bytes": 1989,
+          "transfer": 2289
+        },
+        {
+          "path": "/assets/Button-CGWzcGbd.js",
+          "start": 1087.6999999284744,
+          "responseStart": 1128,
+          "end": 1165.5,
+          "bytes": 369,
+          "transfer": 669
+        },
+        {
+          "path": "/assets/ui-vendor-WaLP5tdT.js",
+          "start": 1088.5,
+          "responseStart": 1130.0999999046326,
+          "end": 2165,
+          "bytes": 74467,
+          "transfer": 74767
+        },
+        {
+          "path": "/assets/Dropdown-CJoWPqjd.js",
+          "start": 1089.5999999046326,
+          "responseStart": 1205.6999999284744,
+          "end": 1244.1999999284744,
+          "bytes": 601,
+          "transfer": 901
+        },
+        {
+          "path": "/logo.png",
+          "start": 1098.2999999523163,
+          "responseStart": 1236.6999999284744,
+          "end": 1990.8999999761581,
+          "bytes": 35348,
+          "transfer": 35648
+        },
+        {
+          "path": "/assets/DashboardHome-VUHTLajd.js",
+          "start": 2349.7999999523163,
+          "responseStart": 2390.6999999284744,
+          "end": 2465.399999976158,
+          "bytes": 2893,
+          "transfer": 3193
+        },
+        {
+          "path": "/assets/money-DAQEKOgr.js",
+          "start": 2350.399999976158,
+          "responseStart": 2390.899999976158,
+          "end": 2418.6999999284744,
+          "bytes": 340,
+          "transfer": 640
+        },
+        {
+          "path": "/assets/EmptyState-f-qlJTnM.js",
+          "start": 2351,
+          "responseStart": 2391.2999999523163,
+          "end": 2418.7999999523163,
+          "bytes": 510,
+          "transfer": 810
+        },
+        {
+          "path": "/assets/analytics-BQ-fRk-g.js",
+          "start": 2351.399999976158,
+          "responseStart": 2391.6999999284744,
+          "end": 2434.5999999046326,
+          "bytes": 1148,
+          "transfer": 1448
+        },
+        {
+          "path": "/assets/gst-BFVigaNH.js",
+          "start": 2351.899999976158,
+          "responseStart": 2392.1999999284744,
+          "end": 2434.6999999284744,
+          "bytes": 210,
+          "transfer": 510
+        },
+        {
+          "path": "/assets/financialSummary-orILtKoI.js",
+          "start": 2352.5,
+          "responseStart": 2392.6999999284744,
+          "end": 2449.5,
+          "bytes": 315,
+          "transfer": 615
+        },
+        {
+          "path": "/assets/GstFilings-SZeGtkck.js",
+          "start": 2352.899999976158,
+          "responseStart": 2458.899999976158,
+          "end": 2513.1999999284744,
+          "bytes": 2373,
+          "transfer": 2673
+        },
+        {
+          "path": "/assets/Select-CKD_pg-D.js",
+          "start": 2353.2999999523163,
+          "responseStart": 2459,
+          "end": 2481.5,
+          "bytes": 462,
+          "transfer": 762
+        },
+        {
+          "path": "/assets/Field-cCmAp-GP.js",
+          "start": 2353.6999999284744,
+          "responseStart": 2474.899999976158,
+          "end": 2498,
+          "bytes": 609,
+          "transfer": 909
+        },
+        {
+          "path": "/assets/status-CY5Hg9h8.js",
+          "start": 2354.2999999523163,
+          "responseStart": 2474.899999976158,
+          "end": 2498.2999999523163,
+          "bytes": 95,
+          "transfer": 395
+        },
+        {
+          "path": "/assets/PageHeader-f0T4_tpz.js",
+          "start": 2354.899999976158,
+          "responseStart": 2489.7999999523163,
+          "end": 2513.399999976158,
+          "bytes": 197,
+          "transfer": 497
+        },
+        {
+          "path": "/assets/DataTable-C1oT2L1x.js",
+          "start": 2355.1999999284744,
+          "responseStart": 2505.6999999284744,
+          "end": 2591.7999999523163,
+          "bytes": 14625,
+          "transfer": 14925
+        },
+        {
+          "path": "/assets/Badge-CLLwHzVv.js",
+          "start": 2355.5,
+          "responseStart": 2521.7999999523163,
+          "end": 2543.7999999523163,
+          "bytes": 380,
+          "transfer": 680
+        },
+        {
+          "path": "/api/bookings/overview",
+          "start": 2679.6999999284744,
+          "responseStart": 2720.5,
+          "end": 2765.1999999284744,
+          "bytes": 3191,
+          "transfer": 3491
+        },
+        {
+          "path": "/api/cash/summary",
+          "start": 2683,
+          "responseStart": 2723.5,
+          "end": 2749.399999976158,
+          "bytes": 166,
+          "transfer": 466
+        },
+        {
+          "path": "/api/gst/filings",
+          "start": 2844.899999976158,
+          "responseStart": 2885.7999999523163,
+          "end": 2908.399999976158,
+          "bytes": 1374,
+          "transfer": 1674
+        },
+        {
+          "path": "/api/bookings/overview",
+          "start": 3559,
+          "responseStart": 3599.7999999523163,
+          "end": 3627.2999999523163,
+          "bytes": 3191,
+          "transfer": 3491
+        }
+      ],
+      "bounds": [
+        {
+          "text": "Customer outstanding₹1,08,00,5001000 bookings to collectSynthetic customer 0₹10,800.50 dueVendor outstanding₹57,00,0002000 bills to paySynthetic vendor₹2,850 dueDecember2026Monthly revenue₹9,79,441.50+0.0% vs. last monthMonthly profit₹4,15,034.86Excludes GST and separately recorded TDS",
+          "rect": {
+            "x": 16,
+            "y": 260,
+            "width": 358,
+            "height": 452.234375,
+            "top": 260,
+            "right": 374,
+            "bottom": 712.234375,
+            "left": 16
+          }
+        },
+        {
+          "text": "₹1,08,00,500",
+          "rect": {
+            "x": 31,
+            "y": 349.84375,
+            "width": 142,
+            "height": 73.59375,
+            "top": 349.84375,
+            "right": 173,
+            "bottom": 423.4375,
+            "left": 31
+          }
+        },
+        {
+          "text": "₹57,00,000",
+          "rect": {
+            "x": 217,
+            "y": 349.84375,
+            "width": 142,
+            "height": 73.59375,
+            "top": 349.84375,
+            "right": 359,
+            "bottom": 423.4375,
+            "left": 217
+          }
+        }
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "route": "/",
+      "mobile": true,
+      "sample": 1,
+      "entries": [
+        {
+          "ms": 1052,
+          "renderTime": 1052,
+          "loadTime": 0,
+          "size": 9073,
+          "url": "",
+          "element": "<h1>Welcome back.</h1>"
+        }
+      ],
+      "shifts": [
+        {
+          "ms": 2264,
+          "value": 0.0008467839776993743,
+          "sources": [
+            {
+              "previous": {
+                "x": 25,
+                "y": 370.328125,
+                "width": 340,
+                "height": 39,
+                "top": 370.328125,
+                "right": 365,
+                "bottom": 409.328125,
+                "left": 25
+              },
+              "current": {
+                "x": 25,
+                "y": 372.328125,
+                "width": 340,
+                "height": 39,
+                "top": 372.328125,
+                "right": 365,
+                "bottom": 411.328125,
+                "left": 25
+              }
+            },
+            {
+              "previous": {
+                "x": 25,
+                "y": 422.71875,
+                "width": 340,
+                "height": 17,
+                "top": 422.71875,
+                "right": 365,
+                "bottom": 439.71875,
+                "left": 25
+              },
+              "current": {
+                "x": 25,
+                "y": 423.71875,
+                "width": 340,
+                "height": 17,
+                "top": 423.71875,
+                "right": 365,
+                "bottom": 440.71875,
+                "left": 25
+              }
+            },
+            {
+              "element": "<span>Velocity Tours</span>",
+              "previous": {
+                "x": 169.78125,
+                "y": 287.734375,
+                "width": 114,
+                "height": 28.5,
+                "top": 287.734375,
+                "right": 283.78125,
+                "bottom": 316.234375,
+                "left": 169.78125
+              },
+              "current": {
+                "x": 164.5625,
+                "y": 287.734375,
+                "width": 125,
+                "height": 28.5,
+                "top": 287.734375,
+                "right": 289.5625,
+                "bottom": 316.234375,
+                "left": 164.5625
+              }
+            },
+            {
+              "element": "<img width=\"159\" height=\"155\" alt=\"\" class=\"brand-logo \" src=\"/logo.png\">",
+              "previous": {
+                "x": 106.78125,
+                "y": 276.640625,
+                "width": 52,
+                "height": 50.6875,
+                "top": 276.640625,
+                "right": 158.78125,
+                "bottom": 327.328125,
+                "left": 106.78125
+              },
+              "current": {
+                "x": 100.5625,
+                "y": 276.640625,
+                "width": 52,
+                "height": 50.6875,
+                "top": 276.640625,
+                "right": 152.5625,
+                "bottom": 327.328125,
+                "left": 100.5625
+              }
+            }
+          ]
+        },
+        {
+          "ms": 2335.7999999523163,
+          "value": 0.00006032652626043947,
+          "sources": [
+            {
+              "element": "<span>Continue with Google</span>",
+              "previous": {
+                "x": 141.1875,
+                "y": 484.71875,
+                "width": 137.609375,
+                "height": 20,
+                "top": 484.71875,
+                "right": 278.796875,
+                "bottom": 504.71875,
+                "left": 141.1875
+              },
+              "current": {
+                "x": 136.34375,
+                "y": 484.71875,
+                "width": 147.3125,
+                "height": 20,
+                "top": 484.71875,
+                "right": 283.65625,
+                "bottom": 504.71875,
+                "left": 136.34375
+              }
+            },
+            {
+              "element": "<img width=\"20\" height=\"20\" alt=\"\" aria-hidden=\"true\" src=\"/google-g.png\">",
+              "previous": {
+                "x": 111.1875,
+                "y": 484.515625,
+                "width": 20,
+                "height": 20.390625,
+                "top": 484.515625,
+                "right": 131.1875,
+                "bottom": 504.90625,
+                "left": 111.1875
+              },
+              "current": {
+                "x": 106.34375,
+                "y": 484.515625,
+                "width": 20,
+                "height": 20.390625,
+                "top": 484.515625,
+                "right": 126.34375,
+                "bottom": 504.90625,
+                "left": 106.34375
+              }
+            }
+          ]
+        }
+      ],
+      "financialPaint": null,
+      "path": "/login",
+      "cls": 0.0009071105039598138,
+      "navigation": {
+        "name": "http://127.0.0.1:4175/",
+        "entryType": "navigation",
+        "startTime": 0,
+        "duration": 829.3999999761581,
+        "navigationId": 7916,
+        "initiatorType": "navigation",
+        "deliveryType": "",
+        "nextHopProtocol": "http/1.1",
+        "renderBlockingStatus": "non-blocking",
+        "contentType": "text/html",
+        "contentEncoding": "gzip",
+        "workerStart": 0,
+        "workerRouterEvaluationStart": 0,
+        "workerCacheLookupStart": 0,
+        "workerMatchedRouterSource": "",
+        "workerFinalRouterSource": "",
+        "workerMatchedSourceType": "",
+        "workerFinalSourceType": "",
+        "redirectStart": 0,
+        "redirectEnd": 0,
+        "fetchStart": 0.2999999523162842,
+        "domainLookupStart": 0.2999999523162842,
+        "domainLookupEnd": 0.2999999523162842,
+        "connectStart": 0.2999999523162842,
+        "secureConnectionStart": 0,
+        "connectEnd": 0.2999999523162842,
+        "requestStart": 1,
+        "responseStart": 41.10000002384186,
+        "firstInterimResponseStart": 0,
+        "finalResponseHeadersStart": 41.10000002384186,
+        "responseEnd": 60.60000002384186,
+        "transferSize": 989,
+        "encodedBodySize": 689,
+        "decodedBodySize": 1430,
+        "responseStatus": 200,
+        "serverTiming": [],
+        "unloadEventStart": 0,
+        "unloadEventEnd": 0,
+        "domInteractive": 567.3999999761581,
+        "domContentLoadedEventStart": 826.3999999761581,
+        "domContentLoadedEventEnd": 826.6000000238419,
+        "domComplete": 827.5,
+        "loadEventStart": 827.6000000238419,
+        "loadEventEnd": 829.3999999761581,
+        "type": "navigate",
+        "redirectCount": 0,
+        "activationStart": 0,
+        "criticalCHRestart": 0,
+        "notRestoredReasons": null,
+        "confidence": {
+          "randomizedTriggerRate": 0.4994798,
+          "value": "high"
+        }
+      },
+      "resources": [
+        {
+          "path": "/assets/index-CP3FjT2U.js",
+          "start": 76.70000004768372,
+          "responseStart": 119.10000002384186,
+          "end": 269.7000000476837,
+          "bytes": 6188,
+          "transfer": 6488
+        },
+        {
+          "path": "/assets/react-vendor-XAuiaRzI.js",
+          "start": 79.20000004768372,
+          "responseStart": 120.10000002384186,
+          "end": 761.2999999523163,
+          "bytes": 74954,
+          "transfer": 75254
+        },
+        {
+          "path": "/assets/icons-Cz6Ha1Ev.js",
+          "start": 80.10000002384186,
+          "responseStart": 121.70000004768372,
+          "end": 254,
+          "bytes": 4625,
+          "transfer": 4925
+        },
+        {
+          "path": "/assets/index-I8JQS80L.css",
+          "start": 80.60000002384186,
+          "responseStart": 121.70000004768372,
+          "end": 539.8999999761581,
+          "bytes": 31485,
+          "transfer": 31785
+        },
+        {
+          "path": "/registerSW.js",
+          "start": 80.70000004768372,
+          "responseStart": 121.79999995231628,
+          "end": 174.10000002384186,
+          "bytes": 134,
+          "transfer": 434
+        },
+        {
+          "path": "/api/auth/session",
+          "start": 885.6000000238419,
+          "responseStart": 926.1000000238419,
+          "end": 935,
+          "bytes": 69,
+          "transfer": 369
+        },
+        {
+          "path": "/logo.png",
+          "start": 888,
+          "responseStart": 928.3999999761581,
+          "end": 1917.3999999761581,
+          "bytes": 35348,
+          "transfer": 35648
+        },
+        {
+          "path": "/logo.png",
+          "start": 894.6000000238419,
+          "responseStart": 935.2000000476837,
+          "end": 1932.7999999523163,
+          "bytes": 35348,
+          "transfer": 35648
+        },
+        {
+          "path": "/logo.png",
+          "start": 901,
+          "responseStart": 941.7000000476837,
+          "end": 1947.8999999761581,
+          "bytes": 35348,
+          "transfer": 35648
+        },
+        {
+          "path": "/assets/inter-latin-wght-normal-CYcOjjCb.woff2",
+          "start": 926.2000000476837,
+          "responseStart": 966.7000000476837,
+          "end": 2232.600000023842,
+          "bytes": 49084,
+          "transfer": 49384
+        },
+        {
+          "path": "/logo.png",
+          "start": 977.5,
+          "responseStart": 1018.2000000476837,
+          "end": 2058.399999976158,
+          "bytes": 35348,
+          "transfer": 35648
+        },
+        {
+          "path": "/logo.png",
+          "start": 984.6000000238419,
+          "responseStart": 1025.5,
+          "end": 2074.600000023842,
+          "bytes": 35348,
+          "transfer": 35648
+        },
+        {
+          "path": "/google-g.png",
+          "start": 985,
+          "responseStart": 1973.2000000476837,
+          "end": 2374.2000000476837,
+          "bytes": 33661,
+          "transfer": 33961
+        },
+        {
+          "path": "/assets/google-sans-latin-500-normal-E4S5eqlD.woff2",
+          "start": 988.1000000238419,
+          "responseStart": 1957.7000000476837,
+          "end": 2326.600000023842,
+          "bytes": 22228,
+          "transfer": 22528
+        }
+      ],
+      "bounds": [
+        {
+          "text": "Welcome back.",
+          "rect": {
+            "x": 25,
+            "y": 373.328125,
+            "width": 340,
+            "height": 38.390625,
+            "top": 373.328125,
+            "right": 365,
+            "bottom": 411.71875,
+            "left": 25
+          }
+        }
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "route": "/",
+      "mobile": true,
+      "sample": 2,
+      "entries": [
+        {
+          "ms": 1036,
+          "renderTime": 1036,
+          "loadTime": 0,
+          "size": 9073,
+          "url": "",
+          "element": "<h1>Welcome back.</h1>"
+        }
+      ],
+      "shifts": [
+        {
+          "ms": 2239,
+          "value": 0.0008467839776993743,
+          "sources": [
+            {
+              "previous": {
+                "x": 25,
+                "y": 370.328125,
+                "width": 340,
+                "height": 39,
+                "top": 370.328125,
+                "right": 365,
+                "bottom": 409.328125,
+                "left": 25
+              },
+              "current": {
+                "x": 25,
+                "y": 372.328125,
+                "width": 340,
+                "height": 39,
+                "top": 372.328125,
+                "right": 365,
+                "bottom": 411.328125,
+                "left": 25
+              }
+            },
+            {
+              "previous": {
+                "x": 25,
+                "y": 422.71875,
+                "width": 340,
+                "height": 17,
+                "top": 422.71875,
+                "right": 365,
+                "bottom": 439.71875,
+                "left": 25
+              },
+              "current": {
+                "x": 25,
+                "y": 423.71875,
+                "width": 340,
+                "height": 17,
+                "top": 423.71875,
+                "right": 365,
+                "bottom": 440.71875,
+                "left": 25
+              }
+            },
+            {
+              "element": "<span>Velocity Tours</span>",
+              "previous": {
+                "x": 169.78125,
+                "y": 287.734375,
+                "width": 114,
+                "height": 28.5,
+                "top": 287.734375,
+                "right": 283.78125,
+                "bottom": 316.234375,
+                "left": 169.78125
+              },
+              "current": {
+                "x": 164.5625,
+                "y": 287.734375,
+                "width": 125,
+                "height": 28.5,
+                "top": 287.734375,
+                "right": 289.5625,
+                "bottom": 316.234375,
+                "left": 164.5625
+              }
+            },
+            {
+              "element": "<img width=\"159\" height=\"155\" alt=\"\" class=\"brand-logo \" src=\"/logo.png\">",
+              "previous": {
+                "x": 106.78125,
+                "y": 276.640625,
+                "width": 52,
+                "height": 50.6875,
+                "top": 276.640625,
+                "right": 158.78125,
+                "bottom": 327.328125,
+                "left": 106.78125
+              },
+              "current": {
+                "x": 100.5625,
+                "y": 276.640625,
+                "width": 52,
+                "height": 50.6875,
+                "top": 276.640625,
+                "right": 152.5625,
+                "bottom": 327.328125,
+                "left": 100.5625
+              }
+            }
+          ]
+        },
+        {
+          "ms": 2294,
+          "value": 0.00006032652626043947,
+          "sources": [
+            {
+              "element": "<span>Continue with Google</span>",
+              "previous": {
+                "x": 141.1875,
+                "y": 484.71875,
+                "width": 137.609375,
+                "height": 20,
+                "top": 484.71875,
+                "right": 278.796875,
+                "bottom": 504.71875,
+                "left": 141.1875
+              },
+              "current": {
+                "x": 136.34375,
+                "y": 484.71875,
+                "width": 147.3125,
+                "height": 20,
+                "top": 484.71875,
+                "right": 283.65625,
+                "bottom": 504.71875,
+                "left": 136.34375
+              }
+            },
+            {
+              "element": "<img width=\"20\" height=\"20\" alt=\"\" aria-hidden=\"true\" src=\"/google-g.png\">",
+              "previous": {
+                "x": 111.1875,
+                "y": 484.515625,
+                "width": 20,
+                "height": 20.390625,
+                "top": 484.515625,
+                "right": 131.1875,
+                "bottom": 504.90625,
+                "left": 111.1875
+              },
+              "current": {
+                "x": 106.34375,
+                "y": 484.515625,
+                "width": 20,
+                "height": 20.390625,
+                "top": 484.515625,
+                "right": 126.34375,
+                "bottom": 504.90625,
+                "left": 106.34375
+              }
+            }
+          ]
+        }
+      ],
+      "financialPaint": null,
+      "path": "/login",
+      "cls": 0.0009071105039598138,
+      "navigation": {
+        "name": "http://127.0.0.1:4175/",
+        "entryType": "navigation",
+        "startTime": 0,
+        "duration": 798.8999999761581,
+        "navigationId": 8561,
+        "initiatorType": "navigation",
+        "deliveryType": "",
+        "nextHopProtocol": "http/1.1",
+        "renderBlockingStatus": "non-blocking",
+        "contentType": "text/html",
+        "contentEncoding": "gzip",
+        "workerStart": 0,
+        "workerRouterEvaluationStart": 0,
+        "workerCacheLookupStart": 0,
+        "workerMatchedRouterSource": "",
+        "workerFinalRouterSource": "",
+        "workerMatchedSourceType": "",
+        "workerFinalSourceType": "",
+        "redirectStart": 0,
+        "redirectEnd": 0,
+        "fetchStart": 0.5,
+        "domainLookupStart": 0.5,
+        "domainLookupEnd": 0.5,
+        "connectStart": 0.5,
+        "secureConnectionStart": 0,
+        "connectEnd": 0.5,
+        "requestStart": 1.2000000476837158,
+        "responseStart": 41.299999952316284,
+        "firstInterimResponseStart": 0,
+        "finalResponseHeadersStart": 41.299999952316284,
+        "responseEnd": 59.10000002384186,
+        "transferSize": 989,
+        "encodedBodySize": 689,
+        "decodedBodySize": 1430,
+        "responseStatus": 200,
+        "serverTiming": [],
+        "unloadEventStart": 0,
+        "unloadEventEnd": 0,
+        "domInteractive": 560.2999999523163,
+        "domContentLoadedEventStart": 797.2000000476837,
+        "domContentLoadedEventEnd": 797.6000000238419,
+        "domComplete": 798.2000000476837,
+        "loadEventStart": 798.2000000476837,
+        "loadEventEnd": 798.8999999761581,
+        "type": "navigate",
+        "redirectCount": 0,
+        "activationStart": 0,
+        "criticalCHRestart": 0,
+        "notRestoredReasons": null,
+        "confidence": {
+          "randomizedTriggerRate": 0.4994798,
+          "value": "high"
+        }
+      },
+      "resources": [
+        {
+          "path": "/assets/index-CP3FjT2U.js",
+          "start": 74.10000002384186,
+          "responseStart": 116.39999997615814,
+          "end": 263.39999997615814,
+          "bytes": 6188,
+          "transfer": 6488
+        },
+        {
+          "path": "/assets/react-vendor-XAuiaRzI.js",
+          "start": 75.39999997615814,
+          "responseStart": 117.79999995231628,
+          "end": 740.7000000476837,
+          "bytes": 74954,
+          "transfer": 75254
+        },
+        {
+          "path": "/assets/icons-Cz6Ha1Ev.js",
+          "start": 75.79999995231628,
+          "responseStart": 117.79999995231628,
+          "end": 247.39999997615814,
+          "bytes": 4625,
+          "transfer": 4925
+        },
+        {
+          "path": "/assets/index-I8JQS80L.css",
+          "start": 76.20000004768372,
+          "responseStart": 118.60000002384186,
+          "end": 533.6000000238419,
+          "bytes": 31485,
+          "transfer": 31785
+        },
+        {
+          "path": "/registerSW.js",
+          "start": 76.79999995231628,
+          "responseStart": 118.60000002384186,
+          "end": 168.60000002384186,
+          "bytes": 134,
+          "transfer": 434
+        },
+        {
+          "path": "/api/auth/session",
+          "start": 853.3999999761581,
+          "responseStart": 893.7999999523163,
+          "end": 898.1000000238419,
+          "bytes": 69,
+          "transfer": 369
+        },
+        {
+          "path": "/logo.png",
+          "start": 858.2999999523163,
+          "responseStart": 898.7999999523163,
+          "end": 1861,
+          "bytes": 35348,
+          "transfer": 35648
+        },
+        {
+          "path": "/logo.png",
+          "start": 867.2999999523163,
+          "responseStart": 908,
+          "end": 1877.1000000238419,
+          "bytes": 35348,
+          "transfer": 35648
+        },
+        {
+          "path": "/logo.png",
+          "start": 882.3999999761581,
+          "responseStart": 923,
+          "end": 1909.1000000238419,
+          "bytes": 35348,
+          "transfer": 35648
+        },
+        {
+          "path": "/assets/inter-latin-wght-normal-CYcOjjCb.woff2",
+          "start": 918,
+          "responseStart": 958.7000000476837,
+          "end": 2208.2999999523163,
+          "bytes": 49084,
+          "transfer": 49384
+        },
+        {
+          "path": "/logo.png",
+          "start": 966.5,
+          "responseStart": 1007.6000000238419,
+          "end": 2049.399999976158,
+          "bytes": 35348,
+          "transfer": 35648
+        },
+        {
+          "path": "/logo.png",
+          "start": 971.7000000476837,
+          "responseStart": 1012.8999999761581,
+          "end": 2065.2999999523163,
+          "bytes": 35348,
+          "transfer": 35648
+        },
+        {
+          "path": "/google-g.png",
+          "start": 972,
+          "responseStart": 1917.3999999761581,
+          "end": 2351.7000000476837,
+          "bytes": 33661,
+          "transfer": 33961
+        },
+        {
+          "path": "/assets/google-sans-latin-500-normal-E4S5eqlD.woff2",
+          "start": 977.2999999523163,
+          "responseStart": 1901.2999999523163,
+          "end": 2287.7000000476837,
+          "bytes": 22228,
+          "transfer": 22528
+        }
+      ],
+      "bounds": [
+        {
+          "text": "Welcome back.",
+          "rect": {
+            "x": 25,
+            "y": 373.328125,
+            "width": 340,
+            "height": 38.390625,
+            "top": 373.328125,
+            "right": 365,
+            "bottom": 411.71875,
+            "left": 25
+          }
+        }
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "route": "/",
+      "mobile": true,
+      "sample": 3,
+      "entries": [
+        {
+          "ms": 1148,
+          "renderTime": 1148,
+          "loadTime": 0,
+          "size": 9073,
+          "url": "",
+          "element": "<h1>Welcome back.</h1>"
+        }
+      ],
+      "shifts": [
+        {
+          "ms": 2291.6999999284744,
+          "value": 0.0008467839776993743,
+          "sources": [
+            {
+              "previous": {
+                "x": 25,
+                "y": 370.328125,
+                "width": 340,
+                "height": 39,
+                "top": 370.328125,
+                "right": 365,
+                "bottom": 409.328125,
+                "left": 25
+              },
+              "current": {
+                "x": 25,
+                "y": 372.328125,
+                "width": 340,
+                "height": 39,
+                "top": 372.328125,
+                "right": 365,
+                "bottom": 411.328125,
+                "left": 25
+              }
+            },
+            {
+              "previous": {
+                "x": 25,
+                "y": 422.71875,
+                "width": 340,
+                "height": 17,
+                "top": 422.71875,
+                "right": 365,
+                "bottom": 439.71875,
+                "left": 25
+              },
+              "current": {
+                "x": 25,
+                "y": 423.71875,
+                "width": 340,
+                "height": 17,
+                "top": 423.71875,
+                "right": 365,
+                "bottom": 440.71875,
+                "left": 25
+              }
+            },
+            {
+              "element": "<span>Velocity Tours</span>",
+              "previous": {
+                "x": 169.78125,
+                "y": 287.734375,
+                "width": 114,
+                "height": 28.5,
+                "top": 287.734375,
+                "right": 283.78125,
+                "bottom": 316.234375,
+                "left": 169.78125
+              },
+              "current": {
+                "x": 164.5625,
+                "y": 287.734375,
+                "width": 125,
+                "height": 28.5,
+                "top": 287.734375,
+                "right": 289.5625,
+                "bottom": 316.234375,
+                "left": 164.5625
+              }
+            },
+            {
+              "element": "<img width=\"159\" height=\"155\" alt=\"\" class=\"brand-logo \" src=\"/logo.png\">",
+              "previous": {
+                "x": 106.78125,
+                "y": 276.640625,
+                "width": 52,
+                "height": 50.6875,
+                "top": 276.640625,
+                "right": 158.78125,
+                "bottom": 327.328125,
+                "left": 106.78125
+              },
+              "current": {
+                "x": 100.5625,
+                "y": 276.640625,
+                "width": 52,
+                "height": 50.6875,
+                "top": 276.640625,
+                "right": 152.5625,
+                "bottom": 327.328125,
+                "left": 100.5625
+              }
+            }
+          ]
+        },
+        {
+          "ms": 2325.7999999523163,
+          "value": 0.00006032652626043947,
+          "sources": [
+            {
+              "element": "<span>Continue with Google</span>",
+              "previous": {
+                "x": 141.1875,
+                "y": 484.71875,
+                "width": 137.609375,
+                "height": 20,
+                "top": 484.71875,
+                "right": 278.796875,
+                "bottom": 504.71875,
+                "left": 141.1875
+              },
+              "current": {
+                "x": 136.34375,
+                "y": 484.71875,
+                "width": 147.3125,
+                "height": 20,
+                "top": 484.71875,
+                "right": 283.65625,
+                "bottom": 504.71875,
+                "left": 136.34375
+              }
+            },
+            {
+              "element": "<img width=\"20\" height=\"20\" alt=\"\" aria-hidden=\"true\" src=\"/google-g.png\">",
+              "previous": {
+                "x": 111.1875,
+                "y": 484.515625,
+                "width": 20,
+                "height": 20.390625,
+                "top": 484.515625,
+                "right": 131.1875,
+                "bottom": 504.90625,
+                "left": 111.1875
+              },
+              "current": {
+                "x": 106.34375,
+                "y": 484.515625,
+                "width": 20,
+                "height": 20.390625,
+                "top": 484.515625,
+                "right": 126.34375,
+                "bottom": 504.90625,
+                "left": 106.34375
+              }
+            }
+          ]
+        }
+      ],
+      "financialPaint": null,
+      "path": "/login",
+      "cls": 0.0009071105039598138,
+      "navigation": {
+        "name": "http://127.0.0.1:4175/",
+        "entryType": "navigation",
+        "startTime": 0,
+        "duration": 814.3999999761581,
+        "navigationId": 977,
+        "initiatorType": "navigation",
+        "deliveryType": "",
+        "nextHopProtocol": "http/1.1",
+        "renderBlockingStatus": "non-blocking",
+        "contentType": "text/html",
+        "contentEncoding": "gzip",
+        "workerStart": 0,
+        "workerRouterEvaluationStart": 0,
+        "workerCacheLookupStart": 0,
+        "workerMatchedRouterSource": "",
+        "workerFinalRouterSource": "",
+        "workerMatchedSourceType": "",
+        "workerFinalSourceType": "",
+        "redirectStart": 0,
+        "redirectEnd": 0,
+        "fetchStart": 0.3999999761581421,
+        "domainLookupStart": 0.3999999761581421,
+        "domainLookupEnd": 0.3999999761581421,
+        "connectStart": 0.3999999761581421,
+        "secureConnectionStart": 0,
+        "connectEnd": 0.3999999761581421,
+        "requestStart": 1,
+        "responseStart": 41.09999990463257,
+        "firstInterimResponseStart": 0,
+        "finalResponseHeadersStart": 41.09999990463257,
+        "responseEnd": 57.09999990463257,
+        "transferSize": 989,
+        "encodedBodySize": 689,
+        "decodedBodySize": 1430,
+        "responseStatus": 200,
+        "serverTiming": [],
+        "unloadEventStart": 0,
+        "unloadEventEnd": 0,
+        "domInteractive": 535,
+        "domContentLoadedEventStart": 811.0999999046326,
+        "domContentLoadedEventEnd": 811.5999999046326,
+        "domComplete": 812.5999999046326,
+        "loadEventStart": 812.7999999523163,
+        "loadEventEnd": 814.3999999761581,
+        "type": "navigate",
+        "redirectCount": 0,
+        "activationStart": 0,
+        "criticalCHRestart": 0,
+        "notRestoredReasons": null,
+        "confidence": {
+          "randomizedTriggerRate": 0.4994798,
+          "value": "high"
+        }
+      },
+      "resources": [
+        {
+          "path": "/assets/index-CP3FjT2U.js",
+          "start": 72.79999995231628,
+          "responseStart": 114.29999995231628,
+          "end": 210,
+          "bytes": 6188,
+          "transfer": 6488
+        },
+        {
+          "path": "/assets/react-vendor-XAuiaRzI.js",
+          "start": 73.29999995231628,
+          "responseStart": 115.59999990463257,
+          "end": 732.1999999284744,
+          "bytes": 74954,
+          "transfer": 75254
+        },
+        {
+          "path": "/assets/icons-Cz6Ha1Ev.js",
+          "start": 73.79999995231628,
+          "responseStart": 115.69999992847443,
+          "end": 258,
+          "bytes": 4625,
+          "transfer": 4925
+        },
+        {
+          "path": "/assets/index-I8JQS80L.css",
+          "start": 74,
+          "responseStart": 115.59999990463257,
+          "end": 511.6999999284744,
+          "bytes": 31485,
+          "transfer": 31785
+        },
+        {
+          "path": "/registerSW.js",
+          "start": 74.39999997615814,
+          "responseStart": 116.39999997615814,
+          "end": 162.29999995231628,
+          "bytes": 134,
+          "transfer": 434
+        },
+        {
+          "path": "/api/auth/session",
+          "start": 888.6999999284744,
+          "responseStart": 929.2999999523163,
+          "end": 938.2999999523163,
+          "bytes": 69,
+          "transfer": 369
+        },
+        {
+          "path": "/logo.png",
+          "start": 894.2999999523163,
+          "responseStart": 935.1999999284744,
+          "end": 1795.7999999523163,
+          "bytes": 35348,
+          "transfer": 35648
+        },
+        {
+          "path": "/logo.png",
+          "start": 903.7999999523163,
+          "responseStart": 944.5999999046326,
+          "end": 1858.5999999046326,
+          "bytes": 35348,
+          "transfer": 35648
+        },
+        {
+          "path": "/logo.png",
+          "start": 928.2999999523163,
+          "responseStart": 969.0999999046326,
+          "end": 1906.0999999046326,
+          "bytes": 35348,
+          "transfer": 35648
+        },
+        {
+          "path": "/assets/inter-latin-wght-normal-CYcOjjCb.woff2",
+          "start": 984.0999999046326,
+          "responseStart": 1024.7999999523163,
+          "end": 2271,
+          "bytes": 49084,
+          "transfer": 49384
+        },
+        {
+          "path": "/logo.png",
+          "start": 1066.0999999046326,
+          "responseStart": 1106.6999999284744,
+          "end": 2112.5,
+          "bytes": 35348,
+          "transfer": 35648
+        },
+        {
+          "path": "/logo.png",
+          "start": 1074.8999999761581,
+          "responseStart": 1116,
+          "end": 2144.5999999046326,
+          "bytes": 35348,
+          "transfer": 35648
+        },
+        {
+          "path": "/google-g.png",
+          "start": 1075.8999999761581,
+          "responseStart": 1899,
+          "end": 2382.5999999046326,
+          "bytes": 33661,
+          "transfer": 33961
+        },
+        {
+          "path": "/assets/google-sans-latin-500-normal-E4S5eqlD.woff2",
+          "start": 1083.6999999284744,
+          "responseStart": 1836,
+          "end": 2318.7999999523163,
+          "bytes": 22228,
+          "transfer": 22528
+        }
+      ],
+      "bounds": [
+        {
+          "text": "Welcome back.",
+          "rect": {
+            "x": 25,
+            "y": 373.328125,
+            "width": 340,
+            "height": 38.390625,
+            "top": 373.328125,
+            "right": 365,
+            "bottom": 411.71875,
+            "left": 25
+          }
+        }
+      ],
+      "overflow": false,
+      "errors": []
+    }
+  ]
+}

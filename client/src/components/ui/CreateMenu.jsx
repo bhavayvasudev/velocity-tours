@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { Plus, ChevronDown, CalendarPlus, ArrowDownLeft, Receipt } from "lucide-react";
-import Button from "./Button";
-import Dropdown from "./Dropdown";
+import Button from "./DeferredButton";
+import Dropdown from "./DeferredDropdown";
 
 export default function CreateMenu() {
   const navigate = useNavigate();

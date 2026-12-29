@@ -1,6 +1,8 @@
 /* eslint-disable react-refresh/only-export-components -- shared context and hook */
 import { createContext, useState, useEffect, useContext, useCallback, useRef } from "react";
 import { API_URL, apiFetch, setCsrfToken, setQueryAccount, clearQueryCache } from "../lib/api";
+import { preloadWorkspace } from '../lib/routeModules';
+import { preloadDashboardData } from '../lib/dashboardData';
 
 const AuthContext = createContext();
 
@@ -15,9 +17,13 @@ export function AuthProvider({ children }) {
 
   const refreshSession = useCallback(async (signal) => {
     const version = ++sessionVersion.current;
+    const candidate = window.__velocityStartup;
+    const startup = candidate && Date.now() - candidate.startedAt < 15_000 ? candidate : null;
+    delete window.__velocityStartup;
     try {
-      const response = await apiFetch(`${API_URL}/api/auth/session`, { signal });
-      const data = await response.json();
+      const initial = startup ? await startup.session : null;
+      const response = initial?.response || await apiFetch(`${API_URL}/api/auth/session`, { signal });
+      const data = initial?.data || await response.json();
       if (signal?.aborted) return;
       setAuthenticationReady(response.status !== 503);
       if (version !== sessionVersion.current) return;
@@ -28,6 +34,16 @@ export function AuthProvider({ children }) {
       }
       setCsrfToken(data.csrfToken);
       setQueryAccount(data.user.id);
+      const path = window.location.pathname;
+      const dashboard = path === '/' || path === '/login' || /^\/app\/?$/.test(path);
+      preloadWorkspace(dashboard ? '/app' : path);
+      if (dashboard) {
+        const preloaded = preloadDashboardData(startup?.requests);
+        // Initial HTML requests are already complete by this point. Decode
+        // them before mounting so real balances are the first dashboard frame.
+        if (startup) await preloaded;
+      }
+      if (signal?.aborted || version !== sessionVersion.current) return;
       setUser((current) => JSON.stringify(current) === JSON.stringify(data.user) ? current : data.user);
       setExpiresAt(data.expiresAt);
       setAccessDenied(false);

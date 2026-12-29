@@ -1,0 +1,1410 @@
+{
+  "measuredAt": "2026-12-29T09:37:50.432Z",
+  "environment": "Local production build, gzip text, fresh browser contexts, SW blocked, 40ms network latency, 1.6Mbps download, 4x CPU; disposable MongoDB (1000 bookings/2000 expenses/1000 cash entries); signed OIDC test provider and production session middleware. Not production or real Google latency.",
+  "samples": [
+    {
+      "route": "/login",
+      "mobile": false,
+      "sample": 1,
+      "entries": [
+        {
+          "ms": 1272,
+          "renderTime": 1272,
+          "loadTime": 0,
+          "size": 8892,
+          "url": "",
+          "element": "<h1>Welcome back.</h1>"
+        }
+      ],
+      "shifts": [
+        {
+          "ms": 1674.8000000715256,
+          "value": 0.000007039388020833334,
+          "sources": [
+            {
+              "element": "<span>Continue with Google</span>",
+              "previous": {
+                "x": 665.5625,
+                "y": 558.03125,
+                "width": 138.875,
+                "height": 20,
+                "top": 558.03125,
+                "right": 804.4375,
+                "bottom": 578.03125,
+                "left": 665.5625
+              },
+              "current": {
+                "x": 661.34375,
+                "y": 558.03125,
+                "width": 147.3125,
+                "height": 20,
+                "top": 558.03125,
+                "right": 808.65625,
+                "bottom": 578.03125,
+                "left": 661.34375
+              }
+            },
+            {
+              "element": "<img width=\"20\" height=\"20\" alt=\"\" aria-hidden=\"true\" src=\"/google-g.webp\">",
+              "previous": {
+                "x": 635.5625,
+                "y": 557.828125,
+                "width": 20,
+                "height": 20.390625,
+                "top": 557.828125,
+                "right": 655.5625,
+                "bottom": 578.21875,
+                "left": 635.5625
+              },
+              "current": {
+                "x": 631.34375,
+                "y": 557.828125,
+                "width": 20,
+                "height": 20.390625,
+                "top": 557.828125,
+                "right": 651.34375,
+                "bottom": 578.21875,
+                "left": 631.34375
+              }
+            }
+          ]
+        }
+      ],
+      "financialPaint": null,
+      "path": "/login",
+      "cls": 0.000007039388020833334,
+      "navigation": {
+        "name": "http://127.0.0.1:4175/login",
+        "entryType": "navigation",
+        "startTime": 0,
+        "duration": 1080.7000000476837,
+        "navigationId": 4754,
+        "initiatorType": "navigation",
+        "deliveryType": "",
+        "nextHopProtocol": "http/1.1",
+        "renderBlockingStatus": "non-blocking",
+        "contentType": "text/html",
+        "contentEncoding": "gzip",
+        "workerStart": 0,
+        "workerRouterEvaluationStart": 0,
+        "workerCacheLookupStart": 0,
+        "workerMatchedRouterSource": "",
+        "workerFinalRouterSource": "",
+        "workerMatchedSourceType": "",
+        "workerFinalSourceType": "",
+        "redirectStart": 0,
+        "redirectEnd": 0,
+        "fetchStart": 0.7000000476837158,
+        "domainLookupStart": 0.7000000476837158,
+        "domainLookupEnd": 0.7000000476837158,
+        "connectStart": 0.7000000476837158,
+        "secureConnectionStart": 0,
+        "connectEnd": 0.7000000476837158,
+        "requestStart": 1.600000023841858,
+        "responseStart": 41.800000071525574,
+        "firstInterimResponseStart": 0,
+        "finalResponseHeadersStart": 41.800000071525574,
+        "responseEnd": 55.200000047683716,
+        "transferSize": 1838,
+        "encodedBodySize": 1538,
+        "decodedBodySize": 3430,
+        "responseStatus": 200,
+        "serverTiming": [],
+        "unloadEventStart": 0,
+        "unloadEventEnd": 0,
+        "domInteractive": 605.6000000238419,
+        "domContentLoadedEventStart": 1078.3000000715256,
+        "domContentLoadedEventEnd": 1078.8000000715256,
+        "domComplete": 1079.4000000953674,
+        "loadEventStart": 1079.4000000953674,
+        "loadEventEnd": 1080.7000000476837,
+        "type": "navigate",
+        "redirectCount": 0,
+        "activationStart": 0,
+        "criticalCHRestart": 0,
+        "notRestoredReasons": null,
+        "confidence": {
+          "randomizedTriggerRate": 0.4994798,
+          "value": "low"
+        }
+      },
+      "resources": [
+        {
+          "path": "/assets/inter-latin-CYcOjjCb.woff2",
+          "start": 70.10000002384186,
+          "responseStart": 112.70000004768372,
+          "end": 825.4000000953674,
+          "bytes": 49084,
+          "transfer": 49384
+        },
+        {
+          "path": "/assets/index-BDTMwLDU.js",
+          "start": 72.30000007152557,
+          "responseStart": 113.10000002384186,
+          "end": 267.3000000715256,
+          "bytes": 6744,
+          "transfer": 7044
+        },
+        {
+          "path": "/assets/react-vendor-v7adXntP.js",
+          "start": 72.80000007152557,
+          "responseStart": 113.70000004768372,
+          "end": 966.9000000953674,
+          "bytes": 74954,
+          "transfer": 75254
+        },
+        {
+          "path": "/assets/icons-DfU84rmc.js",
+          "start": 73.40000009536743,
+          "responseStart": 114.20000004768372,
+          "end": 259,
+          "bytes": 4622,
+          "transfer": 4922
+        },
+        {
+          "path": "/assets/index-lgAJOUCP.css",
+          "start": 73.90000009536743,
+          "responseStart": 114.70000004768372,
+          "end": 588.8000000715256,
+          "bytes": 26571,
+          "transfer": 26871
+        },
+        {
+          "path": "/registerSW.js",
+          "start": 74.30000007152557,
+          "responseStart": 115.20000004768372,
+          "end": 159.80000007152557,
+          "bytes": 134,
+          "transfer": 434
+        },
+        {
+          "path": "/logo.webp",
+          "start": 1178.5,
+          "responseStart": 1219.6000000238419,
+          "end": 1610.3000000715256,
+          "bytes": 20684,
+          "transfer": 20984
+        },
+        {
+          "path": "/google-g.webp",
+          "start": 1179.6000000238419,
+          "responseStart": 1220.2000000476837,
+          "end": 1594.4000000953674,
+          "bytes": 18518,
+          "transfer": 18818
+        },
+        {
+          "path": "/assets/google-sans-latin-500-normal-E4S5eqlD.woff2",
+          "start": 1186.5,
+          "responseStart": 1227.2000000476837,
+          "end": 1657.4000000953674,
+          "bytes": 22228,
+          "transfer": 22528
+        },
+        {
+          "path": "/api/auth/session",
+          "start": 1249.2000000476837,
+          "responseStart": 1290.2000000476837,
+          "end": 1312.3000000715256,
+          "bytes": 69,
+          "transfer": 369
+        },
+        {
+          "path": "/logo.webp",
+          "start": 1255.6000000238419,
+          "responseStart": 1296.7000000476837,
+          "end": 1673.5,
+          "bytes": 20684,
+          "transfer": 20984
+        }
+      ],
+      "bounds": [
+        {
+          "text": "Welcome back.",
+          "rect": {
+            "x": 550,
+            "y": 446.640625,
+            "width": 340,
+            "height": 38.390625,
+            "top": 446.640625,
+            "right": 890,
+            "bottom": 485.03125,
+            "left": 550
+          }
+        }
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "route": "/login",
+      "mobile": false,
+      "sample": 2,
+      "entries": [
+        {
+          "ms": 1348,
+          "renderTime": 1348,
+          "loadTime": 0,
+          "size": 8892,
+          "url": "",
+          "element": "<h1>Welcome back.</h1>"
+        }
+      ],
+      "shifts": [
+        {
+          "ms": 1708.7000000476837,
+          "value": 0.000007039388020833334,
+          "sources": [
+            {
+              "element": "<span>Continue with Google</span>",
+              "previous": {
+                "x": 665.5625,
+                "y": 558.03125,
+                "width": 138.875,
+                "height": 20,
+                "top": 558.03125,
+                "right": 804.4375,
+                "bottom": 578.03125,
+                "left": 665.5625
+              },
+              "current": {
+                "x": 661.34375,
+                "y": 558.03125,
+                "width": 147.3125,
+                "height": 20,
+                "top": 558.03125,
+                "right": 808.65625,
+                "bottom": 578.03125,
+                "left": 661.34375
+              }
+            },
+            {
+              "element": "<img width=\"20\" height=\"20\" alt=\"\" aria-hidden=\"true\" src=\"/google-g.webp\">",
+              "previous": {
+                "x": 635.5625,
+                "y": 557.828125,
+                "width": 20,
+                "height": 20.390625,
+                "top": 557.828125,
+                "right": 655.5625,
+                "bottom": 578.21875,
+                "left": 635.5625
+              },
+              "current": {
+                "x": 631.34375,
+                "y": 557.828125,
+                "width": 20,
+                "height": 20.390625,
+                "top": 557.828125,
+                "right": 651.34375,
+                "bottom": 578.21875,
+                "left": 631.34375
+              }
+            }
+          ]
+        }
+      ],
+      "financialPaint": null,
+      "path": "/login",
+      "cls": 0.000007039388020833334,
+      "navigation": {
+        "name": "http://127.0.0.1:4175/login",
+        "entryType": "navigation",
+        "startTime": 0,
+        "duration": 1143.8999999761581,
+        "navigationId": 7376,
+        "initiatorType": "navigation",
+        "deliveryType": "",
+        "nextHopProtocol": "http/1.1",
+        "renderBlockingStatus": "non-blocking",
+        "contentType": "text/html",
+        "contentEncoding": "gzip",
+        "workerStart": 0,
+        "workerRouterEvaluationStart": 0,
+        "workerCacheLookupStart": 0,
+        "workerMatchedRouterSource": "",
+        "workerFinalRouterSource": "",
+        "workerMatchedSourceType": "",
+        "workerFinalSourceType": "",
+        "redirectStart": 0,
+        "redirectEnd": 0,
+        "fetchStart": 0.3999999761581421,
+        "domainLookupStart": 0.3999999761581421,
+        "domainLookupEnd": 0.3999999761581421,
+        "connectStart": 0.3999999761581421,
+        "secureConnectionStart": 0,
+        "connectEnd": 0.3999999761581421,
+        "requestStart": 1.2000000476837158,
+        "responseStart": 41.300000071525574,
+        "firstInterimResponseStart": 0,
+        "finalResponseHeadersStart": 41.300000071525574,
+        "responseEnd": 59.300000071525574,
+        "transferSize": 1838,
+        "encodedBodySize": 1538,
+        "decodedBodySize": 3430,
+        "responseStatus": 200,
+        "serverTiming": [],
+        "unloadEventStart": 0,
+        "unloadEventEnd": 0,
+        "domInteractive": 641.8000000715256,
+        "domContentLoadedEventStart": 1142.1000000238419,
+        "domContentLoadedEventEnd": 1142.3000000715256,
+        "domComplete": 1143.1000000238419,
+        "loadEventStart": 1143.1000000238419,
+        "loadEventEnd": 1143.8999999761581,
+        "type": "navigate",
+        "redirectCount": 0,
+        "activationStart": 0,
+        "criticalCHRestart": 0,
+        "notRestoredReasons": null,
+        "confidence": {
+          "randomizedTriggerRate": 0.4994798,
+          "value": "high"
+        }
+      },
+      "resources": [
+        {
+          "path": "/assets/inter-latin-CYcOjjCb.woff2",
+          "start": 79.89999997615814,
+          "responseStart": 123.39999997615814,
+          "end": 846.8000000715256,
+          "bytes": 49084,
+          "transfer": 49384
+        },
+        {
+          "path": "/assets/index-BDTMwLDU.js",
+          "start": 83.70000004768372,
+          "responseStart": 125.30000007152557,
+          "end": 312.2000000476837,
+          "bytes": 6744,
+          "transfer": 7044
+        },
+        {
+          "path": "/assets/react-vendor-v7adXntP.js",
+          "start": 84.5,
+          "responseStart": 126.10000002384186,
+          "end": 989.3999999761581,
+          "bytes": 74954,
+          "transfer": 75254
+        },
+        {
+          "path": "/assets/icons-DfU84rmc.js",
+          "start": 85.30000007152557,
+          "responseStart": 127.30000007152557,
+          "end": 296.2000000476837,
+          "bytes": 4622,
+          "transfer": 4922
+        },
+        {
+          "path": "/assets/index-lgAJOUCP.css",
+          "start": 85.60000002384186,
+          "responseStart": 127.30000007152557,
+          "end": 627,
+          "bytes": 26571,
+          "transfer": 26871
+        },
+        {
+          "path": "/registerSW.js",
+          "start": 85.70000004768372,
+          "responseStart": 127.39999997615814,
+          "end": 186.30000007152557,
+          "bytes": 134,
+          "transfer": 434
+        },
+        {
+          "path": "/logo.webp",
+          "start": 1245.3000000715256,
+          "responseStart": 1286.1000000238419,
+          "end": 1636.8000000715256,
+          "bytes": 20684,
+          "transfer": 20984
+        },
+        {
+          "path": "/google-g.webp",
+          "start": 1246.5,
+          "responseStart": 1287.8000000715256,
+          "end": 1636.7000000476837,
+          "bytes": 18518,
+          "transfer": 18818
+        },
+        {
+          "path": "/assets/google-sans-latin-500-normal-E4S5eqlD.woff2",
+          "start": 1259.3999999761581,
+          "responseStart": 1300.5,
+          "end": 1700.3999999761581,
+          "bytes": 22228,
+          "transfer": 22528
+        },
+        {
+          "path": "/api/auth/session",
+          "start": 1369.3000000715256,
+          "responseStart": 1410.1000000238419,
+          "end": 1430.5,
+          "bytes": 69,
+          "transfer": 369
+        },
+        {
+          "path": "/logo.webp",
+          "start": 1376.7000000476837,
+          "responseStart": 1417.7000000476837,
+          "end": 1731.3999999761581,
+          "bytes": 20684,
+          "transfer": 20984
+        }
+      ],
+      "bounds": [
+        {
+          "text": "Welcome back.",
+          "rect": {
+            "x": 550,
+            "y": 446.640625,
+            "width": 340,
+            "height": 38.390625,
+            "top": 446.640625,
+            "right": 890,
+            "bottom": 485.03125,
+            "left": 550
+          }
+        }
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "route": "/login",
+      "mobile": false,
+      "sample": 3,
+      "entries": [
+        {
+          "ms": 1292,
+          "renderTime": 1292,
+          "loadTime": 0,
+          "size": 8892,
+          "url": "",
+          "element": "<h1>Welcome back.</h1>"
+        }
+      ],
+      "shifts": [
+        {
+          "ms": 1654.2000000476837,
+          "value": 0.000007039388020833334,
+          "sources": [
+            {
+              "element": "<span>Continue with Google</span>",
+              "previous": {
+                "x": 665.5625,
+                "y": 558.03125,
+                "width": 138.875,
+                "height": 20,
+                "top": 558.03125,
+                "right": 804.4375,
+                "bottom": 578.03125,
+                "left": 665.5625
+              },
+              "current": {
+                "x": 661.34375,
+                "y": 558.03125,
+                "width": 147.3125,
+                "height": 20,
+                "top": 558.03125,
+                "right": 808.65625,
+                "bottom": 578.03125,
+                "left": 661.34375
+              }
+            },
+            {
+              "element": "<img width=\"20\" height=\"20\" alt=\"\" aria-hidden=\"true\" src=\"/google-g.webp\">",
+              "previous": {
+                "x": 635.5625,
+                "y": 557.828125,
+                "width": 20,
+                "height": 20.390625,
+                "top": 557.828125,
+                "right": 655.5625,
+                "bottom": 578.21875,
+                "left": 635.5625
+              },
+              "current": {
+                "x": 631.34375,
+                "y": 557.828125,
+                "width": 20,
+                "height": 20.390625,
+                "top": 557.828125,
+                "right": 651.34375,
+                "bottom": 578.21875,
+                "left": 631.34375
+              }
+            }
+          ]
+        }
+      ],
+      "financialPaint": null,
+      "path": "/login",
+      "cls": 0.000007039388020833334,
+      "navigation": {
+        "name": "http://127.0.0.1:4175/login",
+        "entryType": "navigation",
+        "startTime": 0,
+        "duration": 1115.1000000238419,
+        "navigationId": 6083,
+        "initiatorType": "navigation",
+        "deliveryType": "",
+        "nextHopProtocol": "http/1.1",
+        "renderBlockingStatus": "non-blocking",
+        "contentType": "text/html",
+        "contentEncoding": "gzip",
+        "workerStart": 0,
+        "workerRouterEvaluationStart": 0,
+        "workerCacheLookupStart": 0,
+        "workerMatchedRouterSource": "",
+        "workerFinalRouterSource": "",
+        "workerMatchedSourceType": "",
+        "workerFinalSourceType": "",
+        "redirectStart": 0,
+        "redirectEnd": 0,
+        "fetchStart": 0.5,
+        "domainLookupStart": 0.5,
+        "domainLookupEnd": 0.5,
+        "connectStart": 0.5,
+        "secureConnectionStart": 0,
+        "connectEnd": 0.5,
+        "requestStart": 1.2000000476837158,
+        "responseStart": 41.300000071525574,
+        "firstInterimResponseStart": 0,
+        "finalResponseHeadersStart": 41.300000071525574,
+        "responseEnd": 67.40000009536743,
+        "transferSize": 1838,
+        "encodedBodySize": 1538,
+        "decodedBodySize": 3430,
+        "responseStatus": 200,
+        "serverTiming": [],
+        "unloadEventStart": 0,
+        "unloadEventEnd": 0,
+        "domInteractive": 661.3000000715256,
+        "domContentLoadedEventStart": 1107.7000000476837,
+        "domContentLoadedEventEnd": 1108.4000000953674,
+        "domComplete": 1111.7000000476837,
+        "loadEventStart": 1111.7000000476837,
+        "loadEventEnd": 1115.1000000238419,
+        "type": "navigate",
+        "redirectCount": 0,
+        "activationStart": 0,
+        "criticalCHRestart": 0,
+        "notRestoredReasons": null,
+        "confidence": {
+          "randomizedTriggerRate": 0.4994798,
+          "value": "low"
+        }
+      },
+      "resources": [
+        {
+          "path": "/assets/inter-latin-CYcOjjCb.woff2",
+          "start": 101.5,
+          "responseStart": 144.30000007152557,
+          "end": 837.7000000476837,
+          "bytes": 49084,
+          "transfer": 49384
+        },
+        {
+          "path": "/assets/index-BDTMwLDU.js",
+          "start": 104.80000007152557,
+          "responseStart": 146.20000004768372,
+          "end": 319.7000000476837,
+          "bytes": 6744,
+          "transfer": 7044
+        },
+        {
+          "path": "/assets/react-vendor-v7adXntP.js",
+          "start": 105.40000009536743,
+          "responseStart": 147,
+          "end": 979.7000000476837,
+          "bytes": 74954,
+          "transfer": 75254
+        },
+        {
+          "path": "/assets/icons-DfU84rmc.js",
+          "start": 106.30000007152557,
+          "responseStart": 147.60000002384186,
+          "end": 303.60000002384186,
+          "bytes": 4622,
+          "transfer": 4922
+        },
+        {
+          "path": "/assets/index-lgAJOUCP.css",
+          "start": 106.80000007152557,
+          "responseStart": 148.10000002384186,
+          "end": 634.3000000715256,
+          "bytes": 26571,
+          "transfer": 26871
+        },
+        {
+          "path": "/registerSW.js",
+          "start": 107.5,
+          "responseStart": 148.40000009536743,
+          "end": 193.60000002384186,
+          "bytes": 134,
+          "transfer": 434
+        },
+        {
+          "path": "/logo.webp",
+          "start": 1194.8000000715256,
+          "responseStart": 1235.9000000953674,
+          "end": 1598.5,
+          "bytes": 20684,
+          "transfer": 20984
+        },
+        {
+          "path": "/google-g.webp",
+          "start": 1195.4000000953674,
+          "responseStart": 1236.2000000476837,
+          "end": 1582.5,
+          "bytes": 18518,
+          "transfer": 18818
+        },
+        {
+          "path": "/assets/google-sans-latin-500-normal-E4S5eqlD.woff2",
+          "start": 1202,
+          "responseStart": 1242.8000000715256,
+          "end": 1646.5,
+          "bytes": 22228,
+          "transfer": 22528
+        },
+        {
+          "path": "/api/auth/session",
+          "start": 1303.3000000715256,
+          "responseStart": 1343.9000000953674,
+          "end": 1361,
+          "bytes": 69,
+          "transfer": 369
+        },
+        {
+          "path": "/logo.webp",
+          "start": 1307.5,
+          "responseStart": 1348.2000000476837,
+          "end": 1678.5,
+          "bytes": 20684,
+          "transfer": 20984
+        }
+      ],
+      "bounds": [
+        {
+          "text": "Welcome back.",
+          "rect": {
+            "x": 550,
+            "y": 446.640625,
+            "width": 340,
+            "height": 38.390625,
+            "top": 446.640625,
+            "right": 890,
+            "bottom": 485.03125,
+            "left": 550
+          }
+        }
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "route": "/login",
+      "mobile": true,
+      "sample": 1,
+      "entries": [
+        {
+          "ms": 1208,
+          "renderTime": 1208,
+          "loadTime": 0,
+          "size": 8892,
+          "url": "",
+          "element": "<h1>Welcome back.</h1>"
+        }
+      ],
+      "shifts": [
+        {
+          "ms": 1616.8000000715256,
+          "value": 0.00005254245835586663,
+          "sources": [
+            {
+              "element": "<span>Continue with Google</span>",
+              "previous": {
+                "x": 140.5625,
+                "y": 484.71875,
+                "width": 138.875,
+                "height": 20,
+                "top": 484.71875,
+                "right": 279.4375,
+                "bottom": 504.71875,
+                "left": 140.5625
+              },
+              "current": {
+                "x": 136.34375,
+                "y": 484.71875,
+                "width": 147.3125,
+                "height": 20,
+                "top": 484.71875,
+                "right": 283.65625,
+                "bottom": 504.71875,
+                "left": 136.34375
+              }
+            },
+            {
+              "element": "<img width=\"20\" height=\"20\" alt=\"\" aria-hidden=\"true\" src=\"/google-g.webp\">",
+              "previous": {
+                "x": 110.5625,
+                "y": 484.515625,
+                "width": 20,
+                "height": 20.390625,
+                "top": 484.515625,
+                "right": 130.5625,
+                "bottom": 504.90625,
+                "left": 110.5625
+              },
+              "current": {
+                "x": 106.34375,
+                "y": 484.515625,
+                "width": 20,
+                "height": 20.390625,
+                "top": 484.515625,
+                "right": 126.34375,
+                "bottom": 504.90625,
+                "left": 106.34375
+              }
+            }
+          ]
+        }
+      ],
+      "financialPaint": null,
+      "path": "/login",
+      "cls": 0.00005254245835586663,
+      "navigation": {
+        "name": "http://127.0.0.1:4175/login",
+        "entryType": "navigation",
+        "startTime": 0,
+        "duration": 1074.3000000715256,
+        "navigationId": 2745,
+        "initiatorType": "navigation",
+        "deliveryType": "",
+        "nextHopProtocol": "http/1.1",
+        "renderBlockingStatus": "non-blocking",
+        "contentType": "text/html",
+        "contentEncoding": "gzip",
+        "workerStart": 0,
+        "workerRouterEvaluationStart": 0,
+        "workerCacheLookupStart": 0,
+        "workerMatchedRouterSource": "",
+        "workerFinalRouterSource": "",
+        "workerMatchedSourceType": "",
+        "workerFinalSourceType": "",
+        "redirectStart": 0,
+        "redirectEnd": 0,
+        "fetchStart": 0.6000000238418579,
+        "domainLookupStart": 0.6000000238418579,
+        "domainLookupEnd": 0.6000000238418579,
+        "connectStart": 0.6000000238418579,
+        "secureConnectionStart": 0,
+        "connectEnd": 0.6000000238418579,
+        "requestStart": 1.399999976158142,
+        "responseStart": 41.60000002384186,
+        "firstInterimResponseStart": 0,
+        "finalResponseHeadersStart": 41.60000002384186,
+        "responseEnd": 63.200000047683716,
+        "transferSize": 1838,
+        "encodedBodySize": 1538,
+        "decodedBodySize": 3430,
+        "responseStatus": 200,
+        "serverTiming": [],
+        "unloadEventStart": 0,
+        "unloadEventEnd": 0,
+        "domInteractive": 664.3999999761581,
+        "domContentLoadedEventStart": 1071.6000000238419,
+        "domContentLoadedEventEnd": 1072,
+        "domComplete": 1072.5,
+        "loadEventStart": 1072.7000000476837,
+        "loadEventEnd": 1074.3000000715256,
+        "type": "navigate",
+        "redirectCount": 0,
+        "activationStart": 0,
+        "criticalCHRestart": 0,
+        "notRestoredReasons": null,
+        "confidence": {
+          "randomizedTriggerRate": 0.4994798,
+          "value": "high"
+        }
+      },
+      "resources": [
+        {
+          "path": "/assets/inter-latin-CYcOjjCb.woff2",
+          "start": 95.20000004768372,
+          "responseStart": 137.10000002384186,
+          "end": 850.3999999761581,
+          "bytes": 49084,
+          "transfer": 49384
+        },
+        {
+          "path": "/assets/index-BDTMwLDU.js",
+          "start": 96.80000007152557,
+          "responseStart": 137.80000007152557,
+          "end": 299,
+          "bytes": 6744,
+          "transfer": 7044
+        },
+        {
+          "path": "/assets/react-vendor-v7adXntP.js",
+          "start": 97.39999997615814,
+          "responseStart": 138.80000007152557,
+          "end": 989.3000000715256,
+          "bytes": 74954,
+          "transfer": 75254
+        },
+        {
+          "path": "/assets/icons-DfU84rmc.js",
+          "start": 97.60000002384186,
+          "responseStart": 139.89999997615814,
+          "end": 298.7000000476837,
+          "bytes": 4622,
+          "transfer": 4922
+        },
+        {
+          "path": "/assets/index-lgAJOUCP.css",
+          "start": 98.10000002384186,
+          "responseStart": 140.5,
+          "end": 629,
+          "bytes": 26571,
+          "transfer": 26871
+        },
+        {
+          "path": "/registerSW.js",
+          "start": 99.60000002384186,
+          "responseStart": 141.10000002384186,
+          "end": 189.5,
+          "bytes": 134,
+          "transfer": 434
+        },
+        {
+          "path": "/logo.webp",
+          "start": 1144.7000000476837,
+          "responseStart": 1185.5,
+          "end": 1568.2000000476837,
+          "bytes": 20684,
+          "transfer": 20984
+        },
+        {
+          "path": "/google-g.webp",
+          "start": 1145.3000000715256,
+          "responseStart": 1185.8000000715256,
+          "end": 1552.1000000238419,
+          "bytes": 18518,
+          "transfer": 18818
+        },
+        {
+          "path": "/assets/google-sans-latin-500-normal-E4S5eqlD.woff2",
+          "start": 1153.8999999761581,
+          "responseStart": 1194.6000000238419,
+          "end": 1600.2000000476837,
+          "bytes": 22228,
+          "transfer": 22528
+        },
+        {
+          "path": "/api/auth/session",
+          "start": 1208.3000000715256,
+          "responseStart": 1249.3000000715256,
+          "end": 1268,
+          "bytes": 69,
+          "transfer": 369
+        },
+        {
+          "path": "/logo.webp",
+          "start": 1213.1000000238419,
+          "responseStart": 1253.6000000238419,
+          "end": 1616.3000000715256,
+          "bytes": 20684,
+          "transfer": 20984
+        }
+      ],
+      "bounds": [
+        {
+          "text": "Welcome back.",
+          "rect": {
+            "x": 25,
+            "y": 373.328125,
+            "width": 340,
+            "height": 38.390625,
+            "top": 373.328125,
+            "right": 365,
+            "bottom": 411.71875,
+            "left": 25
+          }
+        }
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "route": "/login",
+      "mobile": true,
+      "sample": 2,
+      "entries": [
+        {
+          "ms": 1220,
+          "renderTime": 1220,
+          "loadTime": 0,
+          "size": 8892,
+          "url": "",
+          "element": "<h1>Welcome back.</h1>"
+        }
+      ],
+      "shifts": [
+        {
+          "ms": 1661.9000000953674,
+          "value": 0.00005254245835586663,
+          "sources": [
+            {
+              "element": "<span>Continue with Google</span>",
+              "previous": {
+                "x": 140.5625,
+                "y": 484.71875,
+                "width": 138.875,
+                "height": 20,
+                "top": 484.71875,
+                "right": 279.4375,
+                "bottom": 504.71875,
+                "left": 140.5625
+              },
+              "current": {
+                "x": 136.34375,
+                "y": 484.71875,
+                "width": 147.3125,
+                "height": 20,
+                "top": 484.71875,
+                "right": 283.65625,
+                "bottom": 504.71875,
+                "left": 136.34375
+              }
+            },
+            {
+              "element": "<img width=\"20\" height=\"20\" alt=\"\" aria-hidden=\"true\" src=\"/google-g.webp\">",
+              "previous": {
+                "x": 110.5625,
+                "y": 484.515625,
+                "width": 20,
+                "height": 20.390625,
+                "top": 484.515625,
+                "right": 130.5625,
+                "bottom": 504.90625,
+                "left": 110.5625
+              },
+              "current": {
+                "x": 106.34375,
+                "y": 484.515625,
+                "width": 20,
+                "height": 20.390625,
+                "top": 484.515625,
+                "right": 126.34375,
+                "bottom": 504.90625,
+                "left": 106.34375
+              }
+            }
+          ]
+        }
+      ],
+      "financialPaint": null,
+      "path": "/login",
+      "cls": 0.00005254245835586663,
+      "navigation": {
+        "name": "http://127.0.0.1:4175/login",
+        "entryType": "navigation",
+        "startTime": 0,
+        "duration": 1092.5,
+        "navigationId": 7241,
+        "initiatorType": "navigation",
+        "deliveryType": "",
+        "nextHopProtocol": "http/1.1",
+        "renderBlockingStatus": "non-blocking",
+        "contentType": "text/html",
+        "contentEncoding": "gzip",
+        "workerStart": 0,
+        "workerRouterEvaluationStart": 0,
+        "workerCacheLookupStart": 0,
+        "workerMatchedRouterSource": "",
+        "workerFinalRouterSource": "",
+        "workerMatchedSourceType": "",
+        "workerFinalSourceType": "",
+        "redirectStart": 0,
+        "redirectEnd": 0,
+        "fetchStart": 0.5,
+        "domainLookupStart": 0.5,
+        "domainLookupEnd": 0.5,
+        "connectStart": 0.5,
+        "secureConnectionStart": 0,
+        "connectEnd": 0.5,
+        "requestStart": 1.100000023841858,
+        "responseStart": 41.300000071525574,
+        "firstInterimResponseStart": 0,
+        "finalResponseHeadersStart": 41.300000071525574,
+        "responseEnd": 61.200000047683716,
+        "transferSize": 1838,
+        "encodedBodySize": 1538,
+        "decodedBodySize": 3430,
+        "responseStatus": 200,
+        "serverTiming": [],
+        "unloadEventStart": 0,
+        "unloadEventEnd": 0,
+        "domInteractive": 609.1000000238419,
+        "domContentLoadedEventStart": 1089.8000000715256,
+        "domContentLoadedEventEnd": 1090.4000000953674,
+        "domComplete": 1091.4000000953674,
+        "loadEventStart": 1091.4000000953674,
+        "loadEventEnd": 1092.5,
+        "type": "navigate",
+        "redirectCount": 0,
+        "activationStart": 0,
+        "criticalCHRestart": 0,
+        "notRestoredReasons": null,
+        "confidence": {
+          "randomizedTriggerRate": 0.4994798,
+          "value": "high"
+        }
+      },
+      "resources": [
+        {
+          "path": "/assets/inter-latin-CYcOjjCb.woff2",
+          "start": 76.30000007152557,
+          "responseStart": 117.5,
+          "end": 851.1000000238419,
+          "bytes": 49084,
+          "transfer": 49384
+        },
+        {
+          "path": "/assets/index-BDTMwLDU.js",
+          "start": 77,
+          "responseStart": 118.20000004768372,
+          "end": 281.90000009536743,
+          "bytes": 6744,
+          "transfer": 7044
+        },
+        {
+          "path": "/assets/react-vendor-v7adXntP.js",
+          "start": 77.20000004768372,
+          "responseStart": 119.70000004768372,
+          "end": 994,
+          "bytes": 74954,
+          "transfer": 75254
+        },
+        {
+          "path": "/assets/icons-DfU84rmc.js",
+          "start": 77.40000009536743,
+          "responseStart": 119.70000004768372,
+          "end": 282,
+          "bytes": 4622,
+          "transfer": 4922
+        },
+        {
+          "path": "/assets/index-lgAJOUCP.css",
+          "start": 77.5,
+          "responseStart": 119.60000002384186,
+          "end": 597.9000000953674,
+          "bytes": 26571,
+          "transfer": 26871
+        },
+        {
+          "path": "/registerSW.js",
+          "start": 77.70000004768372,
+          "responseStart": 120.10000002384186,
+          "end": 171,
+          "bytes": 134,
+          "transfer": 434
+        },
+        {
+          "path": "/logo.webp",
+          "start": 1163.1000000238419,
+          "responseStart": 1203.8000000715256,
+          "end": 1595.8000000715256,
+          "bytes": 20684,
+          "transfer": 20984
+        },
+        {
+          "path": "/google-g.webp",
+          "start": 1163.3000000715256,
+          "responseStart": 1203.9000000953674,
+          "end": 1580.8000000715256,
+          "bytes": 18518,
+          "transfer": 18818
+        },
+        {
+          "path": "/assets/google-sans-latin-500-normal-E4S5eqlD.woff2",
+          "start": 1170.1000000238419,
+          "responseStart": 1210.7000000476837,
+          "end": 1642.7000000476837,
+          "bytes": 22228,
+          "transfer": 22528
+        },
+        {
+          "path": "/api/auth/session",
+          "start": 1219.8000000715256,
+          "responseStart": 1260.6000000238419,
+          "end": 1281.2000000476837,
+          "bytes": 69,
+          "transfer": 369
+        },
+        {
+          "path": "/logo.webp",
+          "start": 1224.2000000476837,
+          "responseStart": 1264.7000000476837,
+          "end": 1642.8000000715256,
+          "bytes": 20684,
+          "transfer": 20984
+        }
+      ],
+      "bounds": [
+        {
+          "text": "Welcome back.",
+          "rect": {
+            "x": 25,
+            "y": 373.328125,
+            "width": 340,
+            "height": 38.390625,
+            "top": 373.328125,
+            "right": 365,
+            "bottom": 411.71875,
+            "left": 25
+          }
+        }
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "route": "/login",
+      "mobile": true,
+      "sample": 3,
+      "entries": [
+        {
+          "ms": 1160,
+          "renderTime": 1160,
+          "loadTime": 0,
+          "size": 8892,
+          "url": "",
+          "element": "<h1>Welcome back.</h1>"
+        }
+      ],
+      "shifts": [
+        {
+          "ms": 1603.8000000715256,
+          "value": 0.00005254245835586663,
+          "sources": [
+            {
+              "element": "<span>Continue with Google</span>",
+              "previous": {
+                "x": 140.5625,
+                "y": 484.71875,
+                "width": 138.875,
+                "height": 20,
+                "top": 484.71875,
+                "right": 279.4375,
+                "bottom": 504.71875,
+                "left": 140.5625
+              },
+              "current": {
+                "x": 136.34375,
+                "y": 484.71875,
+                "width": 147.3125,
+                "height": 20,
+                "top": 484.71875,
+                "right": 283.65625,
+                "bottom": 504.71875,
+                "left": 136.34375
+              }
+            },
+            {
+              "element": "<img width=\"20\" height=\"20\" alt=\"\" aria-hidden=\"true\" src=\"/google-g.webp\">",
+              "previous": {
+                "x": 110.5625,
+                "y": 484.515625,
+                "width": 20,
+                "height": 20.390625,
+                "top": 484.515625,
+                "right": 130.5625,
+                "bottom": 504.90625,
+                "left": 110.5625
+              },
+              "current": {
+                "x": 106.34375,
+                "y": 484.515625,
+                "width": 20,
+                "height": 20.390625,
+                "top": 484.515625,
+                "right": 126.34375,
+                "bottom": 504.90625,
+                "left": 106.34375
+              }
+            }
+          ]
+        }
+      ],
+      "financialPaint": null,
+      "path": "/login",
+      "cls": 0.00005254245835586663,
+      "navigation": {
+        "name": "http://127.0.0.1:4175/login",
+        "entryType": "navigation",
+        "startTime": 0,
+        "duration": 1060.5,
+        "navigationId": 8877,
+        "initiatorType": "navigation",
+        "deliveryType": "",
+        "nextHopProtocol": "http/1.1",
+        "renderBlockingStatus": "non-blocking",
+        "contentType": "text/html",
+        "contentEncoding": "gzip",
+        "workerStart": 0,
+        "workerRouterEvaluationStart": 0,
+        "workerCacheLookupStart": 0,
+        "workerMatchedRouterSource": "",
+        "workerFinalRouterSource": "",
+        "workerMatchedSourceType": "",
+        "workerFinalSourceType": "",
+        "redirectStart": 0,
+        "redirectEnd": 0,
+        "fetchStart": 0.40000009536743164,
+        "domainLookupStart": 0.40000009536743164,
+        "domainLookupEnd": 0.40000009536743164,
+        "connectStart": 0.40000009536743164,
+        "secureConnectionStart": 0,
+        "connectEnd": 0.40000009536743164,
+        "requestStart": 1.3000000715255737,
+        "responseStart": 41.40000009536743,
+        "firstInterimResponseStart": 0,
+        "finalResponseHeadersStart": 41.40000009536743,
+        "responseEnd": 60.10000002384186,
+        "transferSize": 1838,
+        "encodedBodySize": 1538,
+        "decodedBodySize": 3430,
+        "responseStatus": 200,
+        "serverTiming": [],
+        "unloadEventStart": 0,
+        "unloadEventEnd": 0,
+        "domInteractive": 629.1000000238419,
+        "domContentLoadedEventStart": 1058.3000000715256,
+        "domContentLoadedEventEnd": 1058.7000000476837,
+        "domComplete": 1059.1000000238419,
+        "loadEventStart": 1059.1000000238419,
+        "loadEventEnd": 1060.5,
+        "type": "navigate",
+        "redirectCount": 0,
+        "activationStart": 0,
+        "criticalCHRestart": 0,
+        "notRestoredReasons": null,
+        "confidence": {
+          "randomizedTriggerRate": 0.4994798,
+          "value": "high"
+        }
+      },
+      "resources": [
+        {
+          "path": "/assets/inter-latin-CYcOjjCb.woff2",
+          "start": 71.20000004768372,
+          "responseStart": 112.80000007152557,
+          "end": 821.9000000953674,
+          "bytes": 49084,
+          "transfer": 49384
+        },
+        {
+          "path": "/assets/index-BDTMwLDU.js",
+          "start": 72.90000009536743,
+          "responseStart": 114.10000002384186,
+          "end": 300.10000002384186,
+          "bytes": 6744,
+          "transfer": 7044
+        },
+        {
+          "path": "/assets/react-vendor-v7adXntP.js",
+          "start": 73.60000002384186,
+          "responseStart": 114.60000002384186,
+          "end": 965.9000000953674,
+          "bytes": 74954,
+          "transfer": 75254
+        },
+        {
+          "path": "/assets/icons-DfU84rmc.js",
+          "start": 74.10000002384186,
+          "responseStart": 115.10000002384186,
+          "end": 285,
+          "bytes": 4622,
+          "transfer": 4922
+        },
+        {
+          "path": "/assets/index-lgAJOUCP.css",
+          "start": 74.80000007152557,
+          "responseStart": 115.70000004768372,
+          "end": 615.8000000715256,
+          "bytes": 26571,
+          "transfer": 26871
+        },
+        {
+          "path": "/registerSW.js",
+          "start": 75.40000009536743,
+          "responseStart": 116.20000004768372,
+          "end": 172.70000004768372,
+          "bytes": 134,
+          "transfer": 434
+        },
+        {
+          "path": "/logo.webp",
+          "start": 1113.4000000953674,
+          "responseStart": 1153.9000000953674,
+          "end": 1549.7000000476837,
+          "bytes": 20684,
+          "transfer": 20984
+        },
+        {
+          "path": "/google-g.webp",
+          "start": 1113.6000000238419,
+          "responseStart": 1154,
+          "end": 1533.7000000476837,
+          "bytes": 18518,
+          "transfer": 18818
+        },
+        {
+          "path": "/assets/google-sans-latin-500-normal-E4S5eqlD.woff2",
+          "start": 1117.4000000953674,
+          "responseStart": 1157.7000000476837,
+          "end": 1596.7000000476837,
+          "bytes": 22228,
+          "transfer": 22528
+        },
+        {
+          "path": "/api/auth/session",
+          "start": 1159.2000000476837,
+          "responseStart": 1199.7000000476837,
+          "end": 1215.9000000953674,
+          "bytes": 69,
+          "transfer": 369
+        },
+        {
+          "path": "/logo.webp",
+          "start": 1163.4000000953674,
+          "responseStart": 1203.9000000953674,
+          "end": 1580.8000000715256,
+          "bytes": 20684,
+          "transfer": 20984
+        }
+      ],
+      "bounds": [
+        {
+          "text": "Welcome back.",
+          "rect": {
+            "x": 25,
+            "y": 373.328125,
+            "width": 340,
+            "height": 38.390625,
+            "top": 373.328125,
+            "right": 365,
+            "bottom": 411.71875,
+            "left": 25
+          }
+        }
+      ],
+      "overflow": false,
+      "errors": []
+    }
+  ]
+}

@@ -4,11 +4,10 @@ import BrandLogo from "./BrandLogo";
 import { useAuth } from "../context/AuthContext";
 import { useNotice } from "./ui/NoticeProvider";
 import PillNav from "./ui/PillNav";
-import Dropdown from "./ui/Dropdown";
-import Button from "./ui/Button";
+import Dropdown from "./ui/DeferredDropdown";
+import Button from "./ui/DeferredButton";
 import { useEffect } from 'react';
 import { clearQueryCache, setQueryAccount } from '../lib/api';
-import { MotionConfig } from 'framer-motion';
 
 const workspaceItems = [
   { name: "Payments", description: "Collections & payment history", icon: Wallet, path: "/app/payments", group: "People & payments" },
@@ -48,7 +47,6 @@ export default function AdminLayout() {
   }, []);
   const handleLogout = async () => { try { await logout(); navigate("/login", { replace: true }); } catch (error) { notify(error.message); } };
   return (
-    <MotionConfig reducedMotion="user">
     <div className="app-shell">
       <a href="#main-content" className="skip-link">Skip to content</a>
       <header className="app-header">
@@ -82,6 +80,5 @@ export default function AdminLayout() {
         <div key={`${pathname}:${user?.id}`}><Outlet /></div>
       </main>
     </div>
-    </MotionConfig>
   );
 }

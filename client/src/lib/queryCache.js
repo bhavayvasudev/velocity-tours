@@ -25,19 +25,25 @@ function withSignal(promise, signal) {
   });
 }
 
-export function cachedRequest(key, fetcher, { signal, fresh = false } = {}) {
+export function readCachedJson(key) {
+  const cached = account && entries.get(key);
+  return cached && Date.now() - cached.time < TTL ? cached.json : undefined;
+}
+
+export function cachedRequest(key, fetcher, { signal, fresh = false, decodeJson = false } = {}) {
   if (!account) return fetcher(signal);
   const cached = entries.get(key);
   if (!fresh && cached && Date.now() - cached.time < TTL) return withSignal(Promise.resolve(cached.response.clone()), signal);
   let request = pending.get(key);
   if (!request) {
     const version = generation;
-    request = fetcher().then((response) => {
+    request = fetcher().then(async (response) => {
+      const json = decodeJson && response.ok ? await response.clone().json() : undefined;
       // Reads begun before an edit/sign-out cannot refill the new cache.
       if (version !== generation) throw new DOMException('Data changed while this request was loading. Retry the request.', 'AbortError');
       if (response.ok) {
         if (entries.size >= MAX_ENTRIES) entries.delete(entries.keys().next().value);
-        entries.set(key, { response: response.clone(), time: Date.now() });
+        entries.set(key, { response: response.clone(), json, time: Date.now() });
       }
       return response;
     }).finally(() => { if (pending.get(key) === request) pending.delete(key); });

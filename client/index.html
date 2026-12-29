@@ -2,10 +2,33 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/logo.png" />
+    <link rel="icon" type="image/webp" href="/logo.webp" />
     <link rel="apple-touch-icon" href="/logo.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#f1f5fa" />
+    <script>
+      // Start verification while the app downloads. This is the same protected
+      // endpoint and HttpOnly cookie used by AuthProvider, with no storage.
+      if (/^\/app\/?$/.test(location.pathname)) {
+        const requests = new Map();
+        const session = fetch('/api/auth/session', { credentials: 'include', cache: 'no-store', priority: 'high' })
+          .then(async (response) => {
+            const data = await response.json();
+            if (response.ok) {
+              const zone = encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone);
+              for (const url of [`/api/bookings/overview?timeZone=${zone}`, '/api/cash/summary', '/api/gst/filings']) {
+                const request = fetch(url, { credentials: 'include', cache: 'no-store' });
+                request.catch(() => {});
+                requests.set(url, request);
+              }
+            }
+            return { response, data };
+          });
+        session.catch(() => {});
+        window.__velocityStartup = { session, requests, startedAt: Date.now() };
+      }
+    </script>
+    <!-- workspace-preloads -->
     <script>
       try {
         const theme = localStorage.getItem("theme");
@@ -16,6 +39,7 @@
       } catch { /* The application also applies the system preference at startup. */ }
     </script>
     <title>Velocity Tours</title>
+    <link rel="preload" href="/src/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
   </head>
   <body>
     <div id="root"></div>

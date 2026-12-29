@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useReactTable, getCoreRowModel, getSortedRowModel, getPaginationRowModel, flexRender } from "@tanstack/react-table";
 import { ChevronLeft, ChevronRight, ChevronUp, ChevronDown, ChevronsUpDown } from "lucide-react";
-import Button from "./Button";
+import Button from "./DeferredButton";
 import EmptyState from "./EmptyState";
 
 export default function DataTable({

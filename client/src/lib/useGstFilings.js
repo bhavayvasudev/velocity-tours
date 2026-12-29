@@ -2,11 +2,12 @@ import { useEffect, useState } from 'react';
 import { apiFetch } from './api';
 import { useAuth } from '../context/AuthContext';
 import { useFinancialRefresh } from './useFinancialRefresh';
+import { readCachedJson } from './queryCache';
 
 export function useGstFilings() {
   const { user, loading: authLoading } = useAuth();
   const revision = useFinancialRefresh();
-  const [snapshot, setSnapshot] = useState({ account: null, filings: [], settings: null, states: {} });
+  const [snapshot, setSnapshot] = useState(() => ({ account: user?.id || null, filings: [], settings: null, states: {}, ...readCachedJson('/api/gst/filings') }));
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [day, setDay] = useState(0);

@@ -1,7 +1,7 @@
 ﻿import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { ChevronDown } from "lucide-react";
-import Button from "./Button";
-import Dropdown from "./Dropdown";
+import Button from "./DeferredButton";
+import Dropdown from "./DeferredDropdown";
 import { prefetchPrimaryRoute } from '../../lib/routeModules';
 
 export default function PillNav({ items }) {

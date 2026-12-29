@@ -1,4 +1,5 @@
 import { Dropdown as HeroDropdown } from "@heroui/react";
+import { MotionConfig } from 'framer-motion';
 
 /**
  * `items`: [{ key, label, icon: Icon, description, danger, onSelect }]
@@ -6,7 +7,7 @@ import { Dropdown as HeroDropdown } from "@heroui/react";
  * single `trigger + items` API for menus like the Bookings export button
  * and the sidebar user menu.
  */
-export default function Dropdown({ trigger, items, align = "end", label = "Actions", className = "", selectedKey, header }) {
+export default function Dropdown({ trigger, items, align = "end", label = "Actions", className = "", selectedKey, header, defaultOpen }) {
   const byKey = Object.fromEntries(items.map((item) => [item.key, item]));
   const groups = [...new Set(items.map((item) => item.group || ""))];
   const renderItem = (item) => (
@@ -25,7 +26,8 @@ export default function Dropdown({ trigger, items, align = "end", label = "Actio
   );
 
   return (
-    <HeroDropdown>
+    <MotionConfig reducedMotion="user">
+    <HeroDropdown defaultOpen={defaultOpen}>
       {trigger}
       <HeroDropdown.Popover className={`app-menu ${className}`} placement={align === "end" ? "bottom end" : "bottom start"}>
         {header}
@@ -38,5 +40,6 @@ export default function Dropdown({ trigger, items, align = "end", label = "Actio
         </HeroDropdown.Menu>
       </HeroDropdown.Popover>
     </HeroDropdown>
+    </MotionConfig>
   );
 }

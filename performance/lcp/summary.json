@@ -1,0 +1,86 @@
+{
+  "environment": "Local production build, gzip text, fresh browser contexts, SW blocked, 40ms network latency, 1.6Mbps download, 4x CPU; disposable MongoDB (1000 bookings/2000 expenses/1000 cash entries); signed OIDC test provider and production session middleware. Not production or real Google latency.",
+  "rows": [
+    {
+      "route": "/app",
+      "viewport": "1440x1000",
+      "samples": 3,
+      "beforeMedianMs": 2896,
+      "afterMedianMs": 1748,
+      "afterMinMs": 1644,
+      "afterMaxMs": 1784,
+      "financialContentMaxMs": 1797.1999999284744,
+      "maxCls": 0
+    },
+    {
+      "route": "/app",
+      "viewport": "390x844",
+      "samples": 3,
+      "beforeMedianMs": 2948,
+      "afterMedianMs": 1736,
+      "afterMinMs": 1664,
+      "afterMaxMs": 1756,
+      "financialContentMaxMs": 1792.1999999284744,
+      "maxCls": 0
+    },
+    {
+      "route": "/",
+      "viewport": "1440x1000",
+      "samples": 3,
+      "beforeMedianMs": 1128,
+      "afterMedianMs": 1244,
+      "afterMinMs": 1224,
+      "afterMaxMs": 1244,
+      "financialContentMaxMs": null,
+      "maxCls": 0.000007039388020833334
+    },
+    {
+      "route": "/",
+      "viewport": "390x844",
+      "samples": 3,
+      "beforeMedianMs": 1052,
+      "afterMedianMs": 1260,
+      "afterMinMs": 1236,
+      "afterMaxMs": 1328,
+      "financialContentMaxMs": null,
+      "maxCls": 0.00005254245835586663
+    },
+    {
+      "route": "/login",
+      "viewport": "1440x1000",
+      "samples": 3,
+      "beforeMedianMs": null,
+      "afterMedianMs": 1292,
+      "afterMinMs": 1272,
+      "afterMaxMs": 1348,
+      "financialContentMaxMs": null,
+      "maxCls": 0.000007039388020833334
+    },
+    {
+      "route": "/login",
+      "viewport": "390x844",
+      "samples": 3,
+      "beforeMedianMs": null,
+      "afterMedianMs": 1208,
+      "afterMinMs": 1160,
+      "afterMaxMs": 1220,
+      "financialContentMaxMs": null,
+      "maxCls": 0.00005254245835586663
+    }
+  ],
+  "representativeTextLcpBreakdown": {
+    "before": {
+      "ttfbMs": 41.699999928474426,
+      "resourceLoadDelayMs": 0,
+      "resourceLoadDurationMs": 0,
+      "elementRenderDelayMs": 2938.3000000715256
+    },
+    "after": {
+      "ttfbMs": 41.800000071525574,
+      "resourceLoadDelayMs": 0,
+      "resourceLoadDurationMs": 0,
+      "elementRenderDelayMs": 1706.1999999284744
+    }
+  },
+  "note": "Three local cold-context samples per case, not production field percentiles. Financial-content timestamp is a MutationObserver plus two animation frames, checked against five actual API values."
+}

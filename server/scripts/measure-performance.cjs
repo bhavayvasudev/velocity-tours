@@ -5,7 +5,6 @@ const { performance } = require('node:perf_hooks');
 const { gzipSync } = require('node:zlib');
 const express = require('express');
 const session = require('express-session');
-const signature = require('cookie-signature');
 const mongoose = require('mongoose');
 const { MongoMemoryReplSet } = require('mongodb-memory-server');
 process.env.NODE_ENV = 'test';
@@ -19,8 +18,9 @@ const CashEntry = require('../models/CashEntry');
 const User = require('../models/User');
 const { createDatabase } = require('../services/database');
 const { createSessionInitializer } = require('../services/sessionStore');
+const { createBenchmarkGoogleProvider } = require('./performance-google-provider.cjs');
 
-async function fixture() {
+async function fixture({ port = 4173, compress = false, distDirectory } = {}) {
   const started = performance.now();
   const repl = await MongoMemoryReplSet.create({ replSet: { count: 1 } });
   const database = createDatabase({ uri: () => repl.getUri(), logger: { log() {}, error() {} } });
@@ -43,23 +43,36 @@ async function fixture() {
     paidAmount: 100, inputGst: 450, date: b.date, source: 'booking-generated',
   }))));
   await CashEntry.insertMany(Array.from({ length: 1000 }, (_, i) => ({ type: i % 2 ? 'received' : 'deposited', bank: 'Synthetic bank', amount: 500 })));
-  const origin = 'http://127.0.0.1:4173';
+  const origin = `http://127.0.0.1:${port}`;
   const config = loadAuthConfig({ NODE_ENV: 'test', APP_ORIGIN: origin, API_ORIGIN: origin,
     ALLOWED_GOOGLE_EMAILS: user.email, GOOGLE_CLIENT_ID: 'fixture', GOOGLE_CLIENT_SECRET: 'fixture',
     SESSION_SECRET: 'local-benchmark-fixture-secret-at-least-32-characters', MONGO_URI: 'mongodb://unused/fixture' });
   const store = new session.MemoryStore();
-  const sid = 'local-benchmark';
-  await new Promise((resolve, reject) => store.set(sid, { cookie: { maxAge: 3600000 },
-    identity: { userId: String(user._id), googleId: user.googleId, email: user.email, expiresAt: Date.now() + 3600000 } }, (error) => error ? reject(error) : resolve()));
-  const cookieValue = `s:${signature.sign(sid, config.sessionSecret)}`;
+  const google = await createBenchmarkGoogleProvider(config, user);
   const app = express();
-  app.use('/api', (req, res, next) => { req.url = '/api' + req.url; next(); }, createApp({ config, store, databaseReady: database.ready }));
-  const dist = path.resolve(__dirname, '../../client/dist');
+  app.use('/api', (req, res, next) => { req.url = '/api' + req.url; next(); }, createApp({ config, store, provider: google.provider, databaseReady: database.ready }));
+  const dist = distDirectory || path.resolve(__dirname, '../../client/dist');
+  if (compress) app.use((req, res, next) => {
+    // Match CDN text compression without adding a production dependency.
+    if (!/\bgzip\b/.test(req.headers['accept-encoding'] || '')) return next();
+    const pathname = new URL(req.url, origin).pathname;
+    if (!pathname.startsWith('/assets/') && path.extname(pathname) && !pathname.endsWith('.html')) return next();
+    const file = pathname.startsWith('/assets/') ? path.join(dist, pathname) : path.join(dist, 'index.html');
+    if (!/\.(?:js|css|html)$/.test(file) || !fs.existsSync(file)) return next();
+    res.type(path.extname(file)).set({ 'Content-Encoding': 'gzip', Vary: 'Accept-Encoding' }).send(gzipSync(fs.readFileSync(file)));
+  });
   app.use(express.static(dist));
   app.get('/{*path}', (req, res) => res.sendFile(path.join(dist, 'index.html')));
-  const server = app.listen(4173, '127.0.0.1');
+  const server = app.listen(port, '127.0.0.1');
   await new Promise((resolve) => server.once('listening', resolve));
-  const cookie = `${config.cookieName}=${encodeURIComponent(cookieValue)}`;
+  // Obtain the cookie through the real begin/callback/session middleware.
+  // Only Google's network transport is simulated, as in auth.test.cjs.
+  const start = await fetch(origin + '/api/auth/google', { redirect: 'manual' });
+  const transactionCookie = start.headers.getSetCookie().find((value) => value.startsWith(config.cookieName + '='))?.split(';')[0];
+  const callback = await fetch(google.callback(start.headers.get('location')), { redirect: 'manual', headers: { Cookie: transactionCookie } });
+  if (callback.status !== 303 || callback.headers.get('location') !== origin + '/app') throw new Error('Benchmark Google login failed');
+  const cookie = callback.headers.getSetCookie().find((value) => value.startsWith(config.cookieName + '='))?.split(';')[0];
+  const cookieValue = decodeURIComponent(cookie.slice(cookie.indexOf('=') + 1));
   const close = async () => { await new Promise((resolve) => server.close(resolve)); await mongoose.disconnect(); await repl.stop(); };
   return { server, close, cookie, cookieValue, cookieName: config.cookieName, origin, bookingId: String(bookings[0]._id), connectionMs, warmConnectionMs, fixtureStartupMs: performance.now() - started };
 }

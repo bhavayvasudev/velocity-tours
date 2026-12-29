@@ -1,0 +1,50 @@
+[
+  {
+    "stem": "dashboard-desktop",
+    "dimensionsMatch": true,
+    "pixelsDifferent": 0,
+    "percentDifferent": 0
+  },
+  {
+    "stem": "dashboard-desktop-dark",
+    "dimensionsMatch": true,
+    "pixelsDifferent": 0,
+    "percentDifferent": 0
+  },
+  {
+    "stem": "dashboard-mobile",
+    "dimensionsMatch": true,
+    "pixelsDifferent": 0,
+    "percentDifferent": 0
+  },
+  {
+    "stem": "dashboard-mobile-dark",
+    "dimensionsMatch": true,
+    "pixelsDifferent": 0,
+    "percentDifferent": 0
+  },
+  {
+    "stem": "login-desktop",
+    "dimensionsMatch": true,
+    "pixelsDifferent": 0,
+    "percentDifferent": 0
+  },
+  {
+    "stem": "login-desktop-dark",
+    "dimensionsMatch": true,
+    "pixelsDifferent": 0,
+    "percentDifferent": 0
+  },
+  {
+    "stem": "login-mobile",
+    "dimensionsMatch": true,
+    "pixelsDifferent": 0,
+    "percentDifferent": 0
+  },
+  {
+    "stem": "login-mobile-dark",
+    "dimensionsMatch": true,
+    "pixelsDifferent": 0,
+    "percentDifferent": 0
+  }
+]
