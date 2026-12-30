@@ -3,7 +3,7 @@
 // out, no JSX/icons) so it's trivial to unit-reason about and reuse in
 // exports — components decide tone/icon/copy from the values returned here.
 import { categorizeBooking, categoryBreakdown } from "./analytics.js";
-import { taxComponents } from "./gst.js";
+import { bookingTaxRows } from "./gst.js";
 import { sumMoney, subtractMoney } from './money.js';
 import { expenseAccountingCost } from './financialSummary.js';
 
@@ -43,10 +43,10 @@ export function cumulativeOutstandingTrend(bookings, { monthsBack = 12, labelFor
 // bookingId so "largest expense category" and "most profitable category"
 // compare like with like.
 export function categoryExpenseBreakdown(bookings, expenses) {
-  const bookingById = new Map(bookings.map((b) => [b._id, b]));
+  const bookingById = new Map(bookings.map((b) => [String(b._id), b]));
   const byCategory = new Map();
   expenses.forEach((e) => {
-    const booking = bookingById.get(e.bookingId);
+    const booking = bookingById.get(String(e.bookingId));
     const category = categorizeBooking(booking?.name);
     byCategory.set(category, sumMoney(byCategory.get(category), e.amount));
   });
@@ -58,8 +58,8 @@ export function categoryExpenseBreakdown(bookings, expenses) {
 // Profit per trip category = category revenue minus the vendor cost tied to
 // bookings in that category — a truer "most profitable category" than just
 // ranking by revenue, since a high-revenue category can still run thin.
-export function categoryProfitBreakdown(bookings, expenses) {
-  const revenueByCategory = categoryBreakdown(bookings.map((b) => ({ ...b, totalClientPayment: taxComponents(b.totalClientPayment).base })));
+export function categoryProfitBreakdown(bookings, expenses, marginExpenses = expenses) {
+  const revenueByCategory = categoryBreakdown(bookingTaxRows(bookings, marginExpenses).map((b) => ({ ...b, totalClientPayment: subtractMoney(b.totalClientPayment, b.tax.totalTax) })));
   const expenseByCategory = categoryExpenseBreakdown(bookings, expenses.map((e) => ({ ...e, amount: expenseAccountingCost(e) })));
   const expenseMap = new Map(expenseByCategory.map((e) => [e.category, e.total]));
   return revenueByCategory
@@ -175,13 +175,10 @@ export function upcomingPayments(bookings, expenses, { now = new Date() } = {}) 
   };
 }
 
-// Output GST is still the 18%-inclusive estimate derived from client
-// invoice amounts (unchanged). Input GST is no longer estimated the same
-// way — vendor bills record their own actual GST (Input GST/CGST/SGST),
-// entered manually on the vendor bill, so this just sums whatever was
-// recorded instead of re-deriving it from the bill total.
-export function gstCenterData(bookings, expenses) {
-  const taxes = bookings.map((b) => taxComponents(b.totalClientPayment));
+// Output GST uses inclusive booking margins; Input GST sums the recorded
+// vendor bill fields in the selected input-tax period, independently.
+export function gstCenterData(bookings, expenses, marginExpenses = expenses) {
+  const taxes = bookingTaxRows(bookings, marginExpenses).map((b) => b.tax);
   const output = sumMoney(...taxes.map((tax) => tax.totalTax));
   const input = sumMoney(...expenses.map((e) => e.inputGst));
   const inputCgst = sumMoney(...expenses.map((e) => e.inputCgst));

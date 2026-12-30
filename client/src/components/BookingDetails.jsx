@@ -1,5 +1,5 @@
 import { formatMoney, sumMoney, subtractMoney } from '../lib/money';
-import { taxComponents } from '../lib/gst';
+import { bookingTaxRows } from '../lib/gst';
 import { financialSummary } from '../lib/financialSummary';
 import { useVendorHistory } from '../lib/useVendorHistory';
 import { expenseToForm, expenseTotals } from '../lib/expenseAmounts';
@@ -220,15 +220,12 @@ export default function BookingDetails() {
     ? (totalVendorPaid / totalVendorCost) * 100
     : 0;
 
-  // 3. Profit & Tax (Inclusive 18% GST)
+  // 3. Output GST on the 18%-inclusive whole amount margin.
   const netProfit = subtractMoney(booking.totalClientPayment, totalVendorCost);
-  // Formula: Amount / 1.18 = Base Amount
   const summary = financialSummary([booking], expenses);
   const profitAfterTax = summary.accountingProfit;
-  const outputTax = taxComponents(booking.totalClientPayment);
+  const outputTax = bookingTaxRows([booking], expenses)[0].tax;
   const totalTax = subtractMoney(outputTax.totalTax, summary.inputGst);
-  const cgst = subtractMoney(outputTax.cgst, sumMoney(...expenses.map((e) => e.inputCgst)));
-  const sgst = subtractMoney(outputTax.sgst, sumMoney(...expenses.map((e) => e.inputSgst)));
 
   /* ================= RENDER ================= */
   return (
@@ -419,13 +416,21 @@ export default function BookingDetails() {
                  </div>
                  <div className="space-y-1 pt-1">
                    <div className="flex justify-between items-center text-xs text-slate-400">
-                      <span>Net CGST</span>
-                      <span>{formatMoney(cgst)}</span>
+                      <span>Output CGST</span>
+                      <span>{formatMoney(outputTax.cgst)}</span>
                    </div>
                    <div className="flex justify-between items-center text-xs text-slate-400">
-                      <span>Net SGST</span>
-                      <span>{formatMoney(sgst)}</span>
+                      <span>Output SGST</span>
+                      <span>{formatMoney(outputTax.sgst)}</span>
                    </div>
+                    <div className="flex justify-between items-center text-xs text-slate-400">
+                      <span>Total Output GST</span>
+                      <span>{formatMoney(outputTax.totalTax)}</span>
+                    </div>
+                    <div className="flex justify-between items-center text-xs text-slate-400">
+                      <span>Input GST</span>
+                      <span>{formatMoney(summary.inputGst)}</span>
+                    </div>
                    <div className="flex justify-between items-center text-xs font-bold text-slate-500 pt-1 border-t border-slate-200 dark:border-slate-700 mt-1">
                       <span>Net GST position</span>
                       <span>{formatMoney(totalTax)}</span>

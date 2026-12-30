@@ -1,0 +1,11 @@
+{
+  "measuredAt": "2026-12-29T09:58:42.190Z",
+  "checks": [
+    "Actual financial content renders while the interaction bundle is blocked",
+    "An early menu click opens the enhanced menu; controls and financial layout keep their dimensions",
+    "Create menu, table sorting and navigation work after enhancement",
+    "Normal CSRF-protected sign-out revokes access to the financial API",
+    "Anonymous /app redirects to working login and starts no financial requests"
+  ],
+  "errors": []
+}

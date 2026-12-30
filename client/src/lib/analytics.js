@@ -4,7 +4,7 @@
 // (and any new chart) share one source of truth.
 
 import { sumMoney, subtractMoney } from './money.js';
-import { taxComponents } from './gst.js';
+import { bookingTaxRows } from './gst.js';
 import { expenseAccountingCost } from './financialSummary.js';
 const keyFor = (d) => `${d.getFullYear()}-${d.getMonth()}`;
 
@@ -15,21 +15,21 @@ const keyFor = (d) => `${d.getFullYear()}-${d.getMonth()}`;
  * own date otherwise. Returns the most recent `monthsBack` months that have
  * any activity, oldest first.
  */
-export function buildTrendData(bookings, expenses, { monthsBack = 6, labelFormat = { month: "short" } } = {}) {
-  const bookingById = new Map(bookings.map((b) => [b._id, b]));
+export function buildTrendData(bookings, expenses, { monthsBack = 6, labelFormat = { month: "short" }, marginExpenses = expenses } = {}) {
+  const bookingById = new Map(bookings.map((b) => [String(b._id), b]));
   const buckets = new Map();
   const labelFor = (d) => d.toLocaleString("default", labelFormat);
 
-  bookings.forEach((b) => {
+  bookingTaxRows(bookings, marginExpenses).forEach((b) => {
     const d = new Date(b.date);
     const key = keyFor(d);
     if (!buckets.has(key)) buckets.set(key, { key, date: d, label: labelFor(d), revenue: 0, expenses: 0 });
     const bucket = buckets.get(key);
     bucket.revenue = sumMoney(bucket.revenue, b.totalClientPayment);
-    bucket.accountingRevenue = sumMoney(bucket.accountingRevenue, taxComponents(b.totalClientPayment).base);
+    bucket.accountingRevenue = sumMoney(bucket.accountingRevenue, subtractMoney(b.totalClientPayment, b.tax.totalTax));
   });
   expenses.forEach((e) => {
-    const booking = bookingById.get(e.bookingId);
+    const booking = bookingById.get(String(e.bookingId));
     const d = new Date(booking ? booking.date : e.date);
     const key = keyFor(d);
     if (!buckets.has(key)) buckets.set(key, { key, date: d, label: labelFor(d), revenue: 0, expenses: 0 });

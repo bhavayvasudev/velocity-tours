@@ -205,7 +205,7 @@ export default function Reports() {
   // but re-anchored to whichever month the Monthly Timeline has selected so
   // "clicking a month instantly updates every report" holds for the KPI
   // cards too. ---
-  const trendData = useMemo(() => buildTrendData(nonTimeBookings, nonTimeExpenses, { monthsBack: 12 }), [nonTimeBookings, nonTimeExpenses]);
+  const trendData = useMemo(() => buildTrendData(nonTimeBookings, nonTimeExpenses, { monthsBack: 12, marginExpenses: allExpenses }), [nonTimeBookings, nonTimeExpenses, allExpenses]);
   const comparison = useMemo(() => {
     const anchor = filters.periodType === "monthly" ? new Date(filters.year, filters.month, 1) : now;
     return monthlyComparison(trendData, anchor);
@@ -220,12 +220,12 @@ export default function Reports() {
   const topVendors = useMemo(() => topByVendor(filteredExpenses, 8), [filteredExpenses]);
   const categoryData = useMemo(() => categoryBreakdown(filteredBookings), [filteredBookings]);
   const paymentMethodData = useMemo(() => paymentMethodBreakdown(filteredBookings), [filteredBookings]);
-  const categoryProfit = useMemo(() => categoryProfitBreakdown(filteredBookings, filteredExpenses), [filteredBookings, filteredExpenses]);
+  const categoryProfit = useMemo(() => categoryProfitBreakdown(filteredBookings, filteredExpenses, allExpenses), [filteredBookings, filteredExpenses, allExpenses]);
   const categoryExpense = useMemo(() => categoryExpenseBreakdown(filteredBookings, filteredExpenses), [filteredBookings, filteredExpenses]);
   const collectionsTrend = useMemo(() => monthlyCollectionsTrend(nonTimeBookings, { monthsBack: 12 }), [nonTimeBookings]);
   const collectionRate = useMemo(() => collectionRateDelta(nonTimeBookings), [nonTimeBookings]);
   const gstExpenses = useMemo(() => nonTimeExpenses.filter((expense) => inPeriod(expense.billDate || expense.date)), [nonTimeExpenses, inPeriod]);
-  const gst = useMemo(() => gstCenterData(filteredBookings, gstExpenses), [filteredBookings, gstExpenses]);
+  const gst = useMemo(() => gstCenterData(filteredBookings, gstExpenses, allExpenses), [filteredBookings, gstExpenses, allExpenses]);
   const upcoming = useMemo(() => upcomingPayments(nonTimeBookings, nonTimeExpenses), [nonTimeBookings, nonTimeExpenses]);
 
   const insights = useMemo(() => {
@@ -280,7 +280,7 @@ export default function Reports() {
     else setFilters((prev) => ({ ...prev, periodType: "monthly", year: timelineYear, month: idx }));
   };
 
-  const periodSummary = useMemo(() => financialSummary(filteredBookings, filteredExpenses), [filteredBookings, filteredExpenses]);
+  const periodSummary = useMemo(() => financialSummary(filteredBookings, filteredExpenses, allExpenses), [filteredBookings, filteredExpenses, allExpenses]);
   const periodRevenue = periodSummary.revenue;
   const periodExpenses = periodSummary.wholeAmount;
   const periodProfit = periodSummary.accountingProfit;

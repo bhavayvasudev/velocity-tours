@@ -28,23 +28,28 @@ export default function DataCleanup() {
   const [search, setSearch] = useState('');
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
-  const [backup, setBackup] = useState(null);
-  const [confirming, setConfirming] = useState(false);
+  const [deletion, setDeletion] = useState(null);
   const [page, setPage] = useState(0);
   const rows = (category === 'issues' ? report?.issues : report?.records.filter((r) => r.type === category)) || [];
   const filtered = rows.filter((r) => `${r.label} ${r.id} ${r.issues.join(' ')}`.toLowerCase().includes(search.toLowerCase()));
   const visible = filtered.slice(page * 25, page * 25 + 25);
   const selectedRecords = report?.records.filter((r) => selected.has(r.key)) || [];
-  const changeSelection = (next) => { setSelected(next); setBackup(null); };
+  const orphanCount = report?.summary.confirmedOrphanCount || 0;
+  const changeSelection = (next) => setSelected(next);
+  const confirmDeletion = (records, allOrphans = false) => {
+    setError('');
+    setDeletion({ selection: records.map(({ type, id }) => ({ type, id })), allOrphans,
+      count: new Set(records.map((r) => r.id)).size });
+  };
 
   const scan = async () => {
-    setBusy('scan'); setError(''); setBackup(null); setSelected(new Set());
+    setBusy('scan'); setError(''); setSelected(new Set());
     try { setReport(await request('scan')); setPage(0); }
     catch (err) { setError(err.message); }
     finally { setBusy(''); }
   };
   const download = async () => {
-    setBusy('backup'); setError(''); setBackup(null);
+    setBusy('backup'); setError('');
     try {
       const data = await request('backup', { selection: selectedRecords.map(({ type, id }) => ({ type, id })) });
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
@@ -53,23 +58,24 @@ export default function DataCleanup() {
       link.href = url; link.download = `velocity-cleanup-${new Date().toISOString().slice(0, 10)}.json`;
       document.body.appendChild(link); link.click(); link.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      setBackup(data);
+      notify('Backup downloaded.', 'success');
     } catch (err) { setError(err.message); }
     finally { setBusy(''); }
   };
   const clean = async () => {
-    if (!backup) return;
+    if (!deletion) return;
     setBusy('clean'); setError('');
     try {
-      const result = await request('execute', { backupToken: backup.backupToken, confirmed: true });
-      setConfirming(false); setBackup(null); setSelected(new Set());
+      const result = await request('execute', deletion.allOrphans ? { allOrphans: true, confirmed: true }
+        : { selection: deletion.selection, confirmed: true });
+      setDeletion(null); setSelected(new Set());
       notify(result.message, 'success');
-      setReport(await request('scan')); setPage(0);
-    } catch (err) { setError(err.message); setBackup(null); setConfirming(false); }
+      setReport(result.report); setPage(0);
+    } catch (err) { setError(err.message); setDeletion(null); }
     finally { setBusy(''); }
   };
   const recalculate = async () => {
-    setBusy('recalculate'); setError(''); setBackup(null);
+    setBusy('recalculate'); setError('');
     try {
       const result = await request('recalculate', {});
       notify(`Financial totals refreshed. ${result.updatedRecords} derived records updated.`, 'success');
@@ -81,7 +87,7 @@ export default function DataCleanup() {
   return <section className="settings-section" aria-labelledby="cleanup-heading">
     <h2 id="cleanup-heading">Data Cleanup</h2>
     <div className="cleanup-content" aria-busy={!!busy}>
-      <p>Review incorrect or obsolete records. Standalone expenses are kept unless you select them.</p>
+      <p>Delete confirmed orphan records. Existing bookings, linked expenses and independent expenses are protected. A backup download is optional.</p>
       <div className="cleanup-actions">
         <Button variant="outline" size="sm" loading={busy === 'scan'} disabled={!!busy} onPress={scan}>Scan for issues</Button>
         <Button variant="outline" size="sm" loading={busy === 'recalculate'} disabled={!!busy} onPress={recalculate}>Recalculate totals</Button>
@@ -97,18 +103,20 @@ export default function DataCleanup() {
           </select></label>
           <label>Find a record<input type="search" value={search} placeholder="Name or record ID" onChange={(e) => { setSearch(e.target.value); setPage(0); }} /></label>
         </div>
-        {['customer-payments', 'vendor-payments'].includes(category) && <p>Payments are recorded on bookings and vendor expenses. Removing a payment clears its recorded amount and payment details while keeping the booking or expense.</p>}
+        {['customer-payments', 'vendor-payments'].includes(category) && <p>Payments share their booking or expense record. Deleting an orphan vendor payment also removes its orphan expense.</p>}
         <div className="cleanup-actions">
-          <Button variant="ghost" size="sm" disabled={!!busy} onPress={() => changeSelection(new Set([...selected, ...report.issues.filter((r) => r.confirmedOrphan).map((r) => r.key)]))}>Select all confirmed orphans</Button>
-          <Button variant="ghost" size="sm" disabled={!!busy || !visible.length} onPress={() => changeSelection(new Set([...selected, ...visible.map((r) => r.key)]))}>Select this page</Button>
+          <Button variant="danger" size="sm" disabled={!!busy || !orphanCount} onPress={() => confirmDeletion(report.records.filter((r) => r.canDelete), true)}>Delete all confirmed orphans</Button>
+          <Button variant="ghost" size="sm" disabled={!!busy || !visible.some((r) => r.canDelete)} onPress={() => changeSelection(new Set([...selected, ...visible.filter((r) => r.canDelete).map((r) => r.key)]))}>Select this page</Button>
           <Button variant="ghost" size="sm" disabled={!!busy || !selected.size} onPress={() => changeSelection(new Set())}>Clear selection</Button>
         </div>
         <ul className="cleanup-records" aria-label="Financial records">
           {visible.map((record) => <li key={record.key}>
-            <label><input type="checkbox" checked={selected.has(record.key)} disabled={!!busy} onChange={(e) => {
+            <label><input type="checkbox" aria-label={`Select ${record.label}`} checked={selected.has(record.key)} disabled={!!busy || !record.canDelete} onChange={(e) => {
               const next = new Set(selected); if (e.target.checked) next.add(record.key); else next.delete(record.key); changeSelection(next);
             }} /><span><strong>{record.label}</strong><small>{record.type} · {record.id}</small>
-              {record.issues.map((issue) => <small key={issue}>{issue}</small>)}</span><span className="cleanup-amount">{formatMoney(record.amount)}</span></label>
+              {record.issues.map((issue) => <small key={issue}>{issue}</small>)}
+              {!record.canDelete && <small>Cannot delete: {record.deletionReason}</small>}</span><span className="cleanup-amount">{formatMoney(record.amount)}</span></label>
+            {record.canDelete && <div className="cleanup-actions cleanup-record-action"><Button variant="danger" size="sm" disabled={!!busy} onPress={() => confirmDeletion([record])}>Delete</Button></div>}
           </li>)}
           {!visible.length && <li className="cleanup-empty">{category === 'issues' ? 'No issues found in this view.' : 'No records found.'}</li>}
         </ul>
@@ -120,14 +128,14 @@ export default function DataCleanup() {
         <p>{selected.size} selected{selected.size > 500 ? ' · Select at most 500 records per cleanup.' : ''}</p>
         <div className="cleanup-actions">
           <Button variant="outline" size="sm" disabled={!!busy || !selected.size || selected.size > 500} loading={busy === 'backup'} onPress={download}>Download backup</Button>
-          <Button variant="danger" size="sm" disabled={!!busy || !backup || !selected.size} onPress={() => setConfirming(true)}>Clean selected records</Button>
+          <Button variant="danger" size="sm" disabled={!!busy || !selected.size || selected.size > 500} onPress={() => confirmDeletion(selectedRecords)}>Delete selected records</Button>
         </div>
-        {backup && <p>Backup downloaded for {backup.operations.length} affected records, including associated entries. Confirm cleanup within 30 minutes.</p>}
       </>}
-      <Dialog open={confirming} onOpenChange={(open) => { if (!busy) setConfirming(open); }} title="Clean selected records?" size="sm"
-        footer={<><Button variant="outline" disabled={!!busy} onPress={() => setConfirming(false)}>Cancel</Button>
+      <Dialog open={!!deletion} onOpenChange={(open) => { if (!busy && !open) setDeletion(null); }} title={deletion?.allOrphans ? 'Delete all confirmed orphans?' : 'Delete orphan records?'} size="sm"
+        footer={<><Button variant="outline" disabled={!!busy} onPress={() => setDeletion(null)}>Cancel</Button>
           <Button variant="danger" loading={busy === 'clean'} disabled={!!busy} onPress={clean}>Delete permanently</Button></>}>
-        <p>Permanently clean {backup?.operations.length || 0} internal records, including the associated entries listed in your backup? This cannot be undone.</p>
+        <p>{deletion?.allOrphans ? 'Delete all records still confirmed as orphans when this action runs' : `Delete ${deletion?.count || 0} selected orphan record${deletion?.count === 1 ? '' : 's'} and their associated entries`}? This cannot be undone.</p>
+        <p className="mt-3">Orphan status is checked again before deletion. Valid bookings, independent expenses and valid payment allocations are kept.</p>
         <p className="mt-3">Deleting internal records does not reverse actual bank transactions or statutory documents. Allocations for other bookings are kept.</p>
       </Dialog>
     </div>

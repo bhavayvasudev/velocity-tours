@@ -8,7 +8,7 @@ const CleanupBackup = require('../models/CleanupBackup');
 const CleanupLog = require('../models/CleanupLog');
 const { atomic, lockBooking } = require('./bookingFinance');
 const { paymentChange } = require('./bookingRelations');
-const { sumMoney, taxComponents } = require('./money');
+const { sumMoney, bookingTaxRows } = require('./money');
 
 const models = { bookings: Booking, expenses: Expense, cashentries: CashEntry };
 const key = (value) => String(value || '');
@@ -62,7 +62,7 @@ function totals(data) {
   const sourceNumber = (v) => valid(v) ? v : 0;
   const revenue = sumMoney(...bookings.map((b) => b.totalClientPayment));
   const expenses = sumMoney(...expensesWithAmounts.map((e) => e.amount));
-  const outputGst = sumMoney(...bookings.map((b) => taxComponents(b.totalClientPayment).totalTax));
+  const outputGst = sumMoney(...bookingTaxRows(bookings, expensesWithAmounts).map((b) => b.tax.totalTax));
   const inputGst = sumMoney(...expensesWithAmounts.map((e) => sourceNumber(e.inputGst)));
   const tds = sumMoney(...expensesWithAmounts.map((e) => sourceNumber(e.tdsAmount)));
   return { revenue, expenses, outputGst, inputGst, tds,
@@ -77,18 +77,23 @@ function inspect(data) {
   const expenseIds = new Set(data.expenses.map((e) => key(e._id)));
   const vendorIds = new Set(data.vendors.map((v) => key(v._id)));
   const records = [];
-  const add = (type, row, label, amount, issues = [], confirmedOrphan = false) => {
+  const add = (type, row, label, amount, issues = [], confirmedOrphan = false, deletionReason = '') => {
     records.push({ key: `${type}:${row._id}`, type, id: key(row._id), label, amount: amount || 0,
-      bookingId: key(row.bookingId), date: row.date, issues, confirmedOrphan });
+      bookingId: key(row.bookingId), date: row.date, issues, confirmedOrphan, canDelete: confirmedOrphan,
+      deletionReason: confirmedOrphan ? '' : deletionReason || 'This record is not a confirmed orphan; review it before making corrections.' });
   };
-  for (const b of data.bookings) add('bookings', b, `${b.name} · ${b.clientName}`, b.totalClientPayment);
+  for (const b of data.bookings) add('bookings', b, `${b.name} · ${b.clientName}`, b.totalClientPayment, [], false, 'This is an existing booking. Use the booking page to delete it.');
   for (const e of data.expenses) {
-    const orphan = Boolean(e.bookingId && !bookingIds.has(key(e.bookingId)));
-    const issues = orphan ? ['Vendor expense references a deleted booking'] : [];
+    const brokenBooking = Boolean(e.bookingId && !bookingIds.has(key(e.bookingId)));
+    const orphan = brokenBooking && e.source !== 'independent';
+    const issues = brokenBooking ? ['Vendor expense references a deleted booking'] : [];
     if (e.source === 'booking-generated' && !e.bookingId) issues.push('Booking cost has no booking reference; review required');
     if (e.vendorId && !vendorIds.has(key(e.vendorId))) issues.push('Vendor reference is broken; review required');
     add(e.bookingId || e.source === 'booking-generated' ? 'vendor-expenses' : 'general-expenses', e,
-      `${e.vendorName} · ${e.description || e.billNumber || 'Expense'}`, e.amount, issues, orphan);
+      `${e.vendorName} · ${e.description || e.billNumber || 'Expense'}`, e.amount, issues, orphan,
+      e.source === 'independent' ? 'Independent expense; kept even if an optional booking reference is broken.'
+        : e.bookingId && bookingIds.has(key(e.bookingId)) ? 'Linked to an existing booking; cannot be deleted by orphan cleanup.'
+          : 'No booking reference proves this expense is orphaned; review required.');
   }
   for (const [collection, rows] of [['bookings', data.bookings], ['expenses', data.expenses]]) {
     for (const row of rows) {
@@ -104,7 +109,7 @@ function inspect(data) {
       }
       if (paid || row.paymentReference || row.transactionRef || row.paymentDate) add(collection === 'bookings' ? 'customer-payments' : 'vendor-payments', row,
         `${collection === 'bookings' ? row.clientName : row.vendorName} · recorded payment`, paid,
-        collection === 'expenses' && record.confirmedOrphan ? ['Vendor payment references a deleted booking'] : [], record.confirmedOrphan);
+        collection === 'expenses' && record.confirmedOrphan ? ['Vendor payment references a deleted booking'] : [], record.confirmedOrphan, record.deletionReason);
     }
   }
   for (const row of data.cashentries) {
@@ -134,7 +139,7 @@ function inspect(data) {
   }
   const issues = records.filter((r) => r.issues.length);
   // Use source rows only so embedded payments and GST are not double counted.
-  const orphanExpenses = data.expenses.filter((e) => e.bookingId && !bookingIds.has(key(e.bookingId)));
+  const orphanExpenses = data.expenses.filter((e) => e.source !== 'independent' && e.bookingId && !bookingIds.has(key(e.bookingId)));
   return { records, issues, summary: { affectedRecordCount: new Set(issues.map((r) => r.id)).size,
     confirmedOrphanCount: new Set(issues.filter((r) => r.confirmedOrphan).map((r) => r.id)).size,
     orphanVendorCost: sumMoney(...orphanExpenses.map((e) => e.amount)),
@@ -150,7 +155,8 @@ function normalizeSelection(selection) {
   const unique = new Map();
   for (const item of selection) {
     if (!types.has(item?.type) || !mongoose.isObjectIdOrHexString(item?.id)) fail(400, 'INVALID_SELECTION', 'Select valid financial records.');
-    unique.set(`${item.type}:${item.id}`, { type: item.type, id: key(item.id) });
+    const id = new mongoose.Types.ObjectId(item.id).toHexString();
+    unique.set(`${item.type}:${id}`, { type: item.type, id });
   }
   return [...unique.values()].sort((a, b) => `${a.type}:${a.id}`.localeCompare(`${b.type}:${b.id}`));
 }
@@ -205,6 +211,10 @@ function makePlan(data, selection) {
     const change = paymentChange(row, paymentBookingIds, paymentExpenseIds);
     if (change) add(change);
   }
+  return describePlan(data, selection, operations);
+}
+
+function describePlan(data, selection, operations) {
   const ordered = [...operations.values()].sort((a, b) => `${a.collection}:${a.id}`.localeCompare(`${b.collection}:${b.id}`));
   const records = Object.fromEntries(Object.keys(models).map((collection) => [collection, data[collection]
     .filter((r) => operations.has(`${collection}:${r._id}`)).map((r) => safeRecord(collection, r))]));
@@ -223,19 +233,70 @@ function makePlan(data, selection) {
   return { selection, operations: ordered, records, relationships };
 }
 
+// Orphan cleanup cannot be used as general-purpose financial deletion. Resolve
+// eligibility from the current transaction snapshot, never from browser flags.
+function makeOrphanPlan(data, selection) {
+  const available = new Map(inspect(data).records.map((record) => [record.key, record]));
+  const deletedExpenses = new Set();
+  const selectedCash = new Set();
+  for (const item of selection) {
+    const record = available.get(`${item.type}:${item.id}`);
+    if (!record) fail(409, 'RECORDS_CHANGED', 'Selected records no longer exist. Scan again.');
+    if (!record.canDelete) fail(409, 'NOT_AN_ORPHAN', `${record.label}: ${record.deletionReason}`);
+    if (item.type === 'cashentries') selectedCash.add(item.id);
+    else deletedExpenses.add(item.id); // An embedded orphan payment shares its expense's ID.
+  }
+  const operations = new Map([...deletedExpenses].map((id) => [`expenses:${id}`, { collection: 'expenses', id, action: 'delete' }]));
+  const bookingIds = new Set(data.bookings.map((b) => key(b._id)));
+  const expenseIds = new Set(data.expenses.filter((e) => !deletedExpenses.has(key(e._id))).map((e) => key(e._id)));
+  for (const row of data.cashentries) {
+    const selected = selectedCash.has(key(row._id));
+    // Cascades affect only references to expenses removed by this operation.
+    // Selecting a cash orphan additionally repairs its own broken references.
+    const brokenFields = (link) => [
+      ...(selected && link.bookingId && !bookingIds.has(key(link.bookingId)) ? ['bookingId'] : []),
+      ...(link.expenseId && (deletedExpenses.has(key(link.expenseId)) || (selected && !expenseIds.has(key(link.expenseId)))) ? ['expenseId'] : []),
+    ];
+    const hasValidLink = (link) => (link.bookingId && bookingIds.has(key(link.bookingId))) || (link.expenseId && expenseIds.has(key(link.expenseId)));
+    const topBroken = brokenFields(row);
+    let changed = topBroken.length > 0;
+    const allocations = (row.allocations || []).flatMap((allocation) => {
+      const broken = brokenFields(allocation);
+      if (!broken.length) return [allocation];
+      changed = true;
+      if (!hasValidLink(allocation)) return [];
+      // A historical allocation can have one broken reference and one valid
+      // reference. Retain its amount and valid relationship.
+      return [Object.fromEntries(Object.entries(allocation).filter(([field]) => !broken.includes(field)))];
+    });
+    if (!changed) continue;
+    const id = key(row._id);
+    const op = !row.allocations?.length && !hasValidLink(row)
+      ? { collection: 'cashentries', id, action: 'delete' }
+      : { collection: 'cashentries', id, action: 'update', set: row.allocations?.length ? { allocations } : {},
+        unset: Object.fromEntries(topBroken.map((field) => [field, ''])) };
+    operations.set(`cashentries:${id}`, op);
+  }
+  return describePlan(data, selection, operations);
+}
+
 async function scan() { return atomic(async (session) => inspect(await inventory(session))); }
 
 async function backup(selection, user) {
   selection = normalizeSelection(selection);
   return atomic(async (session) => {
-    const plan = makePlan(await inventory(session), selection);
+    const data = await inventory(session);
+    const report = inspect(data);
+    const eligible = new Set(report.records.filter((r) => r.canDelete).map((r) => r.key));
+    // Keep the existing read-only export useful for reviewing other records.
+    const plan = selection.every((s) => eligible.has(`${s.type}:${s.id}`)) ? makeOrphanPlan(data, selection) : makePlan(data, selection);
     const expiresAt = new Date(Date.now() + 30 * 60 * 1000);
     const [receipt] = await CleanupBackup.create([{ administratorId: administratorId(user), fingerprint: hash(plan), selection, expiresAt }], { session });
     return { version: 1, createdAt: new Date(), expiresAt, backupToken: key(receipt._id), ...plan };
   });
 }
 
-async function recalculateInSession(session, user, { repair = true } = {}) {
+async function recalculateInSession(session, user, { repair = true, includeReport = false } = {}) {
   const data = await inventory(session);
   const affectedRecords = [];
   for (const collection of ['bookings', 'expenses']) for (const row of data[collection]) {
@@ -248,18 +309,23 @@ async function recalculateInSession(session, user, { repair = true } = {}) {
     affectedRecords.push({ collection, id: key(row._id), action: 'recalculate' });
   }
   await CleanupLog.create([{ action: 'recalculate-totals', administrator: administrator(user), affectedRecords }], { session });
-  return { updatedRecords: affectedRecords.length, totals: totals(data) };
+  return { updatedRecords: affectedRecords.length, totals: totals(data), ...(includeReport ? { report: inspect(data) } : {}) };
 }
 
-async function execute({ backupToken, confirmed }, user) {
+async function execute({ backupToken, selection, allOrphans, confirmed } = {}, user) {
   if (confirmed !== true) fail(400, 'CONFIRMATION_REQUIRED', 'Confirm permanent deletion.');
-  if (!mongoose.isObjectIdOrHexString(backupToken)) fail(400, 'BACKUP_REQUIRED', 'Download a backup of the selected records first.');
+  const legacyBackup = backupToken !== undefined;
+  if (legacyBackup && !mongoose.isObjectIdOrHexString(backupToken)) fail(400, 'BACKUP_REQUIRED', 'The backup identifier is invalid. Scan again.');
+  if (!legacyBackup && allOrphans !== true) selection = normalizeSelection(selection);
   return atomic(async (session) => {
-    const receipt = await CleanupBackup.findOne({ _id: backupToken, administratorId: administratorId(user), expiresAt: { $gt: new Date() } }).session(session).lean();
-    if (!receipt) fail(409, 'BACKUP_REQUIRED', 'Download a new backup before cleanup.');
+    const receipt = legacyBackup ? await CleanupBackup.findOne({ _id: backupToken, administratorId: administratorId(user), expiresAt: { $gt: new Date() } }).session(session).lean() : null;
+    if (legacyBackup && !receipt) fail(409, 'BACKUP_REQUIRED', 'The backup expired or belongs to another administrator. Scan again.');
     const data = await inventory(session);
-    const plan = makePlan(data, receipt.selection);
-    if (hash(plan) !== receipt.fingerprint) fail(409, 'RECORDS_CHANGED', 'Records changed after the backup. Download a new backup and confirm again.');
+    const currentSelection = receipt ? receipt.selection : allOrphans === true
+      ? inspect(data).records.filter((r) => r.canDelete).map(({ type, id }) => ({ type, id })) : selection;
+    if (!currentSelection.length) fail(409, 'NO_ORPHANS', 'No confirmed orphan records remain. Scan again.');
+    const plan = makeOrphanPlan(data, currentSelection);
+    if (receipt && hash(plan) !== receipt.fingerprint) fail(409, 'RECORDS_CHANGED', 'Records changed after the backup. Scan again and confirm deletion.');
     const lockIds = new Set();
     for (const op of plan.operations) {
       if (op.collection === 'bookings') lockIds.add(op.id);
@@ -275,11 +341,14 @@ async function execute({ backupToken, confirmed }, user) {
       else await model.updateOne({ _id: op.id }, { $set: op.set || {}, $unset: op.unset || {} }, { session });
     }
     await CleanupLog.create([{ action: 'clean-selected-records', administrator: administrator(user), affectedRecords: plan.operations }], { session });
-    await CleanupBackup.deleteOne({ _id: receipt._id }, { session });
+    if (receipt) await CleanupBackup.deleteOne({ _id: receipt._id }, { session });
     // Source-based reports refresh immediately. Global derived repairs are a
-    // separate explicit action, so cleanup never changes unbacked-up records.
-    const result = await recalculateInSession(session, user, { repair: false });
-    return { message: 'Selected internal records cleaned and totals recalculated.', affectedRecords: plan.operations.length, ...result };
+    // separate explicit action, so cleanup never rewrites unrelated records.
+    const result = await recalculateInSession(session, user, { repair: false, includeReport: true });
+    const deletedRecords = plan.operations.filter((op) => op.action === 'delete').length;
+    const repairedRecords = plan.operations.length - deletedRecords;
+    return { message: `${deletedRecords} orphan record${deletedRecords === 1 ? '' : 's'} deleted${repairedRecords ? `; ${repairedRecords} shared payment${repairedRecords === 1 ? '' : 's'} repaired` : ''}. Financial totals refreshed.`,
+      affectedRecords: plan.operations.length, deletedRecords, repairedRecords, ...result };
   });
 }
 

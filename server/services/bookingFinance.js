@@ -75,7 +75,7 @@ function impactFor(booking, expenses, payments = []) {
     vendorCost, customerPaymentsReceived: money(b.clientPaidAmount || 0), vendorPaymentsMade: vendorPaid,
     customerOutstanding: money(b.totalClientPayment - (b.clientPaidAmount || 0)), vendorOutstanding: money(vendorCost - vendorPaid),
     inputGst: sum('inputGst'),
-    outputGst: taxComponents(b.totalClientPayment).totalTax,
+    outputGst: taxComponents(sumMoney(b.totalClientPayment, -vendorCost)).totalTax,
     profit: money(b.totalClientPayment - vendorCost),
     costs: rows.map((e) => ({ id: String(e._id), vendorId: e.vendorId ? String(e.vendorId) : null,
       vendorName: e.vendorName, amount: e.amount, paidAmount: e.paidAmount || 0, source: e.source || 'legacy', inputGst: e.inputGst || 0 })),

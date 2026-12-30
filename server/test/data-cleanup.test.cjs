@@ -91,6 +91,125 @@ test('possible duplicates and test records require individual review and are nev
   assert.equal(await Expense.countDocuments(), 2);
 });
 
+test('single orphan deletion needs only confirmation and updates persisted vendor, GST, expense and dashboard totals', async () => {
+  const b = await booking();
+  const keep = await expense(b, { baseAmount: 500, inputCgst: 45, inputSgst: 45, tdsAmount: 10, paidAmount: 200 });
+  const orphan = await Expense.create({ bookingId: new mongoose.Types.ObjectId(), vendorId: keep.vendorId,
+    vendorName: 'Vendor', amount: 118, paidAmount: 18, inputGst: 18, tdsAmount: 5, paymentStatus: 'partial' });
+  const before = (await request('/cleanup/scan')).data;
+  const result = await request('/cleanup/execute', 'POST', { selection: [{ type: 'vendor-expenses', id: String(orphan._id).toUpperCase() }], confirmed: true });
+  assert.equal(result.status, 200);
+  assert.equal(result.data.deletedRecords, 1);
+  assert.match(result.data.message, /1 orphan record deleted/);
+  assert.equal(result.data.report.records.some((r) => r.id === String(orphan._id)), false);
+  assert.equal(result.data.totals.expenses, before.totals.expenses - 118);
+  assert.equal(result.data.totals.inputGst, before.totals.inputGst - 18);
+  assert.equal(result.data.totals.tds, before.totals.tds - 5);
+  assert.equal(result.data.totals.accountingProfit, before.totals.accountingProfit + 95);
+  assert.equal(result.data.totals.outputGst, before.totals.outputGst);
+  assert.equal(result.data.totals.vendorOutstanding, before.totals.vendorOutstanding - 100);
+  const vendor = (await request('/vendors')).data.find((v) => v._id === String(keep.vendorId));
+  assert.equal(vendor.totalBilled, keep.amount);
+  assert.equal(vendor.totalPaid, keep.paidAmount);
+  assert.equal(vendor.totalPending, keep.amount - keep.paidAmount);
+  assert.equal((await request('/expenses')).data.some((e) => e._id === String(orphan._id)), false);
+  const { financialSummary } = await import('../../client/src/lib/financialSummary.js');
+  const summary = financialSummary(await Booking.find().lean(), await Expense.find().lean());
+  assert.equal(result.data.totals.accountingProfit, summary.accountingProfit);
+  assert.equal((await request('/bookings/overview')).data.trend.reduce((sum, row) => sum + row.accountingProfit, 0), summary.accountingProfit);
+  assert.equal((await request('/cleanup/scan')).data.summary.confirmedOrphanCount, 0, 'A fresh request sees the committed deletion');
+  assert.equal(await Expense.findById(orphan._id), null);
+  assert.equal(await CleanupBackup.countDocuments(), 0, 'Deletion does not require a backup receipt');
+});
+
+test('bulk selection deduplicates an expense and its embedded payment and only deletes selected orphans', async () => {
+  const rows = await Expense.insertMany([1, 2, 3].map((amount) => ({ bookingId: new mongoose.Types.ObjectId(), vendorName: `Orphan ${amount}`, amount, paidAmount: amount })));
+  const result = await request('/cleanup/execute', 'POST', { confirmed: true,
+    selection: [select('vendor-expenses', rows[0]), select('vendor-payments', rows[0]), select('vendor-expenses', rows[1])] });
+  assert.equal(result.status, 200);
+  assert.equal(result.data.deletedRecords, 2);
+  assert.deepEqual((await Expense.find().lean()).map((e) => String(e._id)), [String(rows[2]._id)]);
+  assert.equal(result.data.report.summary.confirmedOrphanCount, 1);
+});
+
+test('delete all handles more than 500 orphan rows in one confirmed transaction and protects independent expenses', async () => {
+  const b = await booking();
+  const valid = await expense(b);
+  const independent = await Expense.create({ source: 'independent', bookingId: new mongoose.Types.ObjectId(), vendorName: 'Office', amount: 5 });
+  const ambiguous = await Expense.create({ source: 'booking-generated', vendorName: 'Unknown parent', amount: 7 });
+  await Expense.insertMany(Array.from({ length: 501 }, (_, i) => ({ bookingId: new mongoose.Types.ObjectId(), vendorName: `Orphan ${i}`, amount: 1, paidAmount: 1 })));
+  const result = await request('/cleanup/execute', 'POST', { allOrphans: true, confirmed: true });
+  assert.equal(result.status, 200);
+  assert.equal(result.data.deletedRecords, 501);
+  assert.equal(result.data.report.summary.confirmedOrphanCount, 0);
+  assert.equal(await Expense.countDocuments(), 3);
+  for (const row of [valid, independent, ambiguous]) assert.ok(await Expense.findById(row._id));
+  assert.equal((await request('/cleanup/execute', 'POST', { allOrphans: true, confirmed: true })).data.code, 'NO_ORPHANS');
+});
+
+test('revalidation rejects restored booking links, independent expenses, missing IDs and forged eligibility without partial deletion', async () => {
+  const missing = new mongoose.Types.ObjectId();
+  const orphan = await Expense.create({ bookingId: missing, vendorName: 'Restored', amount: 10 });
+  const other = await Expense.create({ bookingId: new mongoose.Types.ObjectId(), vendorName: 'Still orphan', amount: 20 });
+  assert.equal((await cleanup.scan()).records.find((r) => r.id === String(orphan._id)).canDelete, true);
+  await Booking.create({ _id: missing, name: 'Restored booking', clientName: 'Customer', totalClientPayment: 100 });
+  const before = await snapshot();
+  const response = await request('/cleanup/execute', 'POST', { confirmed: true,
+    selection: [select('vendor-expenses', other), { ...select('vendor-expenses', orphan), confirmedOrphan: true, canDelete: true }] });
+  assert.equal(response.status, 409);
+  assert.match(response.data.message, /Linked to an existing booking/);
+  assert.deepEqual(await snapshot(), before);
+  const independent = await Expense.create({ source: 'independent', bookingId: new mongoose.Types.ObjectId(), vendorName: 'Office', amount: 5 });
+  const report = await cleanup.scan();
+  const protectedRow = report.records.find((r) => r.id === String(independent._id));
+  assert.equal(protectedRow.canDelete, false);
+  assert.match(protectedRow.deletionReason, /Independent expense/);
+  assert.equal(report.summary.orphanVendorCost, 20);
+  assert.equal((await request('/cleanup/execute', 'POST', { selection: [select('vendor-expenses', independent)], confirmed: true })).data.code, 'NOT_AN_ORPHAN');
+  assert.equal((await request('/cleanup/execute', 'POST', { selection: [select('vendor-expenses', other)] })).data.code, 'CONFIRMATION_REQUIRED');
+  assert.equal((await request('/cleanup/execute', 'POST', { selection: [{ type: 'vendor-expenses' }], confirmed: true })).data.code, 'INVALID_SELECTION');
+  assert.equal((await request('/cleanup/execute', 'POST', { selection: [{ type: 'cashentries', id: String(new mongoose.Types.ObjectId()) }], confirmed: true })).data.code, 'RECORDS_CHANGED');
+});
+
+test('cash cleanup preserves valid top-level links and partially broken allocations, and keeps source amounts', async () => {
+  const b = await booking();
+  const e = await expense(null);
+  const missing = new mongoose.Types.ObjectId();
+  const top = await CashEntry.create({ type: 'received', amount: 30, bookingId: b._id, expenseId: missing });
+  const shared = await CashEntry.create({ type: 'received', amount: 100, allocations: [
+    { bookingId: missing, expenseId: e._id, amount: 20 },
+    { bookingId: b._id, expenseId: missing, amount: 30 },
+    { bookingId: missing, amount: 10 }, { amount: 40 },
+  ] });
+  const result = await request('/cleanup/execute', 'POST', { allOrphans: true, confirmed: true });
+  assert.equal(result.status, 200);
+  assert.equal(result.data.deletedRecords, 0);
+  assert.equal(result.data.repairedRecords, 2);
+  const topKept = await CashEntry.findById(top._id).lean();
+  assert.equal(String(topKept.bookingId), String(b._id));
+  assert.equal(topKept.expenseId, undefined);
+  assert.equal(topKept.amount, 30);
+  const kept = await CashEntry.findById(shared._id).lean();
+  assert.equal(kept.amount, 100);
+  assert.equal(kept.allocations.length, 3);
+  assert.equal(kept.allocations[0].bookingId, undefined);
+  assert.equal(String(kept.allocations[0].expenseId), String(e._id));
+  assert.equal(String(kept.allocations[1].bookingId), String(b._id));
+  assert.equal(kept.allocations[1].expenseId, undefined);
+  assert.equal(kept.allocations[2].amount, 40);
+  assert.equal(result.data.report.summary.confirmedOrphanCount, 0);
+  assert.ok(await Expense.findById(e._id));
+});
+
+test('direct bulk deletion rolls back when an audit write fails', async (t) => {
+  const rows = await Expense.insertMany([1, 2].map((amount) => ({ bookingId: new mongoose.Types.ObjectId(), vendorName: 'Orphan', amount })));
+  const before = await snapshot();
+  t.mock.method(CleanupLog, 'create', () => { throw new Error('injected audit failure'); });
+  const response = await request('/cleanup/execute', 'POST', { confirmed: true, selection: rows.map((e) => select('vendor-expenses', e)) });
+  assert.equal(response.status, 500);
+  assert.deepEqual(await snapshot(), before);
+});
+
 test('confirmed booking deletion prunes shared cash allocations and preserves every other booking and vendor master', async () => {
   const b = await booking({ clientPaidAmount: 1180, invoiceNumber: 'INV-1' });
   const other = await booking({ name: 'Keep trip' });
@@ -134,13 +253,12 @@ test('shared orphan cleanup removes only broken allocations, retaining the payme
 });
 
 test('shared expense allocation backups include the preserved expense and its parent relationship', async () => {
-  const b = await booking();
   const other = await booking();
-  const e = await expense(b);
+  const e = await Expense.create({ bookingId: new mongoose.Types.ObjectId(), vendorName: 'Orphan', amount: 100 });
   const keep = await expense(other);
-  const cash = await finance.saveCashEntry(null, { type: 'deposited', amount: 300,
+  const cash = await CashEntry.create({ type: 'deposited', amount: 300,
     allocations: [{ expenseId: e._id, amount: 100 }, { expenseId: keep._id, amount: 200 }] });
-  const exported = await cleanup.backup([select('bookings', b)], admin);
+  const exported = await cleanup.backup([select('vendor-expenses', e)], admin);
   assert.equal(String(exported.relationships.expenses[0]._id), String(keep._id));
   assert.equal(String(exported.relationships.bookings[0]._id), String(other._id));
   await cleanup.execute({ backupToken: exported.backupToken, confirmed: true }, admin);
@@ -150,7 +268,7 @@ test('shared expense allocation backups include the preserved expense and its pa
   assert.equal(keptCash.amount, 300);
 });
 
-test('bulk deletion downloads complete cascades and relationships without exporting unknown secret fields', async () => {
+test('review backups export complete relationships without secrets but cannot authorize deletion of valid bookings', async () => {
   const a = await booking({ clientPaidAmount: 100 });
   const b = await booking({ name: 'Second trip' });
   const other = await booking({ name: 'Keep' });
@@ -170,47 +288,44 @@ test('bulk deletion downloads complete cascades and relationships without export
   assert.equal(exported.relationships.bookings.length, 1);
   assert.equal(JSON.stringify(exported).includes('secret-marker'), false);
   assert.equal(await Booking.countDocuments(), 3, 'Backup cannot delete source records');
+  const before = await snapshot();
   const result = await request('/cleanup/execute', 'POST', { backupToken: exported.backupToken, confirmed: true });
-  assert.equal(result.status, 200);
-  assert.equal(await Booking.countDocuments(), 1);
-  assert.equal(await Expense.findById(ea._id), null);
-  assert.equal(await Expense.findById(eb._id), null);
+  assert.equal(result.status, 409);
+  assert.equal(result.data.code, 'NOT_AN_ORPHAN');
+  assert.deepEqual(await snapshot(), before);
+  assert.ok(await Expense.findById(ea._id));
+  assert.ok(await Expense.findById(eb._id));
   assert.ok(await Expense.findById(unrelated._id));
-  assert.equal((await CashEntry.findById(shared._id)).allocations.length, 1);
-  assert.equal(result.data.totals.revenue, 1180);
-  assert.equal(result.data.totals.expenses, 590);
-  assert.equal(await CleanupBackup.countDocuments(), 0);
-  assert.equal((await request('/cleanup/execute', 'POST', { backupToken: exported.backupToken, confirmed: true })).status, 409);
 });
 
-test('embedded customer and vendor payments can be removed without deleting valid source charges or documents', async () => {
+test('orphan cleanup protects embedded payments on valid bookings and expenses', async () => {
   const b = await booking({ clientPaidAmount: 100, paymentReference: 'REF', invoiceNumber: 'INV', paymentDate: '2026-12-01' });
   const e = await expense(b, { paidAmount: 50, transactionRef: 'UTR', billNumber: 'BILL' });
-  await clean([select('customer-payments', b), select('vendor-payments', e)]);
+  await assert.rejects(clean([select('customer-payments', b), select('vendor-payments', e)]), { code: 'NOT_AN_ORPHAN' });
   const keptBooking = await Booking.findById(b._id);
   const keptExpense = await Expense.findById(e._id);
-  assert.equal(keptBooking.clientPaidAmount, 0);
+  assert.equal(keptBooking.clientPaidAmount, 100);
   assert.equal(keptBooking.totalClientPayment, 1180);
-  assert.equal(keptBooking.paymentReference, '');
-  assert.equal(keptBooking.paymentDate, undefined);
+  assert.equal(keptBooking.paymentReference, 'REF');
+  assert.ok(keptBooking.paymentDate);
   assert.equal(keptBooking.invoiceNumber, 'INV');
   assert.equal(keptExpense.amount, 590);
-  assert.equal(keptExpense.paidAmount, 0);
+  assert.equal(keptExpense.paidAmount, 50);
   assert.equal(keptExpense.billNumber, 'BILL');
-  assert.equal((await request('/customers')).data[0].totalPending, 1180);
-  assert.equal((await request('/vendors')).data[0].totalPending, 590);
+  assert.equal((await request('/customers')).data[0].totalPending, 1080);
+  assert.equal((await request('/vendors')).data[0].totalPending, 540);
 });
 
-test('multiple selected payment corrections remove all selected shared allocations, keeping other bookings', async () => {
+test('multiple valid payment selections cannot remove shared allocations', async () => {
   const a = await booking({ clientPaidAmount: 100 });
   const b = await booking({ clientPaidAmount: 100 });
   const other = await booking();
   const cash = await finance.saveCashEntry(null, { type: 'received', amount: 300,
     allocations: [a, b, other].map((row) => ({ bookingId: row._id, amount: 100 })) });
-  await clean([select('customer-payments', a), select('customer-payments', b)]);
+  await assert.rejects(clean([select('customer-payments', a), select('customer-payments', b)]), { code: 'NOT_AN_ORPHAN' });
   const remaining = await CashEntry.findById(cash._id);
-  assert.equal(remaining.allocations.length, 1);
-  assert.equal(String(remaining.allocations[0].bookingId), String(other._id));
+  assert.equal(remaining.allocations.length, 3);
+  assert.equal(String(remaining.allocations[2].bookingId), String(other._id));
 });
 
 test('selecting one shared orphan payment never modifies another payment with the same broken booking link', async () => {
@@ -226,14 +341,14 @@ test('selecting one shared orphan payment never modifies another payment with th
   assert.deepEqual(json(await CashEntry.findById(rows[1]._id)), untouched);
 });
 
-test('customer receipt corrections preserve separately linked vendor cash payments on the same booking', async () => {
+test('valid customer and vendor cash payments are protected from orphan cleanup', async () => {
   const b = await booking({ clientPaidAmount: 100 });
   const e = await expense(b, { paidAmount: 100 });
   const received = await finance.saveCashEntry(null, { type: 'received', amount: 100, bookingId: b._id });
   const vendorCash = await finance.saveCashEntry(null, { type: 'deposited', amount: 100, bookingId: b._id, expenseId: e._id });
   const keep = json(await CashEntry.findById(vendorCash._id));
-  await clean([select('customer-payments', b)]);
-  assert.equal(await CashEntry.findById(received._id), null);
+  await assert.rejects(clean([select('customer-payments', b)]), { code: 'NOT_AN_ORPHAN' });
+  assert.ok(await CashEntry.findById(received._id));
   assert.deepEqual(json(await CashEntry.findById(vendorCash._id)), keep);
   assert.equal((await Expense.findById(e._id)).paidAmount, 100);
 });
@@ -249,40 +364,40 @@ test('malformed historical source amounts are reported without crashing the scan
   assert.deepEqual(json(await Booking.collection.findOne({ _id: b._id })), before);
 });
 
-test('manual bulk deletion handles standalone general expenses and linked vendor expenses safely', async () => {
+test('manual bulk cleanup cannot delete standalone general expenses or linked vendor expenses', async () => {
   const b = await booking();
   const linked = await expense(b, { paidAmount: 200 });
   const general = await expense(null, { billNumber: 'OLD' });
   const keep = await expense(null, { amount: 11 });
-  await clean([select('vendor-expenses', linked), select('general-expenses', general)]);
-  assert.equal(await Expense.countDocuments(), 1);
+  await assert.rejects(clean([select('vendor-expenses', linked), select('general-expenses', general)]), { code: 'NOT_AN_ORPHAN' });
+  assert.equal(await Expense.countDocuments(), 3);
   assert.ok(await Expense.findById(keep._id));
   assert.ok(await Booking.findById(b._id));
   assert.equal(await Vendor.countDocuments(), 1);
 });
 
 test('backup, explicit confirmation, current snapshot, matching administrator and expiry are enforced', async () => {
-  const b = await booking();
-  assert.equal((await request('/cleanup/execute', 'POST', { confirmed: true })).data.code, 'BACKUP_REQUIRED');
-  const exported = await cleanup.backup([select('bookings', b)], admin);
+  const e = await Expense.create({ bookingId: new mongoose.Types.ObjectId(), vendorName: 'Orphan', amount: 100 });
+  assert.equal((await request('/cleanup/execute', 'POST', { confirmed: true })).data.code, 'INVALID_SELECTION');
+  const exported = await cleanup.backup([select('vendor-expenses', e)], admin);
   await assert.rejects(cleanup.execute({ backupToken: exported.backupToken }, admin), { code: 'CONFIRMATION_REQUIRED' });
   await assert.rejects(cleanup.execute({ backupToken: exported.backupToken, confirmed: true }, { id: new mongoose.Types.ObjectId() }), { code: 'BACKUP_REQUIRED' });
-  await expense(b);
+  await Expense.updateOne({ _id: e._id }, { $set: { amount: 101 } });
   await assert.rejects(cleanup.execute({ backupToken: exported.backupToken, confirmed: true }, admin), { code: 'RECORDS_CHANGED' });
-  const latest = await cleanup.backup([select('bookings', b)], admin);
+  const latest = await cleanup.backup([select('vendor-expenses', e)], admin);
   await CleanupBackup.updateOne({ _id: latest.backupToken }, { $set: { expiresAt: new Date(0) } });
   await assert.rejects(cleanup.execute({ backupToken: latest.backupToken, confirmed: true }, admin), { code: 'BACKUP_REQUIRED' });
-  assert.ok(await Booking.findById(b._id));
-  for (const selection of [[], [{ type: 'vendors', id: String(b._id) }], [{ type: 'bookings', id: { $ne: null } }]]) {
+  assert.ok(await Expense.findById(e._id));
+  for (const selection of [[], [{ type: 'vendors', id: String(e._id) }], [{ type: 'bookings', id: { $ne: null } }]]) {
     await assert.rejects(cleanup.backup(selection, admin), { code: 'INVALID_SELECTION' });
   }
 });
 
 test('bulk failure rolls back source deletion, allocation updates, receipt consumption and administrative log', async (t) => {
   const b = await booking({ clientPaidAmount: 10 });
-  const e = await expense(b);
-  const cash = await finance.saveCashEntry(null, { type: 'received', amount: 10, bookingId: b._id });
-  const exported = await cleanup.backup([select('bookings', b)], admin);
+  const e = await Expense.create({ bookingId: new mongoose.Types.ObjectId(), vendorName: 'Orphan', amount: 100 });
+  const cash = await CashEntry.create({ type: 'received', amount: 10, allocations: [{ expenseId: e._id, amount: 5 }, { bookingId: b._id, amount: 5 }] });
+  const exported = await cleanup.backup([select('vendor-expenses', e)], admin);
   const before = await snapshot();
   t.mock.method(CleanupLog, 'create', () => { throw new Error('injected log write failure'); });
   const response = await request('/cleanup/execute', 'POST', { backupToken: exported.backupToken, confirmed: true });
@@ -330,6 +445,8 @@ test('staff cannot scan, export, clean, recalculate, preview deletion or delete 
   for (const [path, method, body] of [
     ['/cleanup/scan', 'GET'], ['/cleanup/backup', 'POST', { selection: [select('bookings', b)] }],
     ['/cleanup/execute', 'POST', { confirmed: true }], ['/cleanup/recalculate', 'POST', {}],
+    ['/cleanup/execute', 'POST', { confirmed: true, allOrphans: true }],
+    ['/cleanup/execute', 'POST', { confirmed: true, selection: [select('bookings', b)] }],
     [`/bookings/${b._id}/deletion-impact`, 'GET'], [`/bookings/${b._id}`, 'DELETE', { confirmationToken: preview.confirmationToken }],
   ]) assert.equal((await request(path, method, body, 'staff')).status, 403, path);
   assert.ok(await Booking.findById(b._id));

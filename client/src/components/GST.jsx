@@ -4,7 +4,7 @@ import { useFinancialRefresh } from '../lib/useFinancialRefresh';
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Download, TrendingUp, TrendingDown, Scale, Info } from "lucide-react";
 import { API_URL as BASE_API_URL, authHeaders, apiFetch } from "../lib/api";
-import { taxComponents } from "../lib/gst";
+import { bookingTaxRows } from "../lib/gst";
 import { exportWorkbook } from "../lib/excelExport";
 import PageHeader from "./ui/PageHeader";
 import Button from "./ui/Button";
@@ -18,11 +18,8 @@ const API_URL = `${BASE_API_URL}/api`;
 
 
 
-// The GST page is a summary/dashboard only — Output GST is still the
-// 18%-inclusive estimate derived from client invoice amounts (unchanged
-// from the original implementation). Input GST is no longer estimated the
-// same way: it's whatever was recorded on each vendor bill's own Input
-// GST/CGST/SGST fields, summed as-is. No manual entry happens on this page.
+// Output GST uses 18%-inclusive booking margins. Input GST sums the
+// recorded vendor bill fields; no manual entry happens on this page.
 export default function GST() {
   const refreshRevision = useFinancialRefresh();
   const [bookings, setBookings] = useState([]);
@@ -72,13 +69,12 @@ export default function GST() {
     return true;
   }, [filterType, selectedYear, selectedMonth, selectedQuarter]);
 
-  // --- OUTPUT GST — collected on client invoices/bookings. Unchanged from
-  // the original implementation. ---
+  // Use all linked costs for the margin, even bills outside this period.
   const filteredBookings = useMemo(() => bookings.filter((b) => inPeriod(b.date)), [bookings, inPeriod]);
 
   const invoiceRows = useMemo(
-    () => filteredBookings.map((b) => ({ ...b, tax: taxComponents(b.totalClientPayment) })),
-    [filteredBookings]
+    () => bookingTaxRows(filteredBookings, expenses),
+    [filteredBookings, expenses]
   );
 
   const outputGst = sumMoney(...invoiceRows.map((r) => r.tax.totalTax));
@@ -229,7 +225,7 @@ export default function GST() {
         )}
       </FilterBar>
       <section className="financial-summary summary-three" aria-label="GST summary">
-        <StatWidget title="Output GST" value={formatMoney(outputGst)} subtext="On customer invoices" />
+        <StatWidget title="Output GST" value={formatMoney(outputGst)} subtext="18% inclusive on booking margins" />
         <StatWidget title="Input GST" value={formatMoney(inputGst)} subtext="Recorded on vendor bills" />
         <StatWidget title="Net GST payable" value={formatMoney(gstPayable)}
           subtext={gstCredit > 0 ? `${formatMoney(gstCredit)} input credit carried forward` : "Output GST less input GST"} tone={gstPayable > 0 ? "orange" : "slate"} />
@@ -256,7 +252,7 @@ export default function GST() {
           <StatWidget title="Input SGST" value={formatMoney(inputSgst)} />
           <StatWidget title="Input IGST" value={formatMoney(inputIgst)} />
         </div>
-        <p className="mt-5 text-xs text-[var(--color-text-muted)] flex items-start gap-2"><Info size={15} className="shrink-0" />Output GST uses the existing 18% inclusive estimate (9% CGST + 9% SGST). Input credit uses the GST recorded on vendor bills. Confirm with your CA before filing.</p>
+        <p className="mt-5 text-xs text-[var(--color-text-muted)] flex items-start gap-2"><Info size={15} className="shrink-0" />Output GST is included at 18% in the booking margin: booking value less linked vendor whole amounts (9% CGST + 9% SGST). Input credit uses the GST recorded on vendor bills. Confirm with your CA before filing.</p>
       </details>
     </div>
   );

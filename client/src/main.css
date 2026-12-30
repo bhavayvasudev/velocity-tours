@@ -335,6 +335,7 @@ h1,h2,h3 { text-wrap: balance; }
 .cleanup-filters input, .cleanup-filters select { width: 100%; padding: 9px 12px; border: 1px solid var(--color-border-subtle); border-radius: 10px; background: var(--color-surface); color: var(--color-text); }
 .cleanup-records { list-style: none; padding: 0; margin-top: 12px; border-block: 1px solid var(--color-border-subtle); }
 .cleanup-records li + li { border-top: 1px solid var(--color-border-subtle); }
+.cleanup-record-action { margin-top: 0; padding-bottom: 14px; }
 .cleanup-records label { display: flex; align-items: flex-start; gap: 10px; padding: 14px 0; font-size: 13px; cursor: pointer; }
 .cleanup-records input { margin-top: 4px; flex-shrink: 0; accent-color: var(--color-primary); }
 .cleanup-records label > span:first-of-type { min-width: 0; flex: 1; overflow-wrap: anywhere; }

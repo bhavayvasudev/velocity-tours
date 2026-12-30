@@ -19,4 +19,19 @@ function taxComponents(value) {
   const cgst = Math.round(tax / 2);
   return { base: base / 100, totalTax: tax / 100, cgst: cgst / 100, sgst: (tax - cgst) / 100 };
 }
-module.exports = { parseMoney, toPaise, sumMoney, MAX_AMOUNT, taxComponents };
+
+// Match client/lib/gst.js: GST is included in each booking's margin,
+// after subtracting all linked vendor whole amounts.
+function bookingTaxRows(bookings, expenses) {
+  const costPaise = new Map();
+  for (const expense of expenses) {
+    if (!expense.bookingId) continue;
+    const key = String(expense.bookingId);
+    costPaise.set(key, (costPaise.get(key) || 0) + toPaise(expense.amount));
+  }
+  return bookings.map((booking) => {
+    const margin = sumMoney(booking.totalClientPayment, -(costPaise.get(String(booking._id)) || 0) / 100);
+    return { ...booking, margin, tax: taxComponents(margin) };
+  });
+}
+module.exports = { parseMoney, toPaise, sumMoney, MAX_AMOUNT, taxComponents, bookingTaxRows };

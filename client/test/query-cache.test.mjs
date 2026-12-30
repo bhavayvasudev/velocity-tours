@@ -48,6 +48,33 @@ test('account changes, logout, expiration and explicit fresh requests cannot reu
   assert.equal(await read(), 6);
 });
 
+test('individual, selected and all-orphan deletion invalidate cached balances, expenses, GST and dashboard data', async (t) => {
+  fixture(t);
+  let revision = 0;
+  const reads = new Map();
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    if (options.method === 'POST') {
+      assert.equal(url, '/api/data-cleanup/execute');
+      assert.equal(JSON.parse(options.body).confirmed, true);
+      revision++;
+    } else reads.set(url, (reads.get(url) || 0) + 1);
+    return Response.json({ revision });
+  });
+  const urls = ['/api/vendors', '/api/expenses', '/api/bookings/overview', '/api/gst/filings', '/api/cash/summary'];
+  const read = async () => Promise.all(urls.map(async (url) => (await (await apiFetch(url)).json()).revision));
+  assert.deepEqual(await read(), urls.map(() => 0));
+  assert.deepEqual(await read(), urls.map(() => 0));
+  for (const body of [
+    { selection: [{ type: 'vendor-expenses', id: 'one' }], confirmed: true },
+    { selection: [{ type: 'vendor-expenses', id: 'two' }, { type: 'cashentries', id: 'three' }], confirmed: true },
+    { allOrphans: true, confirmed: true },
+  ]) {
+    await apiFetch('/api/data-cleanup/execute', { method: 'POST', body: JSON.stringify(body) });
+    assert.deepEqual(await read(), urls.map(() => revision));
+  }
+  assert.deepEqual([...reads.values()], urls.map(() => 4));
+});
+
 test('aborting a StrictMode consumer does not cancel another consumer of the same request', async (t) => {
   fixture(t);
   let finish, calls = 0;

@@ -42,12 +42,13 @@ test('whole amount, cash payments, GST, TDS and accounting profit remain distinc
   assert.equal(summary.wholeAmount, 12000);
   assert.equal(summary.wholeAmountMargin, 11600);
   assert.equal(summary.accountingExpenses, 10000);
-  assert.equal(summary.accountingProfit, 10000);
+  assert.equal(summary.accountingProfit, 11830.51);
   assert.equal(summary.tds, 200);
   assert.equal(buildTrendData(bookings, expenses)[0].accountingProfit, summary.accountingProfit);
   assert.equal(categoryProfitBreakdown(bookings, expenses)[0].profit, summary.accountingProfit);
   const gst = gstCenterData(bookings, expenses);
   assert.equal(gst.input, 1800);
-  assert.equal(gst.output, 3600);
-  assert.equal(gst.payable, 1800);
+  assert.equal(gst.output, 1769.49);
+  assert.equal(gst.payable, 0);
+  assert.equal(gst.credit, 30.51);
 });

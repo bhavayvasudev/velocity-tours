@@ -1,9 +1,13 @@
 {
+  "measuredAt": "2026-12-29T09:58:47.687Z",
   "environment": "Disposable synthetic MongoDB replica set; headless Chrome; production client build",
   "checks": [
     "Paid booking deletion warns, fits mobile and removes its associated expense.",
-    "Read-only scan, individual selection, orphan selection, backup download, cleanup and refreshed counts work in the production build.",
-    "Manual booking deletion and recalculation work; unrelated standalone expenses survive.",
+    "Individual Delete is enabled without a backup; cancel keeps data; one confirmation deletes the expense and its embedded payment and refreshes the list.",
+    "Multi-select deletes exactly the chosen orphan records; optional backup export remains available.",
+    "Delete all works across hidden/filtered rows with one confirmation, preserves valid shared allocations and independent expenses, and deletion persists after page reload.",
+    "The backend rejects a record whose booking is restored after scan, and the interface displays the reason.",
+    "Valid bookings show explicit protection reasons; financial recalculation works; unrelated standalone expenses survive.",
     "Staff settings do not expose Data Cleanup. Light, OLED dark and narrow layouts have no horizontal overflow."
   ],
   "errors": []

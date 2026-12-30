@@ -51,6 +51,101 @@ const cost = (b, data = {}) => finance.saveExpense(null, { bookingId: b._id, ven
 const remove = async (b) => finance.deleteBooking(b._id, (await finance.deletionImpact(b._id)).confirmationToken);
 const json = (doc) => JSON.parse(JSON.stringify(doc));
 
+test('₹50,000 booking and ₹49,500 vendor expense use original inclusive margin GST across details, dashboard and reports', async () => {
+  const b = await booking({ totalClientPayment: 50000 });
+  const e = await cost(b, { baseAmount: 48000, inputCgst: 250, inputSgst: 250, tdsAmount: 1000, paidAmount: 20000 });
+  assert.equal(e.amount, 49500);
+  const before = json(await Expense.findById(e._id));
+  const detail = (await request(`/bookings/${b._id}`)).data;
+  const bills = (await request(`/expenses/booking/${b._id}`)).data;
+  const { bookingTaxRows, taxComponents } = await import('../../client/src/lib/gst.js');
+  const { financialSummary } = await import('../../client/src/lib/financialSummary.js');
+  const { gstCenterData, categoryProfitBreakdown } = await import('../../client/src/lib/reportInsights.js');
+  const { buildTrendData } = await import('../../client/src/lib/analytics.js');
+  const serverMoney = require('../services/money');
+  const [row] = bookingTaxRows([detail], bills);
+  assert.equal(row.margin, 500);
+  assert.deepEqual(row.tax, { base: 423.73, totalTax: 76.27, cgst: 38.14, sgst: 38.13 });
+  assert.deepEqual(serverMoney.bookingTaxRows([detail], bills)[0].tax, row.tax);
+  assert.equal(taxComponents(50000).totalTax, 7627.12, 'Old booking-value formula reproduces the reported bug');
+  const summary = financialSummary([detail], bills);
+  assert.equal(summary.outputGst, 76.27);
+  assert.equal(summary.inputGst, 500);
+  assert.equal(summary.tds, 1000);
+  assert.equal(summary.wholeAmount, 49500);
+  assert.equal(summary.accountingExpenses, 48000);
+  assert.equal(summary.accountingProfit, 1923.73);
+  const gst = gstCenterData([detail], bills);
+  assert.equal(gst.output, 76.27);
+  assert.equal(gst.netGst, -423.73);
+  assert.equal(gst.inputCgst, 250);
+  assert.equal(gst.inputSgst, 250);
+  assert.equal(gst.inputIgst, 0);
+  assert.equal(categoryProfitBreakdown([detail], bills)[0].profit, summary.accountingProfit);
+  const overview = (await request('/bookings/overview')).data;
+  assert.equal(overview.trend[0].revenue, 50000);
+  assert.equal(overview.trend[0].expenses, 49500);
+  assert.equal(overview.trend[0].profit, 500);
+  assert.equal(overview.trend[0].accountingRevenue, 49923.73);
+  assert.equal(overview.trend[0].accountingProfit, summary.accountingProfit);
+  assert.equal(buildTrendData([detail], bills)[0].accountingProfit, summary.accountingProfit);
+  assert.equal((await finance.deletionImpact(b._id)).outputGst, 76.27);
+  assert.equal((await request('/vendors')).data[0].totalBilled, 49500);
+  assert.equal((await request('/vendors')).data[0].totalPending, 29500);
+  assert.deepEqual(json(await Expense.findById(e._id)), before, 'GST derivation never mutates vendor/Input GST/TDS/payment records');
+});
+
+test('dashboard aggregates margin GST once per booking across bill months, with zero/loss margins and orphan costs', async (t) => {
+  const b = await booking({ totalClientPayment: 50000 });
+  await cost(b, { amount: 20000, date: '2026-11-01' });
+  await cost(b, { amount: 29500, date: '2027-01-01' });
+  const loss = await booking({ totalClientPayment: 50000, date: '2026-11-15' });
+  await cost(loss, { amount: 50500, date: '2026-12-01' });
+  const zero = await booking({ totalClientPayment: 118, date: '2026-10-01' });
+  await cost(zero, { amount: 118 });
+  await booking({ totalClientPayment: 1.77, date: '2026-10-01' }); // small no-cost booking
+  for (let i = 0; i < 2; i++) {
+    const tiny = await booking({ totalClientPayment: 1, date: '2026-10-01' });
+    await cost(tiny, { amount: 0.01, date: '2026-09-01' });
+    await cost(tiny, { amount: 0.01, date: '2026-11-01' });
+  }
+  const orphan = new mongoose.Types.ObjectId();
+  await Expense.create([
+    { bookingId: orphan, vendorName: 'Missing booking', amount: 0.10, date: '2026-10-01' },
+    { bookingId: orphan, vendorName: 'Missing booking', amount: 0.20, date: '2026-11-01' },
+    { vendorName: 'General expense', amount: 118, inputGst: 18, date: '2026-12-01' },
+  ]);
+  const bookings = (await request('/bookings')).data;
+  const expenses = (await request('/expenses')).data;
+  const { buildTrendData } = await import('../../client/src/lib/analytics.js');
+  const { gstCenterData } = await import('../../client/src/lib/reportInsights.js');
+  const { bookingTaxRows } = require('../services/money');
+  const clientTrend = buildTrendData(bookings, expenses);
+  // Keep the optimized two-aggregation overview and its bounded response;
+  // calculating margin tax must not fetch full ledgers into the dashboard.
+  const bookingAggregate = t.mock.method(Booking, 'aggregate');
+  const expenseAggregate = t.mock.method(Expense, 'aggregate');
+  t.mock.method(Booking, 'find', () => { throw new Error('Unexpected full booking read'); });
+  t.mock.method(Expense, 'find', () => { throw new Error('Unexpected full expense read'); });
+  const response = await request('/bookings/overview?timeZone=Asia%2FKolkata');
+  assert.equal(response.status, 200);
+  assert.equal(bookingAggregate.mock.calls.length, 1);
+  assert.equal(expenseAggregate.mock.calls.length, 1);
+  assert.equal(response.data.recent.length, 6);
+  for (const month of clientTrend) {
+    const serverMonth = response.data.trend.find((row) => row.key === month.key);
+    assert.equal(serverMonth.revenue, month.revenue);
+    assert.equal(serverMonth.expenses, month.expenses);
+    assert.equal(serverMonth.accountingProfit, month.accountingProfit, month.key);
+  }
+  const december = bookings.filter((row) => row.date.startsWith('2026-12'));
+  const decemberInput = expenses.filter((row) => (row.billDate || row.date).startsWith('2026-12'));
+  const gst = gstCenterData(december, decemberInput, expenses);
+  assert.equal(gst.output, 76.27, 'Bills outside the input period still reduce the booking margin');
+  assert.equal(gst.input, 18, 'Recorded Input GST retains its own period');
+  assert.equal(bookingTaxRows(december, expenses)[0].tax.totalTax, 76.27);
+});
+
 test('create booking with one cost; confirmed deletion removes both and repeated request has no second effect', async () => {
   const b = await booking();
   await cost(b);
@@ -136,10 +231,10 @@ test('decimal booking edits persist and recalculate GST, dashboard, reports and 
   assert.equal(overview.data.trend[0].revenue, 23600.75);
   assert.equal(overview.data.trend[0].profit, 17700.75);
   const { buildTrendData } = await import('../../client/src/lib/analytics.js');
-  const { taxComponents } = await import('../../client/src/lib/gst.js');
+  const { bookingTaxRows } = await import('../../client/src/lib/gst.js');
   const trend = buildTrendData((await request('/bookings')).data, (await request('/expenses')).data);
   assert.equal(trend[0].profit, overview.data.trend[0].profit);
-  assert.equal(taxComponents(refreshed.totalClientPayment).totalTax, 3600.11); // Round only the final tax split to paise.
+  assert.equal(bookingTaxRows([refreshed], beforeCosts)[0].tax.totalTax, 2700.11); // Round the inclusive margin split to paise.
   assert.equal((await request('/customers')).data[0].totalPending, 22420.50);
   assert.equal((await request('/vendors')).data[0].totalPending, 5776.75);
   const fullyPaid = await request(`/bookings/${b._id}`, 'PUT', { totalClientPayment: 1180.25 });
@@ -353,12 +448,12 @@ test('dashboard trends, GST, reports and both ledgers agree after deletion', asy
   const bookings = (await request('/bookings')).data;
   const expenses = (await request('/expenses')).data;
   const { buildTrendData } = await import('../../client/src/lib/analytics.js');
-  const { taxComponents } = await import('../../client/src/lib/gst.js');
+  const { bookingTaxRows } = await import('../../client/src/lib/gst.js');
   const trend = buildTrendData(bookings, expenses);
   assert.equal(trend[0].revenue, 23600);
   assert.equal(trend[0].expenses, 11800);
   assert.equal(trend[0].profit, 11800);
-  assert.equal(bookings.reduce((s, row) => s + taxComponents(row.totalClientPayment).totalTax, 0), 3600);
+  assert.equal(bookingTaxRows(bookings, expenses).reduce((s, row) => s + row.tax.totalTax, 0), 1800);
   assert.equal(expenses.reduce((s, row) => s + row.inputGst, 0), 1800);
   assert.equal((await request('/customers')).data[0].totalPending, 23600);
   const vendors = (await request('/vendors')).data;
