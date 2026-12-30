@@ -6,7 +6,8 @@ import { readVendorHistory, writeVendorHistory, vendorHistoryKey, rememberVendor
 
 export function useVendorHistory({ directory = false } = {}) {
   const { user, loading } = useAuth();
-  const revision = useFinancialRefresh();
+  // Booking mutations never create or remove vendor directory records.
+  const revision = useFinancialRefresh({ ignoreSource: 'bookings' });
   const key = !loading ? vendorHistoryKey(user) : null;
   const [snapshot, setSnapshot] = useState(() => ({ key, entries: key ? readVendorHistory(key) : [], registered: [] }));
   useEffect(() => {

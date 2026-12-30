@@ -68,7 +68,7 @@ router.get("/:id/deletion-impact", verifyToken, adminOnly, async (req, res) => {
 });
 
 router.delete("/:id", verifyToken, adminOnly, async (req, res) => {
-  try { res.json(await finance.deleteBooking(req.params.id, req.body?.confirmationToken, req.user)); }
+  try { res.json(await finance.deleteBooking(req.params.id, req.user)); }
   catch (err) { finance.sendFinanceError(res, err); }
 });
 

@@ -95,29 +95,34 @@ async function deletionImpact(bookingId) {
   });
 }
 
-async function deleteBooking(bookingId, confirmationToken, administrator = {}) {
+async function deleteBooking(bookingId, administrator = {}) {
   return atomic(async (session) => {
-    const booking = await lockBooking(bookingId, session);
-    const expenses = await Expense.find({ bookingId: booking._id }).session(session);
+    // Deleting the parent takes the same write lock as child mutations. A
+    // concurrent child writer either commits first (and is included on retry)
+    // or observes the missing parent. The transaction rolls this back on error.
+    const booking = await Booking.findOneAndDelete({ _id: id(bookingId) }, { session }).select('_id').lean();
+    if (!booking) fail(404, 'BOOKING_NOT_FOUND', 'Booking not found.');
+    const expenses = await Expense.find({ bookingId: booking._id }).select('_id').session(session).lean();
     const payments = await linkedPayments([booking._id], expenses.map((e) => e._id), session);
-    const impact = impactFor(booking, expenses, payments);
-    if (!confirmationToken || confirmationToken !== impact.confirmationToken) {
-      fail(409, 'IMPACT_CHANGED', 'This booking changed. Confirm deletion again.', impact);
-    }
     const affectedRecords = [
       { collection: 'bookings', id: String(booking._id), action: 'delete' },
       ...expenses.map((e) => ({ collection: 'expenses', id: String(e._id), action: 'delete' })),
     ];
+    const bookingIds = new Set([String(booking._id)]);
+    const expenseIds = new Set(expenses.map((e) => String(e._id)));
+    const paymentWrites = [];
     for (const payment of payments) {
-      const change = paymentChange(payment, new Set([String(booking._id)]), new Set(expenses.map((e) => String(e._id))));
-      if (change.action === 'delete') await CashEntry.deleteOne({ _id: payment._id }, { session });
-      else await CashEntry.updateOne({ _id: payment._id }, { $set: change.set, $unset: change.unset }, { session });
+      const change = paymentChange(payment, bookingIds, expenseIds);
+      if (!change) continue;
+      if (change.action === 'delete') paymentWrites.push({ deleteOne: { filter: { _id: payment._id } } });
+      else paymentWrites.push({ updateOne: { filter: { _id: payment._id }, update: { $set: change.set, $unset: change.unset } } });
       affectedRecords.push(change);
     }
-    await Expense.deleteMany({ bookingId: booking._id }, { session });
-    await Booking.deleteOne({ _id: booking._id }, { session });
+    // Do not parallelize commands on a MongoDB transaction session.
+    if (paymentWrites.length) await CashEntry.bulkWrite(paymentWrites, { session, ordered: false });
+    if (expenses.length) await Expense.deleteMany({ bookingId: booking._id }, { session });
     await CleanupLog.create([{ action: 'delete-booking', administrator: { id: String(administrator._id || administrator.id || ''), email: administrator.email || '' }, affectedRecords }], { session });
-    return { message: 'Booking and associated financial entries deleted.', impact };
+    return { message: 'Booking and associated financial entries deleted.', bookingId: String(booking._id) };
   });
 }
 
@@ -156,7 +161,7 @@ async function saveBooking(bookingId, data) {
       fail(400, 'INVALID_AMOUNT', 'Enter a positive booking value and nonnegative receipts in INR, with at most 2 decimal places (maximum 999999999999.99).');
     }
   }
-  return atomic(async (session) => {
+  const save = async (session) => {
     const booking = bookingId ? await Booking.findById(id(bookingId)).session(session) : new Booking();
     if (!booking) fail(404, 'BOOKING_NOT_FOUND', 'Booking not found.');
     if (bookingId && data.financeRevision !== undefined && data.financeRevision !== (booking.financeRevision || 0)) {
@@ -183,9 +188,12 @@ async function saveBooking(bookingId, data) {
     booking.hasFinancialActivity = Boolean(history || protectedBooking(booking));
     booking.paymentStatus = status(booking.totalClientPayment, booking.clientPaidAmount);
     booking.financeRevision = (booking.financeRevision || 0) + 1;
-    await booking.save({ session });
+    await booking.save(bookingId ? { session } : { w: 'majority' });
     return booking;
-  });
+  };
+  // Creation writes only one document. MongoDB inserts are already atomic;
+  // majority acknowledgement confirms persistence without a transaction commit.
+  return bookingId ? atomic(save) : save(null);
 }
 
 async function markInvoiceIssued(bookingId) {

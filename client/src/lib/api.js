@@ -6,11 +6,14 @@ export const API_URL = "";
 import { cachedRequest, clearQueryCache, setQueryAccount } from './queryCache.js';
 export { clearQueryCache, setQueryAccount } from './queryCache.js';
 let csrfToken = "";
+// A sender and subscriber are separate channel objects in this tab. Tag local
+// notifications so the mounted workspace does not treat its own save as remote.
+export const financeSourceId = globalThis.crypto.randomUUID();
 export const setCsrfToken = (value) => { csrfToken = value || ""; if (!csrfToken) setQueryAccount(null); };
 export const authHeaders = (extra = {}) => ({ ...(csrfToken ? { "X-CSRF-Token": csrfToken } : {}), ...extra });
 
 export async function apiFetch(url, options = {}) {
-  const { fresh = false, revalidate = false, startupResponse, decodeJson = true, ...fetchOptions } = options;
+  const { fresh = false, revalidate = false, startupResponse, decodeJson = true, refreshSource, ...fetchOptions } = options;
   const method = (options.method || 'GET').toUpperCase();
   const financial = /\/api\/(bookings|expenses|vendors|customers|cash|gst)(\/|\?|$)/.test(String(url));
   const headers = new Headers(options.headers);
@@ -30,12 +33,12 @@ export async function apiFetch(url, options = {}) {
       /\/api\/(bookings|expenses|vendors|cash|gst|data-cleanup\/(execute|recalculate))(\/|$)/.test(String(url))) {
     clearQueryCache();
     window.dispatchEvent(new CustomEvent('velocity:finance-changed', { detail: { remote: false } }));
-    window.dispatchEvent(new Event('velocity:query-refresh'));
+    window.dispatchEvent(new CustomEvent('velocity:query-refresh', { detail: { source: refreshSource } }));
     // Other open tabs must discard their in-memory ledger/report snapshots too.
     if (typeof BroadcastChannel !== 'undefined') {
       try {
         const channel = new BroadcastChannel('velocity-finance');
-        channel.postMessage('changed');
+        channel.postMessage({ type: 'changed', source: financeSourceId });
         channel.close();
       } catch { /* Storage restrictions cannot turn a committed save into an error. */ }
     }

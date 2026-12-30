@@ -1,0 +1,2166 @@
+{
+  "phase": "before",
+  "environment": "Loopback HTTP, production build, real isolated MongoDB replica set; 2 warmups excluded; seeded local session; no production writes",
+  "samples": 12,
+  "create": {
+    "min": 21.8,
+    "median": 28.3,
+    "p95": 34,
+    "max": 34
+  },
+  "delete": {
+    "min": 127.1,
+    "median": 137.4,
+    "p95": 171,
+    "max": 171
+  },
+  "dialog": {
+    "min": 212.4,
+    "median": 235.9,
+    "p95": 263.4,
+    "max": 263.4
+  },
+  "errors": [],
+  "results": [
+    {
+      "createdMs": 29.4,
+      "deletedMs": 129.9,
+      "dialogReadyMs": 236.4,
+      "createRequests": [
+        {
+          "path": "/api/bookings",
+          "method": "POST",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 2
+            },
+            {
+              "name": "insert",
+              "ms": 1
+            },
+            {
+              "name": "commitTransaction",
+              "ms": 6
+            }
+          ],
+          "ms": 10.9,
+          "status": 201
+        },
+        {
+          "path": "/api/vendors?directory=1",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "find",
+              "ms": 1
+            }
+          ],
+          "ms": 3.3,
+          "status": 200
+        },
+        {
+          "path": "/api/bookings?page=1&limit=10",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 2
+            },
+            {
+              "name": "aggregate",
+              "ms": 1
+            }
+          ],
+          "ms": 2.9,
+          "status": 200
+        }
+      ],
+      "deleteRequests": [
+        {
+          "path": "/api/bookings/6b34a936a11e07eac7ab28e5/deletion-impact",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "find",
+              "ms": 0
+            },
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "commitTransaction",
+              "ms": 9
+            }
+          ],
+          "ms": 15.3,
+          "status": 200
+        },
+        {
+          "path": "/api/bookings/6b34a936a11e07eac7ab28e5",
+          "method": "DELETE",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "findAndModify",
+              "ms": 1
+            },
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "delete",
+              "ms": 0
+            },
+            {
+              "name": "delete",
+              "ms": 0
+            },
+            {
+              "name": "delete",
+              "ms": 1
+            },
+            {
+              "name": "insert",
+              "ms": 0
+            },
+            {
+              "name": "commitTransaction",
+              "ms": 3
+            }
+          ],
+          "ms": 12.4,
+          "status": 200
+        },
+        {
+          "path": "/api/bookings?page=1&limit=10",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "aggregate",
+              "ms": 2
+            }
+          ],
+          "ms": 3.2,
+          "status": 200
+        },
+        {
+          "path": "/api/bookings?page=1&limit=10",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "aggregate",
+              "ms": 1
+            }
+          ],
+          "ms": 2.4,
+          "status": 200
+        }
+      ]
+    },
+    {
+      "createdMs": 23.6,
+      "deletedMs": 129.9,
+      "dialogReadyMs": 223.9,
+      "createRequests": [
+        {
+          "path": "/api/bookings",
+          "method": "POST",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "insert",
+              "ms": 1
+            },
+            {
+              "name": "commitTransaction",
+              "ms": 3
+            }
+          ],
+          "ms": 7.3,
+          "status": 201
+        },
+        {
+          "path": "/api/vendors?directory=1",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "find",
+              "ms": 1
+            }
+          ],
+          "ms": 3.4,
+          "status": 200
+        },
+        {
+          "path": "/api/bookings?page=1&limit=10",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "aggregate",
+              "ms": 2
+            }
+          ],
+          "ms": 3.9,
+          "status": 200
+        },
+        {
+          "path": "/api/bookings?page=1&limit=10",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "aggregate",
+              "ms": 1
+            }
+          ],
+          "ms": 2.7,
+          "status": 200
+        }
+      ],
+      "deleteRequests": [
+        {
+          "path": "/api/bookings/6b34a938a11e07eac7ab28e9/deletion-impact",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "find",
+              "ms": 0
+            },
+            {
+              "name": "commitTransaction",
+              "ms": 9
+            }
+          ],
+          "ms": 15.4,
+          "status": 200
+        },
+        {
+          "path": "/api/bookings/6b34a938a11e07eac7ab28e9",
+          "method": "DELETE",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "findAndModify",
+              "ms": 0
+            },
+            {
+              "name": "find",
+              "ms": 0
+            },
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "delete",
+              "ms": 1
+            },
+            {
+              "name": "delete",
+              "ms": 1
+            },
+            {
+              "name": "delete",
+              "ms": 0
+            },
+            {
+              "name": "insert",
+              "ms": 1
+            },
+            {
+              "name": "commitTransaction",
+              "ms": 5
+            }
+          ],
+          "ms": 14.3,
+          "status": 200
+        },
+        {
+          "path": "/api/bookings?page=1&limit=10",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "aggregate",
+              "ms": 1
+            }
+          ],
+          "ms": 3.1,
+          "status": 200
+        },
+        {
+          "path": "/api/bookings?page=1&limit=10",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 0
+            },
+            {
+              "name": "aggregate",
+              "ms": 0
+            }
+          ],
+          "ms": 2.3,
+          "status": 200
+        }
+      ]
+    },
+    {
+      "createdMs": 21.8,
+      "deletedMs": 137.5,
+      "dialogReadyMs": 219.2,
+      "createRequests": [
+        {
+          "path": "/api/bookings",
+          "method": "POST",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "insert",
+              "ms": 0
+            },
+            {
+              "name": "commitTransaction",
+              "ms": 3
+            }
+          ],
+          "ms": 7.1,
+          "status": 201
+        },
+        {
+          "path": "/api/vendors?directory=1",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "find",
+              "ms": 0
+            }
+          ],
+          "ms": 3.4,
+          "status": 200
+        },
+        {
+          "path": "/api/bookings?page=1&limit=10",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "aggregate",
+              "ms": 1
+            }
+          ],
+          "ms": 3.2,
+          "status": 200
+        }
+      ],
+      "deleteRequests": [
+        {
+          "path": "/api/bookings/6b34a939a11e07eac7ab28ed/deletion-impact",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "find",
+              "ms": 0
+            },
+            {
+              "name": "commitTransaction",
+              "ms": 7
+            }
+          ],
+          "ms": 13.2,
+          "status": 200
+        },
+        {
+          "path": "/api/bookings/6b34a939a11e07eac7ab28ed",
+          "method": "DELETE",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "findAndModify",
+              "ms": 1
+            },
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "find",
+              "ms": 0
+            },
+            {
+              "name": "delete",
+              "ms": 0
+            },
+            {
+              "name": "delete",
+              "ms": 0
+            },
+            {
+              "name": "delete",
+              "ms": 1
+            },
+            {
+              "name": "insert",
+              "ms": 1
+            },
+            {
+              "name": "commitTransaction",
+              "ms": 6
+            }
+          ],
+          "ms": 15.1,
+          "status": 200
+        },
+        {
+          "path": "/api/bookings?page=1&limit=10",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "aggregate",
+              "ms": 1
+            }
+          ],
+          "ms": 2.7,
+          "status": 200
+        },
+        {
+          "path": "/api/bookings?page=1&limit=10",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "aggregate",
+              "ms": 1
+            }
+          ],
+          "ms": 2.7,
+          "status": 200
+        }
+      ]
+    },
+    {
+      "createdMs": 29.8,
+      "deletedMs": 127.1,
+      "dialogReadyMs": 236.7,
+      "createRequests": [
+        {
+          "path": "/api/bookings",
+          "method": "POST",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "insert",
+              "ms": 1
+            },
+            {
+              "name": "commitTransaction",
+              "ms": 8
+            }
+          ],
+          "ms": 12.2,
+          "status": 201
+        },
+        {
+          "path": "/api/vendors?directory=1",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 2
+            },
+            {
+              "name": "find",
+              "ms": 1
+            }
+          ],
+          "ms": 3.6,
+          "status": 200
+        },
+        {
+          "path": "/api/bookings?page=1&limit=10",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "aggregate",
+              "ms": 1
+            }
+          ],
+          "ms": 3.5,
+          "status": 200
+        },
+        {
+          "path": "/api/bookings?page=1&limit=10",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "aggregate",
+              "ms": 1
+            }
+          ],
+          "ms": 2.9,
+          "status": 200
+        }
+      ],
+      "deleteRequests": [
+        {
+          "path": "/api/bookings/6b34a93ba11e07eac7ab28f1/deletion-impact",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 0
+            },
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "find",
+              "ms": 0
+            },
+            {
+              "name": "find",
+              "ms": 2
+            },
+            {
+              "name": "commitTransaction",
+              "ms": 3
+            }
+          ],
+          "ms": 11.1,
+          "status": 200
+        },
+        {
+          "path": "/api/bookings/6b34a93ba11e07eac7ab28f1",
+          "method": "DELETE",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "findAndModify",
+              "ms": 1
+            },
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "delete",
+              "ms": 1
+            },
+            {
+              "name": "delete",
+              "ms": 1
+            },
+            {
+              "name": "delete",
+              "ms": 0
+            },
+            {
+              "name": "insert",
+              "ms": 1
+            },
+            {
+              "name": "commitTransaction",
+              "ms": 5
+            }
+          ],
+          "ms": 14.5,
+          "status": 200
+        },
+        {
+          "path": "/api/bookings?page=1&limit=10",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "aggregate",
+              "ms": 1
+            }
+          ],
+          "ms": 3.4,
+          "status": 200
+        },
+        {
+          "path": "/api/bookings?page=1&limit=10",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "aggregate",
+              "ms": 1
+            }
+          ],
+          "ms": 3,
+          "status": 200
+        }
+      ]
+    },
+    {
+      "createdMs": 28.2,
+      "deletedMs": 138,
+      "dialogReadyMs": 263.4,
+      "createRequests": [
+        {
+          "path": "/api/bookings",
+          "method": "POST",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 0
+            },
+            {
+              "name": "insert",
+              "ms": 2
+            },
+            {
+              "name": "commitTransaction",
+              "ms": 5
+            }
+          ],
+          "ms": 9.3,
+          "status": 201
+        },
+        {
+          "path": "/api/vendors?directory=1",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "find",
+              "ms": 1
+            }
+          ],
+          "ms": 3.1,
+          "status": 200
+        },
+        {
+          "path": "/api/bookings?page=1&limit=10",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 2
+            },
+            {
+              "name": "aggregate",
+              "ms": 1
+            }
+          ],
+          "ms": 2.7,
+          "status": 200
+        },
+        {
+          "path": "/api/bookings?page=1&limit=10",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "aggregate",
+              "ms": 1
+            }
+          ],
+          "ms": 2.4,
+          "status": 200
+        }
+      ],
+      "deleteRequests": [
+        {
+          "path": "/api/bookings/6b34a93da11e07eac7ab28f5/deletion-impact",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "find",
+              "ms": 0
+            },
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "commitTransaction",
+              "ms": 36
+            }
+          ],
+          "ms": 41.8,
+          "status": 200
+        },
+        {
+          "path": "/api/bookings/6b34a93da11e07eac7ab28f5",
+          "method": "DELETE",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "findAndModify",
+              "ms": 1
+            },
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "delete",
+              "ms": 0
+            },
+            {
+              "name": "delete",
+              "ms": 0
+            },
+            {
+              "name": "delete",
+              "ms": 1
+            },
+            {
+              "name": "insert",
+              "ms": 1
+            },
+            {
+              "name": "commitTransaction",
+              "ms": 7
+            }
+          ],
+          "ms": 17.1,
+          "status": 200
+        },
+        {
+          "path": "/api/bookings?page=1&limit=10",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "aggregate",
+              "ms": 1
+            }
+          ],
+          "ms": 3.1,
+          "status": 200
+        },
+        {
+          "path": "/api/bookings?page=1&limit=10",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "aggregate",
+              "ms": 1
+            }
+          ],
+          "ms": 3.5,
+          "status": 200
+        }
+      ]
+    },
+    {
+      "createdMs": 23.4,
+      "deletedMs": 137.8,
+      "dialogReadyMs": 235.9,
+      "createRequests": [
+        {
+          "path": "/api/bookings",
+          "method": "POST",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 0
+            },
+            {
+              "name": "insert",
+              "ms": 1
+            },
+            {
+              "name": "commitTransaction",
+              "ms": 4
+            }
+          ],
+          "ms": 7.2,
+          "status": 201
+        },
+        {
+          "path": "/api/vendors?directory=1",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "find",
+              "ms": 1
+            }
+          ],
+          "ms": 3.1,
+          "status": 200
+        },
+        {
+          "path": "/api/bookings?page=1&limit=10",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "aggregate",
+              "ms": 1
+            }
+          ],
+          "ms": 3,
+          "status": 200
+        },
+        {
+          "path": "/api/bookings?page=1&limit=10",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "aggregate",
+              "ms": 1
+            }
+          ],
+          "ms": 2.7,
+          "status": 200
+        }
+      ],
+      "deleteRequests": [
+        {
+          "path": "/api/bookings/6b34a93ea11e07eac7ab28f9/deletion-impact",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 0
+            },
+            {
+              "name": "find",
+              "ms": 0
+            },
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "commitTransaction",
+              "ms": 9
+            }
+          ],
+          "ms": 14.6,
+          "status": 200
+        },
+        {
+          "path": "/api/bookings/6b34a93ea11e07eac7ab28f9",
+          "method": "DELETE",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "findAndModify",
+              "ms": 1
+            },
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "delete",
+              "ms": 1
+            },
+            {
+              "name": "delete",
+              "ms": 1
+            },
+            {
+              "name": "delete",
+              "ms": 0
+            },
+            {
+              "name": "insert",
+              "ms": 0
+            },
+            {
+              "name": "commitTransaction",
+              "ms": 8
+            }
+          ],
+          "ms": 17.9,
+          "status": 200
+        },
+        {
+          "path": "/api/bookings?page=1&limit=10",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "aggregate",
+              "ms": 1
+            }
+          ],
+          "ms": 2.9,
+          "status": 200
+        },
+        {
+          "path": "/api/bookings?page=1&limit=10",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "aggregate",
+              "ms": 2
+            }
+          ],
+          "ms": 2.8,
+          "status": 200
+        }
+      ]
+    },
+    {
+      "createdMs": 28.3,
+      "deletedMs": 130.1,
+      "dialogReadyMs": 235.7,
+      "createRequests": [
+        {
+          "path": "/api/bookings",
+          "method": "POST",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "insert",
+              "ms": 1
+            },
+            {
+              "name": "commitTransaction",
+              "ms": 8
+            }
+          ],
+          "ms": 10.5,
+          "status": 201
+        },
+        {
+          "path": "/api/vendors?directory=1",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "find",
+              "ms": 1
+            }
+          ],
+          "ms": 3.5,
+          "status": 200
+        },
+        {
+          "path": "/api/bookings?page=1&limit=10",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 2
+            },
+            {
+              "name": "aggregate",
+              "ms": 1
+            }
+          ],
+          "ms": 3.5,
+          "status": 200
+        },
+        {
+          "path": "/api/bookings?page=1&limit=10",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "aggregate",
+              "ms": 2
+            }
+          ],
+          "ms": 3.3,
+          "status": 200
+        }
+      ],
+      "deleteRequests": [
+        {
+          "path": "/api/bookings/6b34a940a11e07eac7ab28fd/deletion-impact",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "commitTransaction",
+              "ms": 5
+            }
+          ],
+          "ms": 10.2,
+          "status": 200
+        },
+        {
+          "path": "/api/bookings/6b34a940a11e07eac7ab28fd",
+          "method": "DELETE",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "findAndModify",
+              "ms": 1
+            },
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "find",
+              "ms": 2
+            },
+            {
+              "name": "delete",
+              "ms": 1
+            },
+            {
+              "name": "delete",
+              "ms": 1
+            },
+            {
+              "name": "delete",
+              "ms": 0
+            },
+            {
+              "name": "insert",
+              "ms": 0
+            },
+            {
+              "name": "commitTransaction",
+              "ms": 4
+            }
+          ],
+          "ms": 13.8,
+          "status": 200
+        },
+        {
+          "path": "/api/bookings?page=1&limit=10",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "aggregate",
+              "ms": 1
+            }
+          ],
+          "ms": 3.6,
+          "status": 200
+        },
+        {
+          "path": "/api/bookings?page=1&limit=10",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "aggregate",
+              "ms": 1
+            }
+          ],
+          "ms": 2.5,
+          "status": 200
+        }
+      ]
+    },
+    {
+      "createdMs": 23.8,
+      "deletedMs": 137.4,
+      "dialogReadyMs": 237.1,
+      "createRequests": [
+        {
+          "path": "/api/bookings",
+          "method": "POST",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "insert",
+              "ms": 0
+            },
+            {
+              "name": "commitTransaction",
+              "ms": 4
+            }
+          ],
+          "ms": 7.6,
+          "status": 201
+        },
+        {
+          "path": "/api/vendors?directory=1",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "find",
+              "ms": 2
+            }
+          ],
+          "ms": 3.7,
+          "status": 200
+        },
+        {
+          "path": "/api/bookings?page=1&limit=10",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 2
+            },
+            {
+              "name": "aggregate",
+              "ms": 1
+            }
+          ],
+          "ms": 3.7,
+          "status": 200
+        },
+        {
+          "path": "/api/bookings?page=1&limit=10",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "aggregate",
+              "ms": 1
+            }
+          ],
+          "ms": 3,
+          "status": 200
+        }
+      ],
+      "deleteRequests": [
+        {
+          "path": "/api/bookings/6b34a942a11e07eac7ab2901/deletion-impact",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "commitTransaction",
+              "ms": 8
+            }
+          ],
+          "ms": 15.5,
+          "status": 200
+        },
+        {
+          "path": "/api/bookings/6b34a942a11e07eac7ab2901",
+          "method": "DELETE",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 2
+            },
+            {
+              "name": "findAndModify",
+              "ms": 1
+            },
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "delete",
+              "ms": 1
+            },
+            {
+              "name": "delete",
+              "ms": 0
+            },
+            {
+              "name": "delete",
+              "ms": 1
+            },
+            {
+              "name": "insert",
+              "ms": 1
+            },
+            {
+              "name": "commitTransaction",
+              "ms": 8
+            }
+          ],
+          "ms": 17.2,
+          "status": 200
+        },
+        {
+          "path": "/api/bookings?page=1&limit=10",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "aggregate",
+              "ms": 1
+            }
+          ],
+          "ms": 4,
+          "status": 200
+        },
+        {
+          "path": "/api/bookings?page=1&limit=10",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "aggregate",
+              "ms": 1
+            }
+          ],
+          "ms": 3.3,
+          "status": 200
+        }
+      ]
+    },
+    {
+      "createdMs": 34,
+      "deletedMs": 128.4,
+      "dialogReadyMs": 234.6,
+      "createRequests": [
+        {
+          "path": "/api/bookings",
+          "method": "POST",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "insert",
+              "ms": 0
+            },
+            {
+              "name": "commitTransaction",
+              "ms": 14
+            }
+          ],
+          "ms": 16.6,
+          "status": 201
+        },
+        {
+          "path": "/api/vendors?directory=1",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 2
+            },
+            {
+              "name": "find",
+              "ms": 1
+            }
+          ],
+          "ms": 3.3,
+          "status": 200
+        },
+        {
+          "path": "/api/bookings?page=1&limit=10",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "aggregate",
+              "ms": 1
+            }
+          ],
+          "ms": 3.1,
+          "status": 200
+        },
+        {
+          "path": "/api/bookings?page=1&limit=10",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "aggregate",
+              "ms": 1
+            }
+          ],
+          "ms": 2.6,
+          "status": 200
+        }
+      ],
+      "deleteRequests": [
+        {
+          "path": "/api/bookings/6b34a944a11e07eac7ab2905/deletion-impact",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "find",
+              "ms": 0
+            },
+            {
+              "name": "find",
+              "ms": 2
+            },
+            {
+              "name": "commitTransaction",
+              "ms": 6
+            }
+          ],
+          "ms": 11.9,
+          "status": 200
+        },
+        {
+          "path": "/api/bookings/6b34a944a11e07eac7ab2905",
+          "method": "DELETE",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 2
+            },
+            {
+              "name": "findAndModify",
+              "ms": 1
+            },
+            {
+              "name": "find",
+              "ms": 0
+            },
+            {
+              "name": "find",
+              "ms": 0
+            },
+            {
+              "name": "delete",
+              "ms": 0
+            },
+            {
+              "name": "delete",
+              "ms": 1
+            },
+            {
+              "name": "delete",
+              "ms": 0
+            },
+            {
+              "name": "insert",
+              "ms": 0
+            },
+            {
+              "name": "commitTransaction",
+              "ms": 5
+            }
+          ],
+          "ms": 13.1,
+          "status": 200
+        },
+        {
+          "path": "/api/bookings?page=1&limit=10",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 0
+            },
+            {
+              "name": "aggregate",
+              "ms": 1
+            }
+          ],
+          "ms": 2.7,
+          "status": 200
+        },
+        {
+          "path": "/api/bookings?page=1&limit=10",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 0
+            },
+            {
+              "name": "aggregate",
+              "ms": 1
+            }
+          ],
+          "ms": 2.2,
+          "status": 200
+        }
+      ]
+    },
+    {
+      "createdMs": 28.1,
+      "deletedMs": 128.5,
+      "dialogReadyMs": 237.3,
+      "createRequests": [
+        {
+          "path": "/api/bookings",
+          "method": "POST",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 0
+            },
+            {
+              "name": "insert",
+              "ms": 0
+            },
+            {
+              "name": "commitTransaction",
+              "ms": 8
+            }
+          ],
+          "ms": 10.4,
+          "status": 201
+        },
+        {
+          "path": "/api/vendors?directory=1",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "find",
+              "ms": 1
+            }
+          ],
+          "ms": 2.7,
+          "status": 200
+        },
+        {
+          "path": "/api/bookings?page=1&limit=10",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "aggregate",
+              "ms": 0
+            }
+          ],
+          "ms": 2.4,
+          "status": 200
+        },
+        {
+          "path": "/api/bookings?page=1&limit=10",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 0
+            },
+            {
+              "name": "aggregate",
+              "ms": 1
+            }
+          ],
+          "ms": 2.4,
+          "status": 200
+        }
+      ],
+      "deleteRequests": [
+        {
+          "path": "/api/bookings/6b34a945a11e07eac7ab2909/deletion-impact",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "commitTransaction",
+              "ms": 9
+            }
+          ],
+          "ms": 13.6,
+          "status": 200
+        },
+        {
+          "path": "/api/bookings/6b34a945a11e07eac7ab2909",
+          "method": "DELETE",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "findAndModify",
+              "ms": 0
+            },
+            {
+              "name": "find",
+              "ms": 0
+            },
+            {
+              "name": "find",
+              "ms": 0
+            },
+            {
+              "name": "delete",
+              "ms": 1
+            },
+            {
+              "name": "delete",
+              "ms": 1
+            },
+            {
+              "name": "delete",
+              "ms": 0
+            },
+            {
+              "name": "insert",
+              "ms": 0
+            },
+            {
+              "name": "commitTransaction",
+              "ms": 4
+            }
+          ],
+          "ms": 12.6,
+          "status": 200
+        },
+        {
+          "path": "/api/bookings?page=1&limit=10",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "aggregate",
+              "ms": 1
+            }
+          ],
+          "ms": 3.5,
+          "status": 200
+        },
+        {
+          "path": "/api/bookings?page=1&limit=10",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 0
+            },
+            {
+              "name": "aggregate",
+              "ms": 1
+            }
+          ],
+          "ms": 2.4,
+          "status": 200
+        }
+      ]
+    },
+    {
+      "createdMs": 30.9,
+      "deletedMs": 171,
+      "dialogReadyMs": 213.8,
+      "createRequests": [
+        {
+          "path": "/api/bookings",
+          "method": "POST",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 0
+            },
+            {
+              "name": "insert",
+              "ms": 1
+            },
+            {
+              "name": "commitTransaction",
+              "ms": 12
+            }
+          ],
+          "ms": 15.2,
+          "status": 201
+        },
+        {
+          "path": "/api/vendors?directory=1",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "find",
+              "ms": 1
+            }
+          ],
+          "ms": 2.6,
+          "status": 200
+        },
+        {
+          "path": "/api/bookings?page=1&limit=10",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "aggregate",
+              "ms": 1
+            }
+          ],
+          "ms": 2.3,
+          "status": 200
+        },
+        {
+          "path": "/api/bookings?page=1&limit=10",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "aggregate",
+              "ms": 1
+            }
+          ],
+          "ms": 2.7,
+          "status": 200
+        }
+      ],
+      "deleteRequests": [
+        {
+          "path": "/api/bookings/6b34a947a11e07eac7ab290d/deletion-impact",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "find",
+              "ms": 0
+            },
+            {
+              "name": "commitTransaction",
+              "ms": 4
+            }
+          ],
+          "ms": 9.5,
+          "status": 200
+        },
+        {
+          "path": "/api/bookings/6b34a947a11e07eac7ab290d",
+          "method": "DELETE",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "findAndModify",
+              "ms": 1
+            },
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "delete",
+              "ms": 0
+            },
+            {
+              "name": "delete",
+              "ms": 1
+            },
+            {
+              "name": "delete",
+              "ms": 0
+            },
+            {
+              "name": "insert",
+              "ms": 0
+            },
+            {
+              "name": "commitTransaction",
+              "ms": 46
+            }
+          ],
+          "ms": 54.6,
+          "status": 200
+        },
+        {
+          "path": "/api/bookings?page=1&limit=10",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "aggregate",
+              "ms": 1
+            }
+          ],
+          "ms": 3.2,
+          "status": 200
+        },
+        {
+          "path": "/api/bookings?page=1&limit=10",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "aggregate",
+              "ms": 1
+            }
+          ],
+          "ms": 2.3,
+          "status": 200
+        }
+      ]
+    },
+    {
+      "createdMs": 29.1,
+      "deletedMs": 138.3,
+      "dialogReadyMs": 212.4,
+      "createRequests": [
+        {
+          "path": "/api/bookings",
+          "method": "POST",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 0
+            },
+            {
+              "name": "insert",
+              "ms": 1
+            },
+            {
+              "name": "commitTransaction",
+              "ms": 7
+            }
+          ],
+          "ms": 10.4,
+          "status": 201
+        },
+        {
+          "path": "/api/vendors?directory=1",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "find",
+              "ms": 1
+            }
+          ],
+          "ms": 3.3,
+          "status": 200
+        },
+        {
+          "path": "/api/bookings?page=1&limit=10",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "aggregate",
+              "ms": 1
+            }
+          ],
+          "ms": 2.8,
+          "status": 200
+        },
+        {
+          "path": "/api/bookings?page=1&limit=10",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "aggregate",
+              "ms": 1
+            }
+          ],
+          "ms": 2.4,
+          "status": 200
+        }
+      ],
+      "deleteRequests": [
+        {
+          "path": "/api/bookings/6b34a949a11e07eac7ab2911/deletion-impact",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 0
+            },
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "find",
+              "ms": 0
+            },
+            {
+              "name": "commitTransaction",
+              "ms": 6
+            }
+          ],
+          "ms": 10.9,
+          "status": 200
+        },
+        {
+          "path": "/api/bookings/6b34a949a11e07eac7ab2911",
+          "method": "DELETE",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "findAndModify",
+              "ms": 1
+            },
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "delete",
+              "ms": 1
+            },
+            {
+              "name": "delete",
+              "ms": 1
+            },
+            {
+              "name": "delete",
+              "ms": 0
+            },
+            {
+              "name": "insert",
+              "ms": 0
+            },
+            {
+              "name": "commitTransaction",
+              "ms": 8
+            }
+          ],
+          "ms": 17.1,
+          "status": 200
+        },
+        {
+          "path": "/api/bookings?page=1&limit=10",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "aggregate",
+              "ms": 1
+            }
+          ],
+          "ms": 2.9,
+          "status": 200
+        },
+        {
+          "path": "/api/bookings?page=1&limit=10",
+          "method": "GET",
+          "commands": [
+            {
+              "name": "find",
+              "ms": 1
+            },
+            {
+              "name": "aggregate",
+              "ms": 1
+            }
+          ],
+          "ms": 2.8,
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

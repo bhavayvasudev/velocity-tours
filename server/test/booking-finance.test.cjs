@@ -7,6 +7,7 @@ const Booking = require('../models/Booking');
 const Expense = require('../models/Expense');
 const Vendor = require('../models/Vendor');
 const CashEntry = require('../models/CashEntry');
+const CleanupLog = require('../models/CleanupLog');
 const GstSettings = require('../models/GstSettings');
 const GstFiling = require('../models/GstFiling');
 const finance = require('../services/bookingFinance');
@@ -48,7 +49,7 @@ beforeEach(async () => {
 });
 const booking = (data = {}) => finance.saveBooking(null, { name: 'Hotel booking', clientName: 'Customer', totalClientPayment: 11800, date: '2026-12-15', ...data });
 const cost = (b, data = {}) => finance.saveExpense(null, { bookingId: b._id, vendorName: 'Shared Vendor', amount: 5900, date: '2026-12-15', ...data }, 'booking-generated');
-const remove = async (b) => finance.deleteBooking(b._id, (await finance.deletionImpact(b._id)).confirmationToken);
+const remove = async (b) => finance.deleteBooking(b._id);
 const json = (doc) => JSON.parse(JSON.stringify(doc));
 
 test('₹50,000 booking and ₹49,500 vendor expense use original inclusive margin GST across details, dashboard and reports', async () => {
@@ -158,19 +159,14 @@ test('dashboard aggregates margin GST once per booking across bill months, with 
   assert.equal(bookingTaxRows(december, expenses)[0].tax.totalTax, 76.27);
 });
 
-test('create booking with one cost; confirmed deletion removes both and repeated request has no second effect', async () => {
+test('create booking with one cost; one DELETE removes both without review and a repeat has no second effect', async () => {
   const b = await booking();
   await cost(b);
-  const preview = await request(`/bookings/${b._id}/deletion-impact`);
-  assert.equal(preview.status, 200);
-  assert.equal(preview.data.vendorCost, 5900);
-  assert.equal(preview.data.customerOutstanding, 11800);
-  assert.equal(preview.data.vendorOutstanding, 5900);
-  const result = await request(`/bookings/${b._id}`, 'DELETE', { confirmationToken: preview.data.confirmationToken });
+  const result = await request(`/bookings/${b._id}`, 'DELETE');
   assert.equal(result.status, 200);
   assert.equal(await Booking.countDocuments(), 0);
   assert.equal(await Expense.countDocuments(), 0);
-  assert.equal((await request(`/bookings/${b._id}`, 'DELETE', { confirmationToken: preview.data.confirmationToken })).status, 404);
+  assert.equal((await request(`/bookings/${b._id}`, 'DELETE')).status, 404);
   assert.equal(await Expense.countDocuments(), 0);
 });
 
@@ -194,21 +190,20 @@ test('multiple derived costs are deleted by booking ID while same-vendor booking
   assert.equal(vendors.data[0].totalPending, 6023);
 });
 
-test('booking value edit recalculates customer balances and invalidates stale confirmation', async () => {
+test('booking value edit recalculates customer balances and can be deleted without a financial review', async () => {
   const b = await booking();
-  const preview = await finance.deletionImpact(b._id);
   const result = await request(`/bookings/${b._id}`, 'PUT', { totalClientPayment: 23600, paymentStatus: 'paid', financeRevision: b.financeRevision });
   assert.equal(result.status, 200);
   assert.equal(result.data.paymentStatus, 'pending');
   assert.equal((await request('/customers')).data[0].totalPending, 23600);
-  await assert.rejects(finance.deleteBooking(b._id, preview.confirmationToken), { code: 'IMPACT_CHANGED' });
   assert.equal((await Booking.findById(b._id)).totalClientPayment, 23600);
+  assert.equal((await request(`/bookings/${b._id}`, 'DELETE')).status, 200);
+  assert.equal(await Booking.findById(b._id), null);
 });
 
 test('vendor base/GST edit recalculates total, GST, vendor outstanding and profit', async () => {
   const b = await booking();
   const e = await cost(b, { baseAmount: 5000, inputCgst: 450, inputSgst: 450 });
-  const preview = await finance.deletionImpact(b._id);
   const updated = await request(`/expenses/${e._id}`, 'PUT', { baseAmount: 6000, inputCgst: 540, inputSgst: 540, amount: 1, inputGst: 1 });
   assert.equal(updated.status, 200);
   assert.equal(updated.data.amount, 7080);
@@ -217,7 +212,6 @@ test('vendor base/GST edit recalculates total, GST, vendor outstanding and profi
   assert.equal(impact.vendorOutstanding, 7080);
   assert.equal(impact.profit, 4720);
   assert.equal((await request('/vendors')).data[0].totalPending, 7080);
-  await assert.rejects(finance.deleteBooking(b._id, preview.confirmationToken), { code: 'IMPACT_CHANGED' });
   await remove(b);
   assert.equal(await Expense.countDocuments(), 0);
 });
@@ -340,9 +334,6 @@ test('administrators can delete paid bookings after confirmation; ordinary edits
   for (const kind of ['customer', 'vendor']) {
     const b = await booking(kind === 'customer' ? { clientPaidAmount: 100 } : {});
     const e = await cost(b, kind === 'vendor' ? { paidAmount: 100 } : {});
-    const res = await request(`/bookings/${b._id}`, 'DELETE');
-    assert.equal(res.status, 409);
-    assert.equal(res.data.code, 'IMPACT_CHANGED');
     if (kind === 'customer') {
       await assert.rejects(finance.saveBooking(b._id, { clientPaidAmount: 0, hasFinancialActivity: false }), { code: 'PAYMENT_REVERSAL_REQUIRED' });
       assert.equal((await Booking.findById(b._id)).clientPaidAmount, 100);
@@ -351,13 +342,13 @@ test('administrators can delete paid bookings after confirmation; ordinary edits
       assert.equal((await Expense.findById(e._id)).paidAmount, 100);
     }
     assert.equal((await finance.deletionImpact(b._id)).hasPaymentsOrDocuments, true);
-    await remove(b);
+    assert.equal((await request(`/bookings/${b._id}`, 'DELETE')).status, 200);
     assert.equal(await Booking.findById(b._id), null);
     assert.equal(await Expense.findById(e._id), null);
   }
 });
 
-test('invoices and vendor documents warn without blocking confirmed administrator deletion', async () => {
+test('invoices and vendor documents do not block administrator deletion; edit safeguards remain', async () => {
   const b = await booking();
   assert.equal((await request(`/bookings/${b._id}/issue-invoice`, 'POST')).status, 200);
   await finance.saveBooking(b._id, { invoiceIssuedAt: null, hasFinancialActivity: false });
@@ -379,9 +370,40 @@ test('explicit booking links identify independent and legacy costs for complete 
     const e = await finance.saveExpense(null, { bookingId: b._id, vendorName: 'Vendor', amount: 100 }, source);
     const preview = await finance.deletionImpact(b._id);
     assert.equal(preview.canDelete, true);
-    await finance.deleteBooking(b._id, preview.confirmationToken);
+    await finance.deleteBooking(b._id);
     assert.equal(await Expense.findById(e._id), null);
   }
+});
+
+test('deletion removes exclusive allocations, prunes legacy mixed links, and preserves unrelated payments and unallocated cash', async () => {
+  const b = await booking();
+  const keep = await booking({ name: 'Unrelated trip' });
+  const keepExpense = await cost(keep);
+  const exclusive = await finance.saveCashEntry(null, { type: 'received', amount: .30, allocations: [
+    { bookingId: b._id, amount: .10 }, { bookingId: b._id, amount: .20 },
+  ] });
+  const remainder = await finance.saveCashEntry(null, { type: 'received', amount: .30, allocations: [{ bookingId: b._id, amount: .10 }] });
+  // Legacy data may predate the writer's matching-link validation.
+  const mixed = await CashEntry.create({ type: 'received', amount: 10, bookingId: b._id, expenseId: keepExpense._id });
+  const shared = await CashEntry.create({ type: 'received', amount: 10, allocations: [
+    { bookingId: b._id, expenseId: keepExpense._id, amount: 10 },
+  ] });
+  const snapshot = json(await Expense.findById(keepExpense._id));
+  assert.equal((await request(`/bookings/${b._id}`, 'DELETE')).status, 200);
+  assert.equal(await CashEntry.findById(exclusive._id), null);
+  const remaining = await CashEntry.findById(remainder._id).lean();
+  assert.equal(remaining.amount, .30);
+  assert.deepEqual(remaining.allocations, []);
+  const mixedKept = await CashEntry.findById(mixed._id).lean();
+  assert.equal(mixedKept.bookingId, undefined);
+  assert.equal(String(mixedKept.expenseId), String(keepExpense._id));
+  const sharedKept = await CashEntry.findById(shared._id).lean();
+  assert.equal(sharedKept.allocations[0].bookingId, undefined);
+  assert.equal(String(sharedKept.allocations[0].expenseId), String(keepExpense._id));
+  assert.equal(sharedKept.allocations[0].amount, 10);
+  assert.deepEqual(json(await Expense.findById(keepExpense._id)), snapshot);
+  assert.ok(await Booking.findById(keep._id));
+  assert.equal(await CashEntry.countDocuments({ $or: [{ bookingId: b._id }, { 'allocations.bookingId': b._id }] }), 0);
 });
 
 test('cannot attach to missing booking, move costs, forge ownership/history or submit update operators', async () => {
@@ -398,31 +420,36 @@ test('cannot attach to missing booking, move costs, forge ownership/history or s
   assert.equal(res.data.source, 'independent');
 });
 
-test('failure of booking removal after cost removal rolls back both collections and revision', async (t) => {
+test('late audit failure rolls back the booking, expenses, payments and shared allocations', async (t) => {
   const b = await booking();
-  await cost(b);
+  const e = await cost(b);
+  const other = await booking({ name: 'Keep booking' });
+  await finance.saveCashEntry(null, { type: 'received', amount: 25, expenseId: e._id });
+  await finance.saveCashEntry(null, { type: 'received', amount: 30, allocations: [
+    { bookingId: b._id, amount: 10 }, { bookingId: other._id, amount: 20 },
+  ] });
   const snapshot = json(await Booking.findById(b._id));
   const expenses = json(await Expense.find());
-  t.mock.method(Booking, 'deleteOne', () => { throw new Error('injected database failure'); });
-  const preview = await finance.deletionImpact(b._id);
-  const result = await request(`/bookings/${b._id}`, 'DELETE', { confirmationToken: preview.confirmationToken });
+  const payments = json(await CashEntry.find());
+  t.mock.method(CleanupLog, 'create', () => { throw new Error('injected database failure'); });
+  const result = await request(`/bookings/${b._id}`, 'DELETE');
   assert.equal(result.status, 500);
   assert.deepEqual(json(await Booking.findById(b._id)), snapshot);
   assert.deepEqual(json(await Expense.find()), expenses);
+  assert.deepEqual(json(await CashEntry.find()), payments);
 });
 
-test('concurrent child creation or payment and deletion cannot leave an orphan or remove payments', async () => {
+test('concurrent child creation or payment and deletion serialize without leaving orphans', async () => {
   for (const operation of ['new-cost', 'customer-payment', 'vendor-payment']) {
     const b = await booking();
     const e = await cost(b);
-    const preview = await finance.deletionImpact(b._id);
     const mutation = () => operation === 'new-cost' ? cost(b, { amount: 150 }) : operation === 'customer-payment'
       ? finance.saveBooking(b._id, { clientPaidAmount: 100 }) : finance.saveExpense(e._id, { paidAmount: 100 });
-    const outcomes = await Promise.allSettled([finance.deleteBooking(b._id, preview.confirmationToken), mutation()]);
+    const outcomes = await Promise.allSettled([finance.deleteBooking(b._id), mutation()]);
     assert.ok(outcomes.some((o) => o.status === 'fulfilled'));
     const exists = await Booking.exists({ _id: b._id });
     if (!exists) {
-      assert.equal(outcomes[1].status, 'rejected');
+      assert.equal(outcomes[0].status, 'fulfilled');
       assert.equal(await Expense.countDocuments({ bookingId: b._id }), 0);
     } else {
       assert.equal(outcomes[0].status, 'rejected');
@@ -435,7 +462,7 @@ test('an uncertain commit is reported as uncertain rather than claiming no chang
   const b = await booking();
   const failure = Object.assign(new Error('commit result unavailable'), { hasErrorLabel: (label) => label === 'UnknownTransactionCommitResult' });
   t.mock.method(mongoose, 'startSession', async () => ({ withTransaction: async () => { throw failure; }, endSession: async () => {} }));
-  const result = await request(`/bookings/${b._id}`, 'DELETE', { confirmationToken: 'fixture' });
+  const result = await request(`/bookings/${b._id}`, 'DELETE');
   assert.equal(result.status, 503);
   assert.equal(result.data.code, 'FINANCIAL_RESULT_UNKNOWN');
   assert.match(result.data.message, /may already have committed/);
@@ -444,8 +471,7 @@ test('an uncertain commit is reported as uncertain rather than claiming no chang
 test('concurrent repeated deletes remove one set of records, with no reversal duplication', async () => {
   const b = await booking();
   await cost(b);
-  const impact = await finance.deletionImpact(b._id);
-  const results = await Promise.allSettled([finance.deleteBooking(b._id, impact.confirmationToken), finance.deleteBooking(b._id, impact.confirmationToken)]);
+  const results = await Promise.allSettled([finance.deleteBooking(b._id), finance.deleteBooking(b._id)]);
   assert.equal(results.filter((r) => r.status === 'fulfilled').length, 1);
   assert.equal(await Booking.countDocuments(), 0);
   assert.equal(await Expense.countDocuments(), 0);
@@ -504,14 +530,16 @@ test('invalid amounts reject atomically; bulk reset cannot bypass protected reco
   assert.equal(await Expense.countDocuments(), 1);
 });
 
-test('standalone MongoDB rejects financial mutation without partial writes', async () => {
+test('single-document creation is atomic on standalone MongoDB; cascading deletion still requires transactions', async () => {
   await mongoose.disconnect();
   const standalone = await MongoMemoryServer.create();
   try {
     await mongoose.connect(standalone.getUri(), { dbName: 'standalone_finance_test', autoIndex: false });
     await Booking.createCollection();
-    await assert.rejects(booking(), { code: 'TRANSACTIONS_REQUIRED' });
-    assert.equal(await Booking.countDocuments(), 0);
+    const b = await booking();
+    assert.equal(await Booking.countDocuments(), 1);
+    await assert.rejects(finance.deleteBooking(b._id), { code: 'TRANSACTIONS_REQUIRED' });
+    assert.ok(await Booking.findById(b._id));
   } finally {
     await mongoose.disconnect();
     await standalone.stop();

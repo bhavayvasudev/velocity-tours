@@ -31,6 +31,14 @@ export function readCachedJson(key) {
   return cached && Date.now() - cached.time < TTL ? cached.json : undefined;
 }
 
+// Seed only a snapshot assembled from a successful mutation response. All
+// other financial snapshots have already been invalidated by apiFetch.
+export function seedQueryCache(key, json, expectedAccount) {
+  if (!account || account !== expectedAccount) return;
+  if (entries.size >= MAX_ENTRIES) entries.delete(entries.keys().next().value);
+  entries.set(key, { response: Response.json(json), json, time: Date.now() });
+}
+
 export function cachedRequest(key, fetcher, { signal, fresh = false, revalidate = false, decodeJson = false } = {}) {
   if (!account) return fetcher(signal);
   const cached = entries.get(key);

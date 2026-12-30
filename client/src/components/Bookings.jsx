@@ -4,7 +4,7 @@ import { serviceTaxReportRows } from '../lib/serviceTaxReport';
 import { useVendorHistory } from '../lib/useVendorHistory';
 import { bookingListParams } from '../lib/bookingListParams';
 import { useFinancialRefresh } from '../lib/useFinancialRefresh';
-import { readCachedJson } from '../lib/queryCache';
+import { readCachedJson, seedQueryCache } from '../lib/queryCache';
 import BookingDeletionDialog from "./BookingDeletionDialog";
 import { useAuth } from '../context/AuthContext';
 import { useNotice } from "./ui/NoticeProvider";
@@ -76,7 +76,7 @@ const getTripIconMeta = (name) => {
 export default function Bookings() {
   const { user } = useAuth();
   const vendorHistory = useVendorHistory();
-  const refreshRevision = useFinancialRefresh();
+  const refreshRevision = useFinancialRefresh({ ignoreSource: 'bookings' });
   const notify = useNotice();
   const navigate = useNavigate();
   const location = useLocation();
@@ -113,6 +113,13 @@ export default function Bookings() {
     [debouncedSearch, filterType, selectedYear, selectedMonth, selectedQuarter, sorting]);
   const listUrl = `${API_URL}/bookings?${filterQuery}${filterQuery ? '&' : ''}page=${pagination.pageIndex + 1}&limit=${pagination.pageSize}`;
   const resetPage = () => setPagination((value) => ({ ...value, pageIndex: 0 }));
+  const applyConfirmedRows = (items, total, { revalidate = false } = {}) => {
+    setBookings(items);
+    setTotalBookings(total);
+    if (revalidate) setReloadVersion((value) => value + 1);
+    else if (items.length || pagination.pageIndex === 0) seedQueryCache(listUrl,
+      { items, total, page: pagination.pageIndex + 1, limit: pagination.pageSize }, user?.id);
+  };
   const exportBookings = async () => {
     const response = await apiFetch(`${API_URL}/bookings${filterQuery ? '?' + filterQuery : ''}`, { fresh: true });
     if (!response.ok) throw new Error('Bookings could not be loaded for export.');
@@ -230,27 +237,31 @@ export default function Bookings() {
         const changes = Object.fromEntries(Object.entries(payload).filter(([field, value]) => String(value ?? '') !== String(initial[field] ?? '')));
         const res = await apiFetch(`${API_URL}/bookings/${editingBooking._id}`, {
           method: "PUT",
+          refreshSource: 'bookings',
           headers: authHeaders({ "Content-Type": "application/json" }),
           body: JSON.stringify({ ...changes, financeRevision: editingBooking.financeRevision || 0 }),
         });
         if (!res.ok) { const data = await res.json(); notify(data.message || "Booking could not be saved."); return; }
         const updated = await res.json();
-        setBookings((prev) => prev.map((b) => (b._id === updated._id ? updated : b)));
+        applyConfirmedRows(bookings.map((b) => b._id === updated._id ? updated : b), totalBookings,
+          { revalidate: Boolean(filterQuery || pagination.pageIndex > 0 || changes.date) });
       } else {
         const res = await apiFetch(`${API_URL}/bookings`, {
           method: "POST",
+          refreshSource: 'bookings',
           headers: authHeaders({ "Content-Type": "application/json" }),
           body: JSON.stringify(payload),
         });
         if (!res.ok) { notify("This action could not be completed. Check your connection and try again."); return; }
         const newBooking = await res.json();
-        setBookings((prev) => [newBooking, ...prev]);
+        const backdated = bookings.some((b) => new Date(b.date) > new Date(newBooking.date));
+        applyConfirmedRows([newBooking, ...bookings].slice(0, pagination.pageSize), totalBookings + 1,
+          { revalidate: Boolean(filterQuery || pagination.pageIndex > 0 || backdated) });
       }
 
       vendorHistory.remember(values.vendorName);
       setShowForm(false);
       setEditingBooking(null);
-      setReloadVersion((value) => value + 1);
       notify(editingBooking ? 'Booking updated successfully.' : 'Booking created successfully.', 'success');
     } catch (error) {
       console.error("Error saving booking:", error);
@@ -282,6 +293,7 @@ export default function Bookings() {
     try {
       const res = await apiFetch(`${API_URL}/bookings/${receivingBooking._id}`, {
         method: "PUT",
+        refreshSource: 'bookings',
         headers: authHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify({
           clientPaidAmount: newPaid,
@@ -290,7 +302,7 @@ export default function Bookings() {
       });
       if (!res.ok) { notify("This action could not be completed. Check your connection and try again."); return; }
       const updated = await res.json();
-      setBookings((prev) => prev.map((b) => (b._id === updated._id ? updated : b)));
+      applyConfirmedRows(bookings.map((b) => b._id === updated._id ? updated : b), totalBookings, { revalidate: Boolean(filterQuery) });
       setReceivingBooking(null);
       setReceiveAmount("");
     } catch (error) {
@@ -304,8 +316,16 @@ export default function Bookings() {
   /* ================= RENDER ================= */
   return (
     <div className="app-page">
-      <BookingDeletionDialog bookingId={deletingBookingId} onClose={() => setDeletingBookingId(null)}
-        onDeleted={(id) => { setBookings((rows) => rows.filter((b) => b._id !== id)); setDeletingBookingId(null); setReloadVersion((value) => value + 1); }} />
+      <BookingDeletionDialog key={deletingBookingId || 'closed'} bookingId={deletingBookingId} refreshSource="bookings" onClose={() => setDeletingBookingId(null)}
+        onDeleted={(id) => {
+          const previousPage = bookings.length === 1 && pagination.pageIndex > 0;
+          applyConfirmedRows(bookings.filter((b) => b._id !== id), Math.max(0, totalBookings - 1),
+            { revalidate: !previousPage && totalBookings > (pagination.pageIndex + 1) * pagination.pageSize });
+          setDeletingBookingId(null);
+          // Fill a page gap only when another page has rows, or move back if
+          // the last row on a later page was removed. No refetch on short lists.
+          if (previousPage) setPagination((value) => ({ ...value, pageIndex: value.pageIndex - 1 }));
+        }} />
 
       <PageHeader
         title="Bookings"

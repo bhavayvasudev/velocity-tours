@@ -7,7 +7,7 @@ import PillNav from "./ui/PillNav";
 import Dropdown from "./ui/DeferredDropdown";
 import Button from "./ui/DeferredButton";
 import { useEffect } from 'react';
-import { clearQueryCache, setQueryAccount } from '../lib/api';
+import { clearQueryCache, setQueryAccount, financeSourceId } from '../lib/api';
 import { warmNavigation, prefetchNavigation } from '../lib/navigation';
 
 const workspaceItems = [
@@ -51,6 +51,7 @@ export default function AdminLayout() {
     try { if (typeof BroadcastChannel !== 'undefined') channel = new BroadcastChannel('velocity-finance'); }
     catch { /* Focus revalidation remains available if browser storage is blocked. */ }
     if (channel) channel.onmessage = (event) => {
+      if (event.data?.source === financeSourceId) return;
       clearQueryCache();
       if (event.data === 'signed-out') {
         setQueryAccount(null);

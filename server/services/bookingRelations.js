@@ -4,12 +4,18 @@ const key = (value) => String(value || '');
 function paymentChange(row, bookingIds, expenseIds) {
   const matches = (link) => bookingIds.has(key(link.bookingId)) || expenseIds.has(key(link.expenseId));
   const allocations = row.allocations || [];
-  const remaining = allocations.filter((allocation) => !matches(allocation)).map((allocation) =>
-    Object.fromEntries(['_id', 'bookingId', 'expenseId', 'amount'].filter((field) => allocation[field] !== undefined).map((field) => [field, allocation[field]])));
-  if (!matches(row) && remaining.length === allocations.length) return null;
-  // An allocation list identifies a shared payment. Keep its source amount and
-  // all other allocations, even when removing the last booking allocation.
-  if (!allocations.length) return { collection: 'cashentries', id: key(row._id), action: 'delete' };
+  if (!matches(row) && !allocations.some(matches)) return null;
+  const prune = (link) => Object.fromEntries(['_id', 'bookingId', 'expenseId', 'amount']
+    .filter((field) => link[field] !== undefined && !(field === 'bookingId' && bookingIds.has(key(link[field]))) &&
+      !(field === 'expenseId' && expenseIds.has(key(link[field])))).map((field) => [field, link[field]]));
+  // Prune references individually: legacy entries can contain an unrelated
+  // expense/booking link alongside the deleted reference.
+  const remaining = allocations.map(prune).filter((link) => link.bookingId || link.expenseId);
+  const top = prune(row);
+  const keptLinks = top.bookingId || top.expenseId || remaining.length;
+  const fullyAllocated = Math.round(Number(row.amount) * 100) === allocations.reduce((n, a) => n + Math.round(Number(a.amount) * 100), 0);
+  if (!keptLinks && (!allocations.length || fullyAllocated)) return { collection: 'cashentries', id: key(row._id), action: 'delete' };
+  // Preserve shared source amounts, including any unallocated remainder.
   const unset = {};
   if (bookingIds.has(key(row.bookingId))) unset.bookingId = '';
   if (expenseIds.has(key(row.expenseId))) unset.expenseId = '';

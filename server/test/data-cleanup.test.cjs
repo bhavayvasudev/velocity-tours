@@ -455,9 +455,8 @@ test('staff cannot scan, export, clean, recalculate, preview deletion or delete 
 
 test('cash payment writers reject broken links and cannot race booking deletion into orphaned records', async () => {
   const b = await booking();
-  const preview = await finance.deletionImpact(b._id);
   const outcomes = await Promise.allSettled([
-    finance.deleteBooking(b._id, preview.confirmationToken, admin),
+    finance.deleteBooking(b._id, admin),
     finance.saveCashEntry(null, { type: 'received', amount: 10, bookingId: b._id }),
   ]);
   assert.ok(outcomes.some((r) => r.status === 'fulfilled'));

@@ -1,4 +1,5 @@
 import { useForm, Controller, useWatch } from 'react-hook-form';
+import { useRef, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { bookingAmountError } from '../lib/bookingAmount';
@@ -34,11 +35,21 @@ export default function BookingEditor({ booking: editingBooking, onClose, onSave
     handleSubmit,
     control,
     setValue,
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = useForm({
     resolver: zodResolver(bookingSchema),
     defaultValues: editingBooking ? bookingToFormValues(editingBooking) : defaultFormValues(),
   });
+  const saving = useRef(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const submit = async (event) => {
+    event?.preventDefault?.();
+    if (saving.current) return;
+    saving.current = true;
+    setIsSubmitting(true);
+    try { await handleSubmit(onSave)(event); }
+    finally { saving.current = false; setIsSubmitting(false); }
+  };
 
   const [watchedTotal, watchedPaid] = useWatch({ control, name: ['totalClientPayment', 'clientPaidAmount'] });
   const pendingAmount = Math.max(subtractMoney(watchedTotal, watchedPaid), 0);
@@ -50,12 +61,12 @@ export default function BookingEditor({ booking: editingBooking, onClose, onSave
         title={editingBooking ? "Edit Booking" : "New Booking"}
         size="lg"
         footer={
-          <Button fullWidth loading={isSubmitting} onPress={handleSubmit(onSave)}>
+          <Button fullWidth loading={isSubmitting} onPress={submit}>
             {editingBooking ? "Save Changes" : "Create Booking"}
           </Button>
         }
       >
-        <form onSubmit={handleSubmit(onSave)} className="space-y-4">
+        <form onSubmit={submit} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <TextInput label="Trip Name" placeholder="e.g. Dubai Family Trip" error={errors.name?.message} {...register("name")} />
             <TextInput label="Customer Name" placeholder="Customer's full name" error={errors.clientName?.message} {...register("clientName")} />

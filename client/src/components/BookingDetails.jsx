@@ -46,7 +46,7 @@ const API_URL = `${BASE_API_URL}/api`;
 export default function BookingDetails() {
   const { user } = useAuth();
   const vendorHistory = useVendorHistory();
-  const refreshRevision = useFinancialRefresh();
+  const refreshRevision = useFinancialRefresh({ ignoreSource: 'booking-detail-deletion' });
   const navigate = useNavigate();
   const notify = useNotice();
   const [deleting, setDeleting] = useState(false);
@@ -226,7 +226,7 @@ export default function BookingDetails() {
   /* ================= RENDER ================= */
   return (
     <div className="app-page booking-detail-page">
-      <BookingDeletionDialog bookingId={deleting ? bookingId : null} onClose={() => setDeleting(false)}
+      <BookingDeletionDialog key={deleting ? bookingId : 'closed'} bookingId={deleting ? bookingId : null} refreshSource="booking-detail-deletion" onClose={() => setDeleting(false)}
         onDeleted={() => navigate("/app/bookings")} />
 
       {/* 1. HEADER */}
