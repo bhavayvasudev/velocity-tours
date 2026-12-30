@@ -1,0 +1,116 @@
+{
+  "js": [
+    {
+      "url": "/app",
+      "total": 1079,
+      "used": 1063
+    },
+    {
+      "url": "/app",
+      "total": 760,
+      "used": 760
+    },
+    {
+      "url": "/app",
+      "total": 544,
+      "used": 410
+    },
+    {
+      "url": "/assets/index-DjVFmmlP.js",
+      "total": 20383,
+      "used": 12031
+    },
+    {
+      "url": "/assets/icons-D4nlCVrL.js",
+      "total": 13650,
+      "used": 13584
+    },
+    {
+      "url": "/assets/AdminLayout-BDkWa-3F.js",
+      "total": 7094,
+      "used": 4678
+    },
+    {
+      "url": "/assets/DeferredButton-B9IMTgky.js",
+      "total": 1231,
+      "used": 692
+    },
+    {
+      "url": "/assets/react-vendor-juMh6JRz.js",
+      "total": 233396,
+      "used": 76136
+    },
+    {
+      "url": "/assets/DeferredDropdown-CvH-zBZN.js",
+      "total": 739,
+      "used": 398
+    },
+    {
+      "url": "/assets/reportChartModules-B69xm1tu.js",
+      "total": 601,
+      "used": 107
+    },
+    {
+      "url": "/assets/money-DAQEKOgr.js",
+      "total": 558,
+      "used": 351
+    },
+    {
+      "url": "/assets/DashboardHome-BtGrhgBj.js",
+      "total": 11419,
+      "used": 8276
+    },
+    {
+      "url": "/assets/useFinancialRefresh-DV8__q5M.js",
+      "total": 267,
+      "used": 196
+    },
+    {
+      "url": "/assets/analytics-X2tEJ89i.js",
+      "total": 2881,
+      "used": 681
+    },
+    {
+      "url": "/assets/gst-bZP5b_O7.js",
+      "total": 489,
+      "used": 65
+    },
+    {
+      "url": "/assets/financialSummary-BzzZAowb.js",
+      "total": 523,
+      "used": 108
+    },
+    {
+      "url": "/assets/useGstFilings-BGf71wxc.js",
+      "total": 1457,
+      "used": 894
+    },
+    {
+      "url": "/assets/status-CY5Hg9h8.js",
+      "total": 80,
+      "used": 16
+    },
+    {
+      "url": "/assets/EmptyState-BUq9quZ5.js",
+      "total": 618,
+      "used": 144
+    },
+    {
+      "url": "/assets/Badge-DeS6SeOP.js",
+      "total": 708,
+      "used": 697
+    },
+    {
+      "url": "/registerSW.js",
+      "total": 134,
+      "used": 134
+    }
+  ],
+  "css": [
+    {
+      "url": "/assets/index-Djczof2c.css",
+      "total": 133277,
+      "used": 93556
+    }
+  ]
+}

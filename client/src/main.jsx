@@ -5,8 +5,10 @@ import App from './App.jsx'
 import { ThemeProvider } from './context/ThemeContext.jsx'
 import { applyTheme, readTheme } from './lib/theme.js'
 import { loadPrimaryRoute } from './lib/routeModules'
+import { prepareDashboardStartup } from './lib/dashboardData'
 
 applyTheme(readTheme());
+prepareDashboardStartup(window.__velocityStartup);
 
 const render = () => createRoot(document.getElementById('root')).render(
   <StrictMode>

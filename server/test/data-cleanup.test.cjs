@@ -105,7 +105,7 @@ test('single orphan deletion needs only confirmation and updates persisted vendo
   assert.equal(result.data.totals.expenses, before.totals.expenses - 118);
   assert.equal(result.data.totals.inputGst, before.totals.inputGst - 18);
   assert.equal(result.data.totals.tds, before.totals.tds - 5);
-  assert.equal(result.data.totals.accountingProfit, before.totals.accountingProfit + 95);
+  assert.equal(result.data.totals.wholeAmountMargin, before.totals.wholeAmountMargin + 118);
   assert.equal(result.data.totals.outputGst, before.totals.outputGst);
   assert.equal(result.data.totals.vendorOutstanding, before.totals.vendorOutstanding - 100);
   const vendor = (await request('/vendors')).data.find((v) => v._id === String(keep.vendorId));
@@ -115,8 +115,8 @@ test('single orphan deletion needs only confirmation and updates persisted vendo
   assert.equal((await request('/expenses')).data.some((e) => e._id === String(orphan._id)), false);
   const { financialSummary } = await import('../../client/src/lib/financialSummary.js');
   const summary = financialSummary(await Booking.find().lean(), await Expense.find().lean());
-  assert.equal(result.data.totals.accountingProfit, summary.accountingProfit);
-  assert.equal((await request('/bookings/overview')).data.trend.reduce((sum, row) => sum + row.accountingProfit, 0), summary.accountingProfit);
+  assert.equal(result.data.totals.wholeAmountMargin, summary.wholeAmountMargin);
+  assert.equal((await request('/bookings/overview')).data.trend.reduce((sum, row) => sum + row.profit, 0), summary.wholeAmountMargin);
   assert.equal((await request('/cleanup/scan')).data.summary.confirmedOrphanCount, 0, 'A fresh request sees the committed deletion');
   assert.equal(await Expense.findById(orphan._id), null);
   assert.equal(await CleanupBackup.countDocuments(), 0, 'Deletion does not require a backup receipt');
@@ -432,9 +432,9 @@ test('recalculate repairs GST and statuses while preserving valid source amounts
   assert.equal(response.data.totals.inputGst, summary.inputGst);
   assert.equal(response.data.totals.outputGst, summary.outputGst);
   assert.equal(response.data.totals.tds, summary.tds);
-  assert.equal(response.data.totals.accountingProfit, summary.accountingProfit);
-  assert.equal((await request('/bookings/overview')).data.trend.reduce((s, row) => s + row.accountingProfit, 0), summary.accountingProfit);
-  assert.equal(buildTrendData(bookings, expenses).reduce((s, row) => s + row.accountingProfit, 0), summary.accountingProfit);
+  assert.equal(response.data.totals.wholeAmountMargin, summary.wholeAmountMargin);
+  assert.equal((await request('/bookings/overview')).data.trend.reduce((s, row) => s + row.profit, 0), summary.wholeAmountMargin);
+  assert.equal(buildTrendData(bookings, expenses).reduce((s, row) => s + row.profit, 0), summary.wholeAmountMargin);
   assert.equal((await request('/customers')).data[0].totalPending, response.data.totals.customerOutstanding);
   assert.equal((await cleanup.recalculate(admin)).updatedRecords, 0, 'Recalculation is idempotent');
 });

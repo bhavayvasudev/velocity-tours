@@ -1,4 +1,5 @@
-import { Accordion } from "@heroui/react";
+import { Accordion } from '@heroui/react/accordion';
+import './faq.css';
 import { ChevronDown } from "lucide-react";
 
 const FAQS = [

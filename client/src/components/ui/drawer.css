@@ -1,0 +1,3 @@
+@reference "../../main.css";
+@import "@heroui/styles/components/close-button.css" layer(components);
+@import "@heroui/styles/components/drawer.css" layer(components);

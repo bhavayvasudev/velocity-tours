@@ -1,4 +1,4 @@
-import { Dropdown as HeroDropdown } from "@heroui/react";
+import { Dropdown as HeroDropdown } from '@heroui/react/dropdown';
 import { MotionConfig } from 'framer-motion';
 
 /**
@@ -12,6 +12,7 @@ export default function Dropdown({ trigger, items, align = "end", label = "Actio
   const groups = [...new Set(items.map((item) => item.group || ""))];
   const renderItem = (item) => (
     <HeroDropdown.Item key={item.key} id={item.key} textValue={item.label}
+      onHoverStart={item.onHoverStart} onFocus={item.onFocus}
       href={item.href} variant={item.danger ? "danger" : "default"}
       className={selectedKey === item.key ? "menu-current" : ""}>
       <div className="context-menu-row">

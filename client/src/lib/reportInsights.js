@@ -5,7 +5,6 @@
 import { categorizeBooking, categoryBreakdown } from "./analytics.js";
 import { bookingTaxRows } from "./gst.js";
 import { sumMoney, subtractMoney } from './money.js';
-import { expenseAccountingCost } from './financialSummary.js';
 
 const monthKey = (d) => `${d.getFullYear()}-${d.getMonth()}`;
 
@@ -58,9 +57,9 @@ export function categoryExpenseBreakdown(bookings, expenses) {
 // Profit per trip category = category revenue minus the vendor cost tied to
 // bookings in that category — a truer "most profitable category" than just
 // ranking by revenue, since a high-revenue category can still run thin.
-export function categoryProfitBreakdown(bookings, expenses, marginExpenses = expenses) {
-  const revenueByCategory = categoryBreakdown(bookingTaxRows(bookings, marginExpenses).map((b) => ({ ...b, totalClientPayment: subtractMoney(b.totalClientPayment, b.tax.totalTax) })));
-  const expenseByCategory = categoryExpenseBreakdown(bookings, expenses.map((e) => ({ ...e, amount: expenseAccountingCost(e) })));
+export function categoryProfitBreakdown(bookings, expenses) {
+  const revenueByCategory = categoryBreakdown(bookings);
+  const expenseByCategory = categoryExpenseBreakdown(bookings, expenses);
   const expenseMap = new Map(expenseByCategory.map((e) => [e.category, e.total]));
   return revenueByCategory
     .map((r) => {
@@ -184,17 +183,28 @@ export function gstCenterData(bookings, expenses, marginExpenses = expenses) {
   const inputCgst = sumMoney(...expenses.map((e) => e.inputCgst));
   const inputSgst = sumMoney(...expenses.map((e) => e.inputSgst));
   const inputIgst = sumMoney(...expenses.map((e) => e.inputIgst));
-  const netGst = subtractMoney(output, input);
   return {
     output,
     outputCgst: sumMoney(...taxes.map((tax) => tax.cgst)),
     outputSgst: sumMoney(...taxes.map((tax) => tax.sgst)),
+    outputIgst: 0, // The existing Output GST formula only splits CGST/SGST.
     input,
     inputCgst,
     inputSgst,
     inputIgst,
-    netGst,
-    payable: Math.max(netGst, 0),
-    credit: Math.max(-netGst, 0),
   };
+}
+
+// Shared display/export rows keep the two recorded tax streams separate.
+export function gstSummaryRows(gst) {
+  return [
+    { metric: 'Output GST', value: gst.output },
+    { metric: 'Output CGST', value: gst.outputCgst },
+    { metric: 'Output SGST', value: gst.outputSgst },
+    { metric: 'Output IGST', value: gst.outputIgst },
+    { metric: 'Input GST', value: gst.input },
+    { metric: 'Input CGST', value: gst.inputCgst },
+    { metric: 'Input SGST', value: gst.inputSgst },
+    { metric: 'Input IGST', value: gst.inputIgst },
+  ];
 }

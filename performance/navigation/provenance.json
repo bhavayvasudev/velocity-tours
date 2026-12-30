@@ -1,0 +1,83 @@
+{
+  "baselineCommit": "f111d0fa2171eafcd9550ab15760ca007352a9a5",
+  "recordedAt": "2026-12-30T05:54:40.184397+00:00",
+  "note": "Concurrent financial implementation/UI changes and later builds were observed after the navigation measurement set. They were not made or reverted by the navigation work. Saved measurements describe the earlier tested candidate; the current combined working tree is not certified by them. File mtimes record last writes and are not a complete authorship history.",
+  "performanceLcpStart": "2026-12-30T05:18:07.571Z",
+  "performanceLastNativeSampleFileWrite": "2026-12-30T05:23:51.976931+00:00",
+  "currentFilesAtDiscovery": [
+    {
+      "path": "client/src/lib/financialSummary.js",
+      "lastWriteUtc": "2026-12-30T05:23:57.483258+00:00",
+      "sha256": "d16fe91b057198aeea2b265a7aacbdd5efb8e01eac2066839d49cf3a596327ee"
+    },
+    {
+      "path": "client/src/lib/analytics.js",
+      "lastWriteUtc": "2026-12-30T05:23:57.483258+00:00",
+      "sha256": "4d7cdc040f9673e2d1f6f003ea58630777d6b014e683eb719bf4fba36aed9c0f"
+    },
+    {
+      "path": "client/src/lib/reportInsights.js",
+      "lastWriteUtc": "2026-12-30T05:53:07.806587+00:00",
+      "sha256": "ee282fafb2c200c2041211ffff2030173c6813ee06025ebc6a6705bcab9590e6"
+    },
+    {
+      "path": "client/src/lib/reportExports.js",
+      "lastWriteUtc": "2026-12-30T05:25:23.272657+00:00",
+      "sha256": "a60a117b1a7acb156525f3788c5b6e489787d9c5a9f5f05d25503141d222e547"
+    },
+    {
+      "path": "client/src/components/GstSummary.jsx",
+      "lastWriteUtc": "2026-12-30T05:24:26.632932+00:00",
+      "sha256": "5400762b5e4e1160bf25f5e7093f8868a0d8561386991145d883b5eee4315184"
+    },
+    {
+      "path": "client/src/components/BookingDetails.jsx",
+      "lastWriteUtc": "2026-12-30T05:53:07.814986+00:00",
+      "sha256": "fc10a7a0bd90e19dcbd2a45b882f102f6c92f50ee0006ec2088dbb9af17b571f"
+    },
+    {
+      "path": "client/src/components/DashboardHome.jsx",
+      "lastWriteUtc": "2026-12-30T05:47:26.800788+00:00",
+      "sha256": "1f7114dac45b1cde79007d1d3cb36902f4d1e11f0e78dcb75b924ddb776d5248"
+    },
+    {
+      "path": "client/src/components/GST.jsx",
+      "lastWriteUtc": "2026-12-30T05:25:01.088993+00:00",
+      "sha256": "78262107310f686b80cff176bd00778e65830c08f12d2c1c9bd411d4e1b20645"
+    },
+    {
+      "path": "client/src/components/Reports.jsx",
+      "lastWriteUtc": "2026-12-30T05:25:23.275199+00:00",
+      "sha256": "fd66ffb2c7e4fbb42b40e97404ec7078ee1d92c0f70b2f7730d46a189552f172"
+    },
+    {
+      "path": "server/services/bookingOverview.js",
+      "lastWriteUtc": "2026-12-30T05:47:26.798779+00:00",
+      "sha256": "e284ed83186a1caccf2bd44b9b9d14b1357c800fede7a89e3fab397524d966a5"
+    },
+    {
+      "path": "server/services/dataCleanup.js",
+      "lastWriteUtc": "2026-12-30T05:23:57.483258+00:00",
+      "sha256": "739a5fadaa4cc6533271d4d67bdfb01b541c095d51e9014b2c2c00f24e50fb4a"
+    },
+    {
+      "path": "server/scripts/measure-lcp.cjs",
+      "lastWriteUtc": "2026-12-30T05:48:36.306685+00:00",
+      "sha256": "c17cbb47dcc723cba75a6923ead946eb65f8e41a8b134763cf5670b8004d2279"
+    },
+    {
+      "path": "client/dist/index.html",
+      "lastWriteUtc": "2026-12-30T05:51:07.354223+00:00",
+      "sha256": "48413d7a5d57b2acb4cc85b236a8d902928883d88c591b143c29067afeebf9d5"
+    }
+  ],
+  "ownedRegionsInSharedFiles": {
+    "client/src/components/Bookings.jsx": "Decoded list-cache initial state and GET/revalidation path only; no export, tax or booking calculation changes.",
+    "client/src/components/DashboardHome.jsx": "OverviewTable import and decoded/revalidating response consumption only; no financial metric, label or GST summary changes.",
+    "client/src/components/GST.jsx": "Decoded cache initial state and GET/revalidation path only; no GST calculation, summary, column or export changes.",
+    "client/src/components/Reports.jsx": "Decoded cache initial state, GET/revalidation paths, unchanged chart JSX extraction and intent prefetch only; no financial calculation or metric changes.",
+    "client/src/main.css": "Removal of obsolete page-skeleton/loading-logo declarations only.",
+    "server/scripts/measure-lcp.cjs": "Optional --dist support only; no financial assertion or calculation changes."
+  },
+  "outOfScopeConcurrentRegions": "GST/profit helper, GST summary UI, financial export, booking-detail calculation, backend overview/cleanup calculations and related financial-test changes were not authored or reverted by the navigation work."
+}

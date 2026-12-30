@@ -1,4 +1,5 @@
-import { Button as HeroButton, Spinner } from "@heroui/react";
+import { Button as HeroButton } from '@heroui/react/button';
+import { Spinner } from '@heroui/react/spinner';
 import { useAuth } from "../../context/AuthContext";
 
 /**

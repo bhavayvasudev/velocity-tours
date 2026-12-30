@@ -1,4 +1,7 @@
-import { Select as HeroSelect, Label, ListBox } from "@heroui/react";
+import { Select as HeroSelect } from '@heroui/react/select';
+import { Label } from '@heroui/react/label';
+import { ListBox } from '@heroui/react/list-box';
+import './select.css';
 
 /**
  * `options`: [{ value, label }]. Collapses HeroUI's collection-based Select

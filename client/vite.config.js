@@ -36,7 +36,8 @@ export default defineConfig({
     tailwindcss(), // <--- The new v4 magic
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['logo.png', 'logo.webp', 'google-g.webp'],
+      injectRegister: 'script-defer',
+      includeAssets: ['logo.png', 'logo.webp', 'logo-40.webp', 'logo-52.webp', 'logo-80.webp', 'logo-104.webp', 'favicon-32.webp', 'google-g.webp', 'google-g-40.webp'],
       workbox: {
         // Google redirects are navigations too. They must reach Express,
         // never the cached SPA shell (including when returning from Google).

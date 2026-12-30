@@ -4,8 +4,6 @@
 // (and any new chart) share one source of truth.
 
 import { sumMoney, subtractMoney } from './money.js';
-import { bookingTaxRows } from './gst.js';
-import { expenseAccountingCost } from './financialSummary.js';
 const keyFor = (d) => `${d.getFullYear()}-${d.getMonth()}`;
 
 /**
@@ -15,18 +13,17 @@ const keyFor = (d) => `${d.getFullYear()}-${d.getMonth()}`;
  * own date otherwise. Returns the most recent `monthsBack` months that have
  * any activity, oldest first.
  */
-export function buildTrendData(bookings, expenses, { monthsBack = 6, labelFormat = { month: "short" }, marginExpenses = expenses } = {}) {
+export function buildTrendData(bookings, expenses, { monthsBack = 6, labelFormat = { month: "short" } } = {}) {
   const bookingById = new Map(bookings.map((b) => [String(b._id), b]));
   const buckets = new Map();
   const labelFor = (d) => d.toLocaleString("default", labelFormat);
 
-  bookingTaxRows(bookings, marginExpenses).forEach((b) => {
+  bookings.forEach((b) => {
     const d = new Date(b.date);
     const key = keyFor(d);
     if (!buckets.has(key)) buckets.set(key, { key, date: d, label: labelFor(d), revenue: 0, expenses: 0 });
     const bucket = buckets.get(key);
     bucket.revenue = sumMoney(bucket.revenue, b.totalClientPayment);
-    bucket.accountingRevenue = sumMoney(bucket.accountingRevenue, subtractMoney(b.totalClientPayment, b.tax.totalTax));
   });
   expenses.forEach((e) => {
     const booking = bookingById.get(String(e.bookingId));
@@ -35,13 +32,12 @@ export function buildTrendData(bookings, expenses, { monthsBack = 6, labelFormat
     if (!buckets.has(key)) buckets.set(key, { key, date: d, label: labelFor(d), revenue: 0, expenses: 0 });
     const bucket = buckets.get(key);
     bucket.expenses = sumMoney(bucket.expenses, e.amount);
-    bucket.accountingExpenses = sumMoney(bucket.accountingExpenses, expenseAccountingCost(e));
   });
 
   return Array.from(buckets.values())
     .sort((a, b) => a.date - b.date)
     .slice(-monthsBack)
-    .map((b) => ({ ...b, profit: subtractMoney(b.revenue, b.expenses), net: subtractMoney(b.revenue, b.expenses), accountingProfit: subtractMoney(b.accountingRevenue, b.accountingExpenses) }));
+    .map((b) => ({ ...b, profit: subtractMoney(b.revenue, b.expenses), net: subtractMoney(b.revenue, b.expenses) }));
 }
 
 export function topByClient(bookings, limit = 5) {
@@ -114,7 +110,7 @@ export function monthlyComparison(trendData, referenceDate = new Date()) {
   const thisKey = keyFor(now);
   const last = new Date(now.getFullYear(), now.getMonth() - 1, 1);
   const lastKey = keyFor(last);
-  const empty = { revenue: 0, expenses: 0, profit: 0, net: 0, accountingProfit: 0 };
+  const empty = { revenue: 0, expenses: 0, profit: 0, net: 0 };
   const thisMonth = trendData.find((t) => t.key === thisKey) || empty;
   const prevMonth = trendData.find((t) => t.key === lastKey) || empty;
   const pctDelta = (curr, prev) => (prev > 0 ? ((curr - prev) / prev) * 100 : null);
@@ -125,6 +121,5 @@ export function monthlyComparison(trendData, referenceDate = new Date()) {
     revenueDeltaPct: pctDelta(thisMonth.revenue, prevMonth.revenue),
     expensesDeltaPct: pctDelta(thisMonth.expenses, prevMonth.expenses),
     profitDeltaPct: pctDelta(thisMonth.profit, prevMonth.profit),
-    accountingProfitDeltaPct: pctDelta(thisMonth.accountingProfit, prevMonth.accountingProfit),
   };
 }

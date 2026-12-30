@@ -1,0 +1,1158 @@
+[
+  {
+    "mobile": false,
+    "sample": 1,
+    "lighthouseVersion": "13.9.1",
+    "finalUrl": "http://127.0.0.1:4175/login",
+    "score": 0.95,
+    "lcp": 1219.033,
+    "fcp": 1219.033,
+    "tbt": 0,
+    "cls": 0.000007039388020833334,
+    "transfers": [
+      {
+        "resourceType": "total",
+        "label": "Total",
+        "requestCount": 13,
+        "transferSize": 229355
+      },
+      {
+        "resourceType": "script",
+        "label": "Script",
+        "requestCount": 4,
+        "transferSize": 87628
+      },
+      {
+        "resourceType": "font",
+        "label": "Font",
+        "requestCount": 2,
+        "transferSize": 71922
+      },
+      {
+        "resourceType": "image",
+        "label": "Image",
+        "requestCount": 2,
+        "transferSize": 39812
+      },
+      {
+        "resourceType": "stylesheet",
+        "label": "Stylesheet",
+        "requestCount": 1,
+        "transferSize": 26863
+      },
+      {
+        "resourceType": "document",
+        "label": "Document",
+        "requestCount": 1,
+        "transferSize": 1812
+      },
+      {
+        "resourceType": "other",
+        "label": "Other",
+        "requestCount": 3,
+        "transferSize": 1318
+      },
+      {
+        "resourceType": "media",
+        "label": "Media",
+        "requestCount": 0,
+        "transferSize": 0
+      },
+      {
+        "resourceType": "third-party",
+        "label": "Third-party",
+        "requestCount": 0,
+        "transferSize": 0
+      }
+    ],
+    "warnings": [
+      {
+        "id": "first-contentful-paint",
+        "title": "First Contentful Paint",
+        "value": "1.2 s"
+      },
+      {
+        "id": "largest-contentful-paint",
+        "title": "Largest Contentful Paint",
+        "value": "1.2 s"
+      },
+      {
+        "id": "speed-index",
+        "title": "Speed Index",
+        "value": "0.8 s"
+      },
+      {
+        "id": "unused-css-rules",
+        "title": "Reduce unused CSS",
+        "value": "Est savings of 22 KiB",
+        "savings": 22105,
+        "items": [
+          {
+            "url": "http://127.0.0.1:4175/assets/index-cUMnpoxt.css",
+            "wastedBytes": 22105,
+            "wastedPercent": 83.15227840799847,
+            "totalBytes": 26584
+          }
+        ]
+      },
+      {
+        "id": "unused-javascript",
+        "title": "Reduce unused JavaScript",
+        "value": "Est savings of 36 KiB",
+        "savings": 37339,
+        "items": [
+          {
+            "url": "http://127.0.0.1:4175/assets/react-vendor-v7adXntP.js",
+            "totalBytes": 74953,
+            "wastedBytes": 37339,
+            "wastedPercent": 49.81704599986289
+          }
+        ]
+      },
+      {
+        "id": "bf-cache",
+        "title": "Page prevented back/forward cache restoration",
+        "value": "2 failure reasons",
+        "items": [
+          {
+            "reason": "Back/forward cache is disabled by flags. Visit chrome://flags/#back-forward-cache to enable it locally on this device.",
+            "failureType": "Not actionable",
+            "subItems": {
+              "type": "subitems",
+              "items": [
+                {
+                  "frameUrl": "http://127.0.0.1:4175/login"
+                }
+              ]
+            },
+            "protocolReason": "BackForwardCacheDisabled"
+          },
+          {
+            "reason": "Back/forward cache is disabled by the command line",
+            "failureType": "Not actionable",
+            "subItems": {
+              "type": "subitems",
+              "items": [
+                {
+                  "frameUrl": "http://127.0.0.1:4175/login"
+                }
+              ]
+            },
+            "protocolReason": "BackForwardCacheDisabledByCommandLine"
+          }
+        ]
+      },
+      {
+        "id": "cache-insight",
+        "title": "Use efficient cache lifetimes",
+        "value": "Est savings of 111 KiB",
+        "items": [
+          {
+            "url": "http://127.0.0.1:4175/assets/react-vendor-v7adXntP.js",
+            "cacheLifetimeMs": 0,
+            "totalBytes": 75241,
+            "wastedBytes": 75241
+          },
+          {
+            "url": "http://127.0.0.1:4175/assets/index-cUMnpoxt.css",
+            "cacheLifetimeMs": 0,
+            "totalBytes": 26863,
+            "wastedBytes": 26863
+          },
+          {
+            "url": "http://127.0.0.1:4175/assets/index-DnotwdgP.js",
+            "cacheLifetimeMs": 0,
+            "totalBytes": 7025,
+            "wastedBytes": 7025
+          },
+          {
+            "url": "http://127.0.0.1:4175/assets/icons-DfU84rmc.js",
+            "cacheLifetimeMs": 0,
+            "totalBytes": 4907,
+            "wastedBytes": 4907
+          }
+        ]
+      },
+      {
+        "id": "image-delivery-insight",
+        "title": "Improve image delivery",
+        "value": "Est savings of 38 KiB",
+        "items": [
+          {
+            "node": {
+              "type": "node",
+              "lhId": "page-3-IMG",
+              "path": "1,HTML,1,BODY,0,DIV,0,MAIN,0,DIV,0,DIV,0,IMG",
+              "selector": "main.login-page > div.login-content > div.login-brand > img.brand-logo",
+              "boundingRect": {
+                "top": 350,
+                "bottom": 401,
+                "left": 626,
+                "right": 678,
+                "width": 52,
+                "height": 51
+              },
+              "snippet": "<img width=\"159\" height=\"155\" alt=\"\" class=\"brand-logo \" src=\"/logo.webp\">",
+              "nodeLabel": "main.login-page > div.login-content > div.login-brand > img.brand-logo"
+            },
+            "url": "http://127.0.0.1:4175/logo.webp",
+            "totalBytes": 20684,
+            "wastedBytes": 20245,
+            "subItems": {
+              "type": "subitems",
+              "items": [
+                {
+                  "reason": "Increasing the image compression factor could improve this image’s download size",
+                  "wastedBytes": 16576
+                },
+                {
+                  "reason": "This image file is larger than it needs to be (159x155) for its displayed dimensions (52x51). Use responsive images to reduce the image download size.",
+                  "wastedBytes": 18472
+                }
+              ]
+            }
+          },
+          {
+            "node": {
+              "type": "node",
+              "lhId": "page-2-IMG",
+              "path": "1,HTML,1,BODY,0,DIV,0,MAIN,0,DIV,3,BUTTON,0,IMG",
+              "selector": "main.login-page > div.login-content > button.google-sign-in > img",
+              "boundingRect": {
+                "top": 558,
+                "bottom": 578,
+                "left": 631,
+                "right": 651,
+                "width": 20,
+                "height": 20
+              },
+              "snippet": "<img width=\"20\" height=\"20\" alt=\"\" aria-hidden=\"true\" src=\"/google-g.webp\">",
+              "nodeLabel": "main.login-page > div.login-content > button.google-sign-in > img"
+            },
+            "url": "http://127.0.0.1:4175/google-g.webp",
+            "totalBytes": 18518,
+            "wastedBytes": 18450,
+            "subItems": {
+              "type": "subitems",
+              "items": [
+                {
+                  "reason": "Increasing the image compression factor could improve this image’s download size",
+                  "wastedBytes": 11718
+                },
+                {
+                  "reason": "This image file is larger than it needs to be (200x204) for its displayed dimensions (20x20). Use responsive images to reduce the image download size.",
+                  "wastedBytes": 18333
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "network-dependency-tree-insight",
+        "title": "Network dependency tree",
+        "items": [
+          {
+            "type": "list-section",
+            "value": {
+              "type": "network-tree",
+              "chains": {
+                "5D9C2181326A494FAFD6E4A3AEE18080": {
+                  "url": "http://127.0.0.1:4175/login",
+                  "navStartToEndTime": 168,
+                  "transferSize": 1812,
+                  "isLongest": true,
+                  "children": {
+                    "3564.6": {
+                      "url": "http://127.0.0.1:4175/assets/index-cUMnpoxt.css",
+                      "navStartToEndTime": 640,
+                      "transferSize": 26863,
+                      "isLongest": true,
+                      "children": {
+                        "3564.15": {
+                          "url": "http://127.0.0.1:4175/assets/google-sans-latin-500-normal-E4S5eqlD.woff2",
+                          "navStartToEndTime": 1542,
+                          "transferSize": 22533,
+                          "isLongest": true,
+                          "children": {}
+                        }
+                      }
+                    },
+                    "3564.3": {
+                      "url": "http://127.0.0.1:4175/assets/index-DnotwdgP.js",
+                      "navStartToEndTime": 343,
+                      "transferSize": 7025,
+                      "children": {}
+                    },
+                    "3564.14": {
+                      "url": "http://127.0.0.1:4175/manifest.webmanifest",
+                      "navStartToEndTime": 278,
+                      "transferSize": 627,
+                      "children": {}
+                    },
+                    "3564.7": {
+                      "url": "http://127.0.0.1:4175/registerSW.js",
+                      "navStartToEndTime": 199,
+                      "transferSize": 455,
+                      "children": {}
+                    }
+                  }
+                }
+              },
+              "longestChain": {
+                "duration": 1542
+              }
+            }
+          },
+          {
+            "type": "list-section",
+            "title": "Preconnected origins",
+            "description": "[preconnect](https://developer.chrome.com/docs/lighthouse/performance/uses-rel-preconnect/) hints help the browser establish a connection earlier in the page load, saving time when the first request for that origin is made. The following are the origins that the page preconnected to.",
+            "value": {
+              "type": "text",
+              "value": "No origins were preconnected"
+            }
+          },
+          {
+            "type": "list-section",
+            "title": "Preconnect candidates",
+            "description": "Add [preconnect](https://developer.chrome.com/docs/lighthouse/performance/uses-rel-preconnect/) hints to your most important origins, but try to use no more than 4",
+            "value": {
+              "type": "text",
+              "value": "No additional origins are good candidates for preconnecting"
+            }
+          }
+        ]
+      },
+      {
+        "id": "render-blocking-insight",
+        "title": "Render-blocking requests",
+        "value": "Est savings of 260 ms",
+        "items": [
+          {
+            "url": "http://127.0.0.1:4175/assets/index-cUMnpoxt.css",
+            "totalBytes": 26863,
+            "wastedMs": 278
+          },
+          {
+            "url": "http://127.0.0.1:4175/registerSW.js",
+            "totalBytes": 455,
+            "wastedMs": 86
+          }
+        ]
+      }
+    ],
+    "network": [
+      {
+        "url": "http://127.0.0.1:4175/login",
+        "sessionTargetType": "page",
+        "protocol": "http/1.1",
+        "cache": "none",
+        "rendererStartTime": 0,
+        "networkRequestTime": 0.4859999418258667,
+        "networkEndTime": 71.53799998760223,
+        "finished": true,
+        "transferSize": 1812,
+        "resourceSize": 3430,
+        "statusCode": 200,
+        "mimeType": "text/html",
+        "resourceType": "Document",
+        "priority": "VeryHigh",
+        "experimentalFromMainFrame": true,
+        "entity": "127.0.0.1"
+      },
+      {
+        "url": "http://127.0.0.1:4175/assets/inter-latin-CYcOjjCb.woff2",
+        "sessionTargetType": "page",
+        "protocol": "http/1.1",
+        "cache": "none",
+        "rendererStartTime": 102.55099987983704,
+        "networkRequestTime": 105.22699999809265,
+        "networkEndTime": 842.9119999408722,
+        "finished": true,
+        "transferSize": 49389,
+        "resourceSize": 49084,
+        "statusCode": 200,
+        "mimeType": "font/woff2",
+        "resourceType": "Font",
+        "priority": "High",
+        "isLinkPreload": true,
+        "experimentalFromMainFrame": true,
+        "entity": "127.0.0.1"
+      },
+      {
+        "url": "http://127.0.0.1:4175/assets/index-DnotwdgP.js",
+        "sessionTargetType": "page",
+        "protocol": "http/1.1",
+        "cache": "none",
+        "rendererStartTime": 105.75999987125397,
+        "networkRequestTime": 106.52799999713898,
+        "networkEndTime": 338.6879999637604,
+        "finished": true,
+        "transferSize": 7025,
+        "resourceSize": 18198,
+        "statusCode": 200,
+        "mimeType": "text/javascript",
+        "resourceType": "Script",
+        "priority": "High",
+        "experimentalFromMainFrame": true,
+        "entity": "127.0.0.1"
+      },
+      {
+        "url": "http://127.0.0.1:4175/assets/react-vendor-v7adXntP.js",
+        "sessionTargetType": "page",
+        "protocol": "http/1.1",
+        "cache": "none",
+        "rendererStartTime": 106.26300001144409,
+        "networkRequestTime": 107.47699999809265,
+        "networkEndTime": 985.8769999742508,
+        "finished": true,
+        "transferSize": 75241,
+        "resourceSize": 233396,
+        "statusCode": 200,
+        "mimeType": "text/javascript",
+        "resourceType": "Script",
+        "priority": "High",
+        "isLinkPreload": true,
+        "experimentalFromMainFrame": true,
+        "entity": "127.0.0.1"
+      },
+      {
+        "url": "http://127.0.0.1:4175/assets/icons-DfU84rmc.js",
+        "sessionTargetType": "page",
+        "protocol": "http/1.1",
+        "cache": "none",
+        "rendererStartTime": 107.86999988555908,
+        "networkRequestTime": 109.13300001621246,
+        "networkEndTime": 306.7669999599457,
+        "finished": true,
+        "transferSize": 4907,
+        "resourceSize": 12782,
+        "statusCode": 200,
+        "mimeType": "text/javascript",
+        "resourceType": "Script",
+        "priority": "High",
+        "isLinkPreload": true,
+        "experimentalFromMainFrame": true,
+        "entity": "127.0.0.1"
+      },
+      {
+        "url": "http://127.0.0.1:4175/assets/index-cUMnpoxt.css",
+        "sessionTargetType": "page",
+        "protocol": "http/1.1",
+        "cache": "none",
+        "rendererStartTime": 108.68799996376038,
+        "networkRequestTime": 113.12899994850159,
+        "networkEndTime": 624.7839999198914,
+        "finished": true,
+        "transferSize": 26863,
+        "resourceSize": 187236,
+        "statusCode": 200,
+        "mimeType": "text/css",
+        "resourceType": "Stylesheet",
+        "priority": "VeryHigh",
+        "experimentalFromMainFrame": true,
+        "entity": "127.0.0.1"
+      },
+      {
+        "url": "http://127.0.0.1:4175/registerSW.js",
+        "sessionTargetType": "page",
+        "protocol": "http/1.1",
+        "cache": "none",
+        "rendererStartTime": 113.56700003147125,
+        "networkRequestTime": 115.34699988365173,
+        "networkEndTime": 196.07799994945526,
+        "finished": true,
+        "transferSize": 455,
+        "resourceSize": 134,
+        "statusCode": 200,
+        "mimeType": "text/javascript",
+        "resourceType": "Script",
+        "priority": "High",
+        "experimentalFromMainFrame": true,
+        "entity": "127.0.0.1"
+      },
+      {
+        "url": "http://127.0.0.1:4175/manifest.webmanifest",
+        "sessionTargetType": "page",
+        "protocol": "http/1.1",
+        "cache": "none",
+        "rendererStartTime": 172.56299996376038,
+        "networkRequestTime": 196.20699989795685,
+        "networkEndTime": 274.9670000076294,
+        "finished": true,
+        "transferSize": 627,
+        "resourceSize": 295,
+        "statusCode": 200,
+        "mimeType": "application/manifest+json",
+        "resourceType": "Manifest",
+        "priority": "Medium",
+        "experimentalFromMainFrame": true,
+        "entity": "127.0.0.1"
+      },
+      {
+        "url": "http://127.0.0.1:4175/logo.webp",
+        "sessionTargetType": "page",
+        "protocol": "http/1.1",
+        "cache": "none",
+        "rendererStartTime": 1127.7849999666214,
+        "networkRequestTime": 1128.916000008583,
+        "networkEndTime": 1460.7879999876022,
+        "finished": true,
+        "transferSize": 20989,
+        "resourceSize": 20684,
+        "statusCode": 200,
+        "mimeType": "image/webp",
+        "resourceType": "Image",
+        "priority": "High",
+        "experimentalFromMainFrame": true,
+        "entity": "127.0.0.1"
+      },
+      {
+        "url": "http://127.0.0.1:4175/google-g.webp",
+        "sessionTargetType": "page",
+        "protocol": "http/1.1",
+        "cache": "none",
+        "rendererStartTime": 1128.829999923706,
+        "networkRequestTime": 1129.6159999370575,
+        "networkEndTime": 1459.1009999513626,
+        "finished": true,
+        "transferSize": 18823,
+        "resourceSize": 18518,
+        "statusCode": 200,
+        "mimeType": "image/webp",
+        "resourceType": "Image",
+        "priority": "High",
+        "experimentalFromMainFrame": true,
+        "entity": "127.0.0.1"
+      },
+      {
+        "url": "http://127.0.0.1:4175/assets/google-sans-latin-500-normal-E4S5eqlD.woff2",
+        "sessionTargetType": "page",
+        "protocol": "http/1.1",
+        "cache": "none",
+        "rendererStartTime": 1137.2389999628067,
+        "networkRequestTime": 1183.042000055313,
+        "networkEndTime": 1537.1849999427795,
+        "finished": true,
+        "transferSize": 22533,
+        "resourceSize": 22228,
+        "statusCode": 200,
+        "mimeType": "font/woff2",
+        "resourceType": "Font",
+        "priority": "VeryHigh",
+        "experimentalFromMainFrame": true,
+        "entity": "127.0.0.1"
+      },
+      {
+        "url": "http://127.0.0.1:4175/api/auth/session",
+        "sessionTargetType": "page",
+        "protocol": "http/1.1",
+        "cache": "none",
+        "rendererStartTime": 1190.972000002861,
+        "networkRequestTime": 1192.2560000419617,
+        "networkEndTime": 1255.1859999895096,
+        "finished": true,
+        "transferSize": 425,
+        "resourceSize": 69,
+        "statusCode": 401,
+        "mimeType": "application/json",
+        "resourceType": "Fetch",
+        "priority": "High",
+        "experimentalFromMainFrame": true,
+        "entity": "127.0.0.1"
+      },
+      {
+        "url": "http://127.0.0.1:4175/logo.webp",
+        "sessionTargetType": "page",
+        "protocol": "http/1.1",
+        "cache": "none",
+        "rendererStartTime": 1219.8349999189377,
+        "networkRequestTime": 1220.62299990654,
+        "networkEndTime": 1461.0640000104904,
+        "finished": true,
+        "transferSize": 266,
+        "resourceSize": 20684,
+        "statusCode": 200,
+        "mimeType": "image/webp",
+        "resourceType": "Other",
+        "priority": "High",
+        "experimentalFromMainFrame": true,
+        "entity": "127.0.0.1"
+      }
+    ]
+  },
+  {
+    "mobile": true,
+    "sample": 1,
+    "lighthouseVersion": "13.9.1",
+    "finalUrl": "http://127.0.0.1:4175/login",
+    "score": 1,
+    "lcp": 1337.903,
+    "fcp": 1337.903,
+    "tbt": 0,
+    "cls": 0.00005254245835586663,
+    "transfers": [
+      {
+        "resourceType": "total",
+        "label": "Total",
+        "requestCount": 13,
+        "transferSize": 229355
+      },
+      {
+        "resourceType": "script",
+        "label": "Script",
+        "requestCount": 4,
+        "transferSize": 87628
+      },
+      {
+        "resourceType": "font",
+        "label": "Font",
+        "requestCount": 2,
+        "transferSize": 71922
+      },
+      {
+        "resourceType": "image",
+        "label": "Image",
+        "requestCount": 2,
+        "transferSize": 39812
+      },
+      {
+        "resourceType": "stylesheet",
+        "label": "Stylesheet",
+        "requestCount": 1,
+        "transferSize": 26863
+      },
+      {
+        "resourceType": "document",
+        "label": "Document",
+        "requestCount": 1,
+        "transferSize": 1812
+      },
+      {
+        "resourceType": "other",
+        "label": "Other",
+        "requestCount": 3,
+        "transferSize": 1318
+      },
+      {
+        "resourceType": "media",
+        "label": "Media",
+        "requestCount": 0,
+        "transferSize": 0
+      },
+      {
+        "resourceType": "third-party",
+        "label": "Third-party",
+        "requestCount": 0,
+        "transferSize": 0
+      }
+    ],
+    "warnings": [
+      {
+        "id": "first-contentful-paint",
+        "title": "First Contentful Paint",
+        "value": "1.3 s"
+      },
+      {
+        "id": "unused-css-rules",
+        "title": "Reduce unused CSS",
+        "value": "Est savings of 22 KiB",
+        "savings": 22105,
+        "items": [
+          {
+            "url": "http://127.0.0.1:4175/assets/index-cUMnpoxt.css",
+            "wastedBytes": 22105,
+            "wastedPercent": 83.15227840799847,
+            "totalBytes": 26584
+          }
+        ]
+      },
+      {
+        "id": "unused-javascript",
+        "title": "Reduce unused JavaScript",
+        "value": "Est savings of 36 KiB",
+        "savings": 37339,
+        "items": [
+          {
+            "url": "http://127.0.0.1:4175/assets/react-vendor-v7adXntP.js",
+            "totalBytes": 74953,
+            "wastedBytes": 37339,
+            "wastedPercent": 49.81704599986289
+          }
+        ]
+      },
+      {
+        "id": "bf-cache",
+        "title": "Page prevented back/forward cache restoration",
+        "value": "2 failure reasons",
+        "items": [
+          {
+            "reason": "Back/forward cache is disabled by flags. Visit chrome://flags/#back-forward-cache to enable it locally on this device.",
+            "failureType": "Not actionable",
+            "subItems": {
+              "type": "subitems",
+              "items": [
+                {
+                  "frameUrl": "http://127.0.0.1:4175/login"
+                }
+              ]
+            },
+            "protocolReason": "BackForwardCacheDisabled"
+          },
+          {
+            "reason": "Back/forward cache is disabled by the command line",
+            "failureType": "Not actionable",
+            "subItems": {
+              "type": "subitems",
+              "items": [
+                {
+                  "frameUrl": "http://127.0.0.1:4175/login"
+                }
+              ]
+            },
+            "protocolReason": "BackForwardCacheDisabledByCommandLine"
+          }
+        ]
+      },
+      {
+        "id": "cache-insight",
+        "title": "Use efficient cache lifetimes",
+        "value": "Est savings of 111 KiB",
+        "items": [
+          {
+            "url": "http://127.0.0.1:4175/assets/react-vendor-v7adXntP.js",
+            "cacheLifetimeMs": 0,
+            "totalBytes": 75241,
+            "wastedBytes": 75241
+          },
+          {
+            "url": "http://127.0.0.1:4175/assets/index-cUMnpoxt.css",
+            "cacheLifetimeMs": 0,
+            "totalBytes": 26863,
+            "wastedBytes": 26863
+          },
+          {
+            "url": "http://127.0.0.1:4175/assets/index-DnotwdgP.js",
+            "cacheLifetimeMs": 0,
+            "totalBytes": 7025,
+            "wastedBytes": 7025
+          },
+          {
+            "url": "http://127.0.0.1:4175/assets/icons-DfU84rmc.js",
+            "cacheLifetimeMs": 0,
+            "totalBytes": 4907,
+            "wastedBytes": 4907
+          }
+        ]
+      },
+      {
+        "id": "image-delivery-insight",
+        "title": "Improve image delivery",
+        "value": "Est savings of 38 KiB",
+        "items": [
+          {
+            "node": {
+              "type": "node",
+              "lhId": "page-3-IMG",
+              "path": "1,HTML,1,BODY,0,DIV,0,MAIN,0,DIV,0,DIV,0,IMG",
+              "selector": "main.login-page > div.login-content > div.login-brand > img.brand-logo",
+              "boundingRect": {
+                "top": 277,
+                "bottom": 327,
+                "left": 101,
+                "right": 153,
+                "width": 52,
+                "height": 51
+              },
+              "snippet": "<img width=\"159\" height=\"155\" alt=\"\" class=\"brand-logo \" src=\"/logo.webp\">",
+              "nodeLabel": "main.login-page > div.login-content > div.login-brand > img.brand-logo"
+            },
+            "url": "http://127.0.0.1:4175/logo.webp",
+            "totalBytes": 20684,
+            "wastedBytes": 20245,
+            "subItems": {
+              "type": "subitems",
+              "items": [
+                {
+                  "reason": "Increasing the image compression factor could improve this image’s download size",
+                  "wastedBytes": 16576
+                },
+                {
+                  "reason": "This image file is larger than it needs to be (159x155) for its displayed dimensions (52x51). Use responsive images to reduce the image download size.",
+                  "wastedBytes": 18472
+                }
+              ]
+            }
+          },
+          {
+            "node": {
+              "type": "node",
+              "lhId": "page-2-IMG",
+              "path": "1,HTML,1,BODY,0,DIV,0,MAIN,0,DIV,3,BUTTON,0,IMG",
+              "selector": "main.login-page > div.login-content > button.google-sign-in > img",
+              "boundingRect": {
+                "top": 485,
+                "bottom": 505,
+                "left": 106,
+                "right": 126,
+                "width": 20,
+                "height": 20
+              },
+              "snippet": "<img width=\"20\" height=\"20\" alt=\"\" aria-hidden=\"true\" src=\"/google-g.webp\">",
+              "nodeLabel": "main.login-page > div.login-content > button.google-sign-in > img"
+            },
+            "url": "http://127.0.0.1:4175/google-g.webp",
+            "totalBytes": 18518,
+            "wastedBytes": 18450,
+            "subItems": {
+              "type": "subitems",
+              "items": [
+                {
+                  "reason": "Increasing the image compression factor could improve this image’s download size",
+                  "wastedBytes": 11718
+                },
+                {
+                  "reason": "This image file is larger than it needs to be (200x204) for its displayed dimensions (20x20). Use responsive images to reduce the image download size.",
+                  "wastedBytes": 18333
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "network-dependency-tree-insight",
+        "title": "Network dependency tree",
+        "items": [
+          {
+            "type": "list-section",
+            "value": {
+              "type": "network-tree",
+              "chains": {
+                "970DA70601B517DD7CA4E0BF5FA0E924": {
+                  "url": "http://127.0.0.1:4175/login",
+                  "navStartToEndTime": 199,
+                  "transferSize": 1812,
+                  "isLongest": true,
+                  "children": {
+                    "28420.6": {
+                      "url": "http://127.0.0.1:4175/assets/index-cUMnpoxt.css",
+                      "navStartToEndTime": 687,
+                      "transferSize": 26863,
+                      "isLongest": true,
+                      "children": {
+                        "28420.15": {
+                          "url": "http://127.0.0.1:4175/assets/google-sans-latin-500-normal-E4S5eqlD.woff2",
+                          "navStartToEndTime": 1649,
+                          "transferSize": 22533,
+                          "isLongest": true,
+                          "children": {}
+                        }
+                      }
+                    },
+                    "28420.3": {
+                      "url": "http://127.0.0.1:4175/assets/index-DnotwdgP.js",
+                      "navStartToEndTime": 392,
+                      "transferSize": 7025,
+                      "children": {}
+                    },
+                    "28420.14": {
+                      "url": "http://127.0.0.1:4175/manifest.webmanifest",
+                      "navStartToEndTime": 330,
+                      "transferSize": 627,
+                      "children": {}
+                    },
+                    "28420.7": {
+                      "url": "http://127.0.0.1:4175/registerSW.js",
+                      "navStartToEndTime": 249,
+                      "transferSize": 455,
+                      "children": {}
+                    }
+                  }
+                }
+              },
+              "longestChain": {
+                "duration": 1649
+              }
+            }
+          },
+          {
+            "type": "list-section",
+            "title": "Preconnected origins",
+            "description": "[preconnect](https://developer.chrome.com/docs/lighthouse/performance/uses-rel-preconnect/) hints help the browser establish a connection earlier in the page load, saving time when the first request for that origin is made. The following are the origins that the page preconnected to.",
+            "value": {
+              "type": "text",
+              "value": "No origins were preconnected"
+            }
+          },
+          {
+            "type": "list-section",
+            "title": "Preconnect candidates",
+            "description": "Add [preconnect](https://developer.chrome.com/docs/lighthouse/performance/uses-rel-preconnect/) hints to your most important origins, but try to use no more than 4",
+            "value": {
+              "type": "text",
+              "value": "No additional origins are good candidates for preconnecting"
+            }
+          }
+        ]
+      },
+      {
+        "id": "render-blocking-insight",
+        "title": "Render-blocking requests",
+        "value": "Est savings of 280 ms",
+        "items": [
+          {
+            "url": "http://127.0.0.1:4175/assets/index-cUMnpoxt.css",
+            "totalBytes": 26863,
+            "wastedMs": 281
+          },
+          {
+            "url": "http://127.0.0.1:4175/registerSW.js",
+            "totalBytes": 455,
+            "wastedMs": 89
+          }
+        ]
+      }
+    ],
+    "network": [
+      {
+        "url": "http://127.0.0.1:4175/login",
+        "sessionTargetType": "page",
+        "protocol": "http/1.1",
+        "cache": "none",
+        "rendererStartTime": 0,
+        "networkRequestTime": 0.5349999666213989,
+        "networkEndTime": 71.52799999713898,
+        "finished": true,
+        "transferSize": 1812,
+        "resourceSize": 3430,
+        "statusCode": 200,
+        "mimeType": "text/html",
+        "resourceType": "Document",
+        "priority": "VeryHigh",
+        "experimentalFromMainFrame": true,
+        "entity": "127.0.0.1"
+      },
+      {
+        "url": "http://127.0.0.1:4175/assets/inter-latin-CYcOjjCb.woff2",
+        "sessionTargetType": "page",
+        "protocol": "http/1.1",
+        "cache": "none",
+        "rendererStartTime": 153.87799990177155,
+        "networkRequestTime": 157.01600003242493,
+        "networkEndTime": 896.5670000314713,
+        "finished": true,
+        "transferSize": 49389,
+        "resourceSize": 49084,
+        "statusCode": 200,
+        "mimeType": "font/woff2",
+        "resourceType": "Font",
+        "priority": "High",
+        "isLinkPreload": true,
+        "experimentalFromMainFrame": true,
+        "entity": "127.0.0.1"
+      },
+      {
+        "url": "http://127.0.0.1:4175/assets/index-DnotwdgP.js",
+        "sessionTargetType": "page",
+        "protocol": "http/1.1",
+        "cache": "none",
+        "rendererStartTime": 157.47099995613098,
+        "networkRequestTime": 158.24100005626678,
+        "networkEndTime": 387.19400000572205,
+        "finished": true,
+        "transferSize": 7025,
+        "resourceSize": 18198,
+        "statusCode": 200,
+        "mimeType": "text/javascript",
+        "resourceType": "Script",
+        "priority": "High",
+        "experimentalFromMainFrame": true,
+        "entity": "127.0.0.1"
+      },
+      {
+        "url": "http://127.0.0.1:4175/assets/react-vendor-v7adXntP.js",
+        "sessionTargetType": "page",
+        "protocol": "http/1.1",
+        "cache": "none",
+        "rendererStartTime": 158.0920000076294,
+        "networkRequestTime": 158.6489999294281,
+        "networkEndTime": 1070.3569999933243,
+        "finished": true,
+        "transferSize": 75241,
+        "resourceSize": 233396,
+        "statusCode": 200,
+        "mimeType": "text/javascript",
+        "resourceType": "Script",
+        "priority": "High",
+        "isLinkPreload": true,
+        "experimentalFromMainFrame": true,
+        "entity": "127.0.0.1"
+      },
+      {
+        "url": "http://127.0.0.1:4175/assets/icons-DfU84rmc.js",
+        "sessionTargetType": "page",
+        "protocol": "http/1.1",
+        "cache": "none",
+        "rendererStartTime": 158.69599997997284,
+        "networkRequestTime": 159.85199999809265,
+        "networkEndTime": 368.8030000925064,
+        "finished": true,
+        "transferSize": 4907,
+        "resourceSize": 12782,
+        "statusCode": 200,
+        "mimeType": "text/javascript",
+        "resourceType": "Script",
+        "priority": "High",
+        "isLinkPreload": true,
+        "experimentalFromMainFrame": true,
+        "entity": "127.0.0.1"
+      },
+      {
+        "url": "http://127.0.0.1:4175/assets/index-cUMnpoxt.css",
+        "sessionTargetType": "page",
+        "protocol": "http/1.1",
+        "cache": "none",
+        "rendererStartTime": 159.91299998760223,
+        "networkRequestTime": 160.72200000286102,
+        "networkEndTime": 674.0469999313354,
+        "finished": true,
+        "transferSize": 26863,
+        "resourceSize": 187236,
+        "statusCode": 200,
+        "mimeType": "text/css",
+        "resourceType": "Stylesheet",
+        "priority": "VeryHigh",
+        "experimentalFromMainFrame": true,
+        "entity": "127.0.0.1"
+      },
+      {
+        "url": "http://127.0.0.1:4175/registerSW.js",
+        "sessionTargetType": "page",
+        "protocol": "http/1.1",
+        "cache": "none",
+        "rendererStartTime": 160.92000007629395,
+        "networkRequestTime": 161.91799998283386,
+        "networkEndTime": 244.66499996185303,
+        "finished": true,
+        "transferSize": 455,
+        "resourceSize": 134,
+        "statusCode": 200,
+        "mimeType": "text/javascript",
+        "resourceType": "Script",
+        "priority": "High",
+        "experimentalFromMainFrame": true,
+        "entity": "127.0.0.1"
+      },
+      {
+        "url": "http://127.0.0.1:4175/manifest.webmanifest",
+        "sessionTargetType": "page",
+        "protocol": "http/1.1",
+        "cache": "none",
+        "rendererStartTime": 201.9929999113083,
+        "networkRequestTime": 244.79100000858307,
+        "networkEndTime": 324.60400009155273,
+        "finished": true,
+        "transferSize": 627,
+        "resourceSize": 295,
+        "statusCode": 200,
+        "mimeType": "application/manifest+json",
+        "resourceType": "Manifest",
+        "priority": "Medium",
+        "experimentalFromMainFrame": true,
+        "entity": "127.0.0.1"
+      },
+      {
+        "url": "http://127.0.0.1:4175/logo.webp",
+        "sessionTargetType": "page",
+        "protocol": "http/1.1",
+        "cache": "none",
+        "rendererStartTime": 1228.1930000782013,
+        "networkRequestTime": 1230.5750000476837,
+        "networkEndTime": 1528.9689999818802,
+        "finished": true,
+        "transferSize": 20989,
+        "resourceSize": 20684,
+        "statusCode": 200,
+        "mimeType": "image/webp",
+        "resourceType": "Image",
+        "priority": "High",
+        "experimentalFromMainFrame": true,
+        "entity": "127.0.0.1"
+      },
+      {
+        "url": "http://127.0.0.1:4175/google-g.webp",
+        "sessionTargetType": "page",
+        "protocol": "http/1.1",
+        "cache": "none",
+        "rendererStartTime": 1230.7259999513626,
+        "networkRequestTime": 1232.8410000801086,
+        "networkEndTime": 1528.470999956131,
+        "finished": true,
+        "transferSize": 18823,
+        "resourceSize": 18518,
+        "statusCode": 200,
+        "mimeType": "image/webp",
+        "resourceType": "Image",
+        "priority": "High",
+        "experimentalFromMainFrame": true,
+        "entity": "127.0.0.1"
+      },
+      {
+        "url": "http://127.0.0.1:4175/assets/google-sans-latin-500-normal-E4S5eqlD.woff2",
+        "sessionTargetType": "page",
+        "protocol": "http/1.1",
+        "cache": "none",
+        "rendererStartTime": 1256.176999926567,
+        "networkRequestTime": 1327.4499999284744,
+        "networkEndTime": 1639.3489999771118,
+        "finished": true,
+        "transferSize": 22533,
+        "resourceSize": 22228,
+        "statusCode": 200,
+        "mimeType": "font/woff2",
+        "resourceType": "Font",
+        "priority": "VeryHigh",
+        "experimentalFromMainFrame": true,
+        "entity": "127.0.0.1"
+      },
+      {
+        "url": "http://127.0.0.1:4175/api/auth/session",
+        "sessionTargetType": "page",
+        "protocol": "http/1.1",
+        "cache": "none",
+        "rendererStartTime": 1343.4359999895096,
+        "networkRequestTime": 1344.8980000019073,
+        "networkEndTime": 1401.9700000286102,
+        "finished": true,
+        "transferSize": 425,
+        "resourceSize": 69,
+        "statusCode": 401,
+        "mimeType": "application/json",
+        "resourceType": "Fetch",
+        "priority": "High",
+        "experimentalFromMainFrame": true,
+        "entity": "127.0.0.1"
+      },
+      {
+        "url": "http://127.0.0.1:4175/logo.webp",
+        "sessionTargetType": "page",
+        "protocol": "http/1.1",
+        "cache": "none",
+        "rendererStartTime": 1352.3379999399185,
+        "networkRequestTime": 1352.9189999103546,
+        "networkEndTime": 1529.113000035286,
+        "finished": true,
+        "transferSize": 266,
+        "resourceSize": 20684,
+        "statusCode": 200,
+        "mimeType": "image/webp",
+        "resourceType": "Other",
+        "priority": "High",
+        "experimentalFromMainFrame": true,
+        "entity": "127.0.0.1"
+      }
+    ]
+  }
+]

@@ -2,7 +2,8 @@
 // excelExport.js — callers pass already-computed figures (Reports.jsx owns
 // all the filtering/derivation) so this file only ever decides how a report
 // is laid out, never recomputes business numbers itself.
-import { exportWorkbook } from "./excelExport";
+import { exportWorkbook } from "./excelExport.js";
+import { gstSummaryRows } from './reportInsights.js';
 
 // The Reports page's single "Export Monthly Workbook" action — every sheet
 // the business actually uses, in one file, instead of a separate download
@@ -11,9 +12,15 @@ import { exportWorkbook } from "./excelExport";
 // summary, a P&L summary, and per-party/cash ledgers.
 export async function exportMonthlyWorkbook(
   filename,
+  data
+) {
+  await exportWorkbook(filename, monthlyWorkbookSheets(data));
+}
+
+export function monthlyWorkbookSheets(
   { periodLabel, revenue, expenseTotal, profit, financialSummary, categoryProfit, bookings, expenses, gst, customers, vendors, cashRows }
 ) {
-  await exportWorkbook(filename, [
+  return [
     {
       sheetName: "P&L Summary",
       title: `Velocity Tours — P&L Summary (${periodLabel})`,
@@ -24,13 +31,10 @@ export async function exportMonthlyWorkbook(
       rows: [
         { metric: "Revenue (GST inclusive)", value: revenue },
         { metric: "Vendor whole amounts (GST + TDS included)", value: expenseTotal },
-        { metric: "Revenue excluding output GST", value: financialSummary.netRevenue },
-        { metric: "Expenses excluding input GST and TDS", value: financialSummary.accountingExpenses },
-        { metric: "Profit excluding GST and TDS", value: profit },
+        { metric: "Whole amount margin", value: profit },
         { metric: "TDS separately recorded", value: financialSummary.tds },
         { metric: "Output GST", value: gst.output },
         { metric: "Input GST", value: gst.input },
-        { metric: "Net GST Payable", value: gst.payable },
       ],
     },
     {
@@ -40,7 +44,7 @@ export async function exportMonthlyWorkbook(
         { key: "category", header: "Category" },
         { key: "revenue", header: "Revenue", align: "right", currency: true },
         { key: "expense", header: "Expense", align: "right", currency: true },
-        { key: "profit", header: "Profit", align: "right", currency: true },
+        { key: "profit", header: "Whole amount margin", align: "right", currency: true },
       ],
       rows: categoryProfit,
       totalsColumns: ["revenue", "expense", "profit"],
@@ -96,16 +100,7 @@ export async function exportMonthlyWorkbook(
         { key: "metric", header: "Metric" },
         { key: "value", header: "Amount", align: "right", currency: true },
       ],
-      rows: [
-        { metric: "Output GST", value: gst.output },
-        { metric: "Output CGST", value: gst.outputCgst },
-        { metric: "Output SGST", value: gst.outputSgst },
-        { metric: "Input GST", value: gst.input },
-        { metric: "Input CGST", value: gst.inputCgst },
-        { metric: "Input SGST", value: gst.inputSgst },
-        { metric: "Input IGST", value: gst.inputIgst },
-        { metric: "Net GST Payable", value: gst.payable },
-      ],
+      rows: gstSummaryRows(gst),
     },
     {
       sheetName: "Customer Ledger",
@@ -146,5 +141,5 @@ export async function exportMonthlyWorkbook(
       rows: cashRows,
       totalsColumns: ["amount"],
     },
-  ]);
+  ];
 }

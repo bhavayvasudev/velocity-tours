@@ -4,6 +4,7 @@ import { expenseToForm, expenseTotals } from '../lib/expenseAmounts';
 import VendorAutocomplete from './VendorAutocomplete';
 import ExpenseAmountFields from './ExpenseAmountFields';
 import { useFinancialRefresh } from '../lib/useFinancialRefresh';
+import { readCachedJson } from '../lib/queryCache';
 import { useNotice } from "./ui/NoticeProvider";
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -87,9 +88,9 @@ export default function Expenses() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [expenses, setExpenses] = useState([]);
-  const [bookings, setBookings] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [expenses, setExpenses] = useState(() => readCachedJson('/api/expenses') || []);
+  const [bookings, setBookings] = useState(() => readCachedJson('/api/bookings') || []);
+  const [loading, setLoading] = useState(() => !readCachedJson('/api/expenses') || !readCachedJson('/api/bookings'));
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [showForm, setShowForm] = useState(false);
@@ -105,11 +106,11 @@ export default function Expenses() {
   const fetchAll = async () => {
     try {
       const [expensesRes, bookingsRes] = await Promise.all([
-        apiFetch(`${API_URL}/expenses`, { headers: authHeaders() }),
-        apiFetch(`${API_URL}/bookings`, { headers: authHeaders() }),
+        apiFetch(`${API_URL}/expenses`, { headers: authHeaders(), revalidate: true }),
+        apiFetch(`${API_URL}/bookings`, { headers: authHeaders(), revalidate: true }),
       ]);
-      if (expensesRes.ok) setExpenses(await expensesRes.json());
-      if (bookingsRes.ok) setBookings(await bookingsRes.json());
+      if (expensesRes.ok) setExpenses(readCachedJson(`${API_URL}/expenses`) ?? await expensesRes.json());
+      if (bookingsRes.ok) setBookings(readCachedJson(`${API_URL}/bookings`) ?? await bookingsRes.json());
     } catch (err) {
       console.error("Error loading expenses:", err);
     } finally {

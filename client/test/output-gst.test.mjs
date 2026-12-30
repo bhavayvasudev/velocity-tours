@@ -19,14 +19,14 @@ test('₹50,000 booking less ₹49,500 vendor whole amount restores 18%-inclusiv
   const summary = financialSummary([booking], [expense]);
   assert.equal(summary.outputGst, 76.27);
   assert.equal(summary.wholeAmountMargin, 500);
-  assert.equal(summary.accountingProfit, 423.73);
+  assert.equal('accountingProfit' in summary, false);
   const gst = gstCenterData([booking], [expense]);
   assert.equal(gst.outputCgst, 38.14);
   assert.equal(gst.outputSgst, 38.13);
   assert.equal(gst.output, summary.outputGst);
-  assert.equal(gst.payable, 76.27);
-  assert.equal(buildTrendData([booking], [expense])[0].accountingProfit, 423.73);
-  assert.equal(categoryProfitBreakdown([booking], [expense])[0].profit, 423.73);
+  assert.equal(gst.outputIgst, 0);
+  assert.equal(buildTrendData([booking], [expense])[0].profit, 500);
+  assert.equal(categoryProfitBreakdown([booking], [expense])[0].profit, 500);
 });
 
 test('recorded Input GST, TDS, vendor whole amount and paid amount stay unchanged', () => {
@@ -39,12 +39,11 @@ test('recorded Input GST, TDS, vendor whole amount and paid amount stay unchange
   assert.equal(summary.inputGst, 500);
   assert.equal(summary.tds, 1000);
   assert.equal(summary.wholeAmount, 49500);
-  assert.equal(summary.accountingExpenses, 48000);
-  assert.equal(summary.accountingProfit, 1923.73);
-  assert.equal(gst.netGst, -423.73);
+  assert.equal(summary.wholeAmountMargin, 500);
+  for (const field of ['netGst', 'payable', 'credit']) assert.equal(field in gst, false);
   assert.equal(gst.inputCgst, 250);
   assert.equal(gst.inputSgst, 250);
-  assert.equal(gst.credit, 423.73);
+  assert.equal(gst.input, 500);
   assert.deepEqual(bill, snapshot);
 });
 
@@ -60,8 +59,8 @@ test('period and vendor filters cannot inflate margin GST by excluding linked co
   assert.equal(gst.input, 0, 'Input GST still uses only the supplied input-period bills');
   assert.equal(gstCenterData([booking], [bills[0]], bills).input, 200);
   assert.equal(financialSummary([booking], [bills[0]], bills).outputGst, 76.27);
-  assert.equal(categoryProfitBreakdown([booking], [bills[0]], bills)[0].revenue, 49923.73);
-  assert.equal(buildTrendData([booking], [bills[0]], { marginExpenses: bills })[0].accountingRevenue, 49923.73);
+  assert.equal(categoryProfitBreakdown([booking], [bills[0]])[0].revenue, 50000);
+  assert.equal(buildTrendData([booking], [bills[0]])[0].profit, 30000);
 });
 
 test('GST rounds once per booking across multiple bills and preserves zero and loss margins', () => {

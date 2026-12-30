@@ -1,7 +1,8 @@
 import { formatMoney, sumMoney } from '../lib/money';
 import { financialSummary } from '../lib/financialSummary';
 import { useFinancialRefresh } from '../lib/useFinancialRefresh';
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { readCachedJson } from '../lib/queryCache';
+import { useCallback, useEffect, useMemo, useState, lazy, Suspense } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   LayoutGrid,
@@ -15,7 +16,6 @@ import {
   Users,
   Trophy,
 } from "lucide-react";
-import { AreaChart, Area, BarChart, Bar, Cell, XAxis, YAxis, Tooltip, CartesianGrid } from "recharts";
 import { API_URL as BASE_API_URL, authHeaders, apiFetch } from "../lib/api";
 import {
   buildTrendData,
@@ -39,7 +39,6 @@ import {
 import { exportMonthlyWorkbook } from "../lib/reportExports";
 import PageHeader from "./ui/PageHeader";
 import Button from "./ui/Button";
-import ChartCard from "./ui/ChartCard";
 import DataTable from "./ui/DataTable";
 import BookingsLoader from "./BookingsLoader";
 import EmptyState from "./ui/EmptyState";
@@ -55,9 +54,17 @@ import ReportFilterBar from "./reports/ReportFilterBar";
 
 const API_URL = `${BASE_API_URL}/api`;
 
-// Validated categorical palette (fixed hue order — see the dataviz skill's
-// reference palette). Slots are assigned in order, never cycled per-value.
-const CATEGORY_COLORS = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#4a3aa7", "#008300", "#e34948"];
+import { loadReportCharts, loadedReportChart } from '../lib/reportChartModules';
+function chartSection(name) {
+  const Pending = lazy(() => loadReportCharts().then((module) => ({ default: module[name] })));
+  return function ChartSection(props) {
+    const Component = loadedReportChart(name) || Pending;
+    return <Component {...props} />;
+  };
+}
+const RevenueCharts = chartSection('RevenueCharts');
+const ExpenseCharts = chartSection('ExpenseCharts');
+const PaymentMethodChart = chartSection('PaymentMethodChart');
 
 const TABS = [
   { key: "overview", label: "Overview", icon: LayoutGrid },
@@ -75,14 +82,15 @@ export default function Reports() {
   const { sessionError } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const activeTab = searchParams.get("tab") || "overview";
+  const prefetchCharts = (tab) => { if (['revenue', 'expenses', 'payments'].includes(tab)) void loadReportCharts().catch(() => {}); };
   const setActiveTab = (tab) => setSearchParams(tab === "overview" ? {} : { tab });
 
-  const [allBookings, setAllBookings] = useState([]);
-  const [allExpenses, setAllExpenses] = useState([]);
-  const [customers, setCustomers] = useState([]);
-  const [vendors, setVendors] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [secondaryLoading, setSecondaryLoading] = useState(true);
+  const [allBookings, setAllBookings] = useState(() => readCachedJson('/api/bookings') || []);
+  const [allExpenses, setAllExpenses] = useState(() => readCachedJson('/api/expenses') || []);
+  const [customers, setCustomers] = useState(() => readCachedJson('/api/customers') || []);
+  const [vendors, setVendors] = useState(() => readCachedJson('/api/vendors') || []);
+  const [loading, setLoading] = useState(() => !readCachedJson('/api/bookings') || !readCachedJson('/api/expenses'));
+  const [secondaryLoading, setSecondaryLoading] = useState(() => !readCachedJson('/api/customers') || !readCachedJson('/api/vendors'));
   const [isExportingWorkbook, setIsExportingWorkbook] = useState(false);
 
   const now = useMemo(() => new Date(), []);
@@ -102,11 +110,11 @@ export default function Reports() {
     const load = async () => {
       try {
         const [bookingsRes, expensesRes] = await Promise.all([
-          apiFetch(`${API_URL}/bookings`, { headers: authHeaders() }),
-          apiFetch(`${API_URL}/expenses`, { headers: authHeaders() }),
+          apiFetch(`${API_URL}/bookings`, { headers: authHeaders(), revalidate: true }),
+          apiFetch(`${API_URL}/expenses`, { headers: authHeaders(), revalidate: true }),
         ]);
-        if (bookingsRes.ok) setAllBookings(await bookingsRes.json());
-        if (expensesRes.ok) setAllExpenses(await expensesRes.json());
+        if (bookingsRes.ok) setAllBookings(readCachedJson(`${API_URL}/bookings`) ?? await bookingsRes.json());
+        if (expensesRes.ok) setAllExpenses(readCachedJson(`${API_URL}/expenses`) ?? await expensesRes.json());
       } catch (err) {
         console.error("Error loading report data:", err);
       } finally {
@@ -120,11 +128,11 @@ export default function Reports() {
     const load = async () => {
       try {
         const [customersRes, vendorsRes] = await Promise.all([
-          apiFetch(`${API_URL}/customers`, { headers: authHeaders() }),
-          apiFetch(`${API_URL}/vendors`, { headers: authHeaders() }),
+          apiFetch(`${API_URL}/customers`, { headers: authHeaders(), revalidate: true }),
+          apiFetch(`${API_URL}/vendors`, { headers: authHeaders(), revalidate: true }),
         ]);
-        if (customersRes.ok) setCustomers(await customersRes.json());
-        if (vendorsRes.ok) setVendors(await vendorsRes.json());
+        if (customersRes.ok) setCustomers(readCachedJson(`${API_URL}/customers`) ?? await customersRes.json());
+        if (vendorsRes.ok) setVendors(readCachedJson(`${API_URL}/vendors`) ?? await vendorsRes.json());
       } catch (err) {
         console.error("Error loading customer/vendor totals:", err);
       } finally {
@@ -205,7 +213,7 @@ export default function Reports() {
   // but re-anchored to whichever month the Monthly Timeline has selected so
   // "clicking a month instantly updates every report" holds for the KPI
   // cards too. ---
-  const trendData = useMemo(() => buildTrendData(nonTimeBookings, nonTimeExpenses, { monthsBack: 12, marginExpenses: allExpenses }), [nonTimeBookings, nonTimeExpenses, allExpenses]);
+  const trendData = useMemo(() => buildTrendData(nonTimeBookings, nonTimeExpenses, { monthsBack: 12 }), [nonTimeBookings, nonTimeExpenses]);
   const comparison = useMemo(() => {
     const anchor = filters.periodType === "monthly" ? new Date(filters.year, filters.month, 1) : now;
     return monthlyComparison(trendData, anchor);
@@ -220,7 +228,7 @@ export default function Reports() {
   const topVendors = useMemo(() => topByVendor(filteredExpenses, 8), [filteredExpenses]);
   const categoryData = useMemo(() => categoryBreakdown(filteredBookings), [filteredBookings]);
   const paymentMethodData = useMemo(() => paymentMethodBreakdown(filteredBookings), [filteredBookings]);
-  const categoryProfit = useMemo(() => categoryProfitBreakdown(filteredBookings, filteredExpenses, allExpenses), [filteredBookings, filteredExpenses, allExpenses]);
+  const categoryProfit = useMemo(() => categoryProfitBreakdown(filteredBookings, filteredExpenses), [filteredBookings, filteredExpenses]);
   const categoryExpense = useMemo(() => categoryExpenseBreakdown(filteredBookings, filteredExpenses), [filteredBookings, filteredExpenses]);
   const collectionsTrend = useMemo(() => monthlyCollectionsTrend(nonTimeBookings, { monthsBack: 12 }), [nonTimeBookings]);
   const collectionRate = useMemo(() => collectionRateDelta(nonTimeBookings), [nonTimeBookings]);
@@ -283,7 +291,7 @@ export default function Reports() {
   const periodSummary = useMemo(() => financialSummary(filteredBookings, filteredExpenses, allExpenses), [filteredBookings, filteredExpenses, allExpenses]);
   const periodRevenue = periodSummary.revenue;
   const periodExpenses = periodSummary.wholeAmount;
-  const periodProfit = periodSummary.accountingProfit;
+  const periodProfit = periodSummary.wholeAmountMargin;
 
   const slug = periodLabel.replace(/[^a-z0-9]+/gi, "_");
 
@@ -341,7 +349,8 @@ export default function Reports() {
           {TABS.map((t) => (
             <button
               key={t.key}
-              onClick={() => setActiveTab(t.key)}
+              onPointerEnter={() => prefetchCharts(t.key)} onFocus={() => prefetchCharts(t.key)}
+              onClick={() => { prefetchCharts(t.key); setActiveTab(t.key); }}
               aria-pressed={activeTab === t.key}
             >
               <t.icon size={15} /> {t.label}
@@ -359,7 +368,7 @@ export default function Reports() {
           <div className="financial-summary">
             <KpiCard label="Monthly revenue" value={formatMoney(comparison.thisMonth.revenue)} deltaPct={comparison.revenueDeltaPct} sparkline={trendData.map((t) => t.revenue)} icon={TrendingUp} tone="blue" />
             <KpiCard label="Monthly expenses" value={formatMoney(comparison.thisMonth.expenses)} deltaPct={comparison.expensesDeltaPct} sparkline={trendData.map((t) => t.expenses)} icon={Receipt} tone="amber" />
-            <KpiCard label="Monthly profit" value={formatMoney(comparison.thisMonth.accountingProfit)} deltaPct={comparison.accountingProfitDeltaPct} sparkline={trendData.map((t) => t.accountingProfit)} icon={Wallet} tone={comparison.thisMonth.accountingProfit >= 0 ? "emerald" : "red"} />
+            <KpiCard label="Monthly whole amount margin" value={formatMoney(comparison.thisMonth.profit)} deltaPct={comparison.profitDeltaPct} sparkline={trendData.map((t) => t.profit)} icon={Wallet} tone={comparison.thisMonth.profit >= 0 ? "emerald" : "red"} />
             <KpiCard
               label="Outstanding Amount"
               value={formatMoney(outstandingNow)}
@@ -417,47 +426,7 @@ export default function Reports() {
 
       {!sessionError && activeTab === "revenue" && (
         <div className="space-y-8">
-          <ChartCard title="Revenue Over Time" subtitle="Last 12 months with activity" height={280} empty={trendData.length === 0} emptyIcon={TrendingUp} emptyDescription="Add a booking to see revenue trend.">
-            <AreaChart data={trendData}>
-              <defs>
-                <linearGradient id="revTrendGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="var(--chart-revenue-fill)" stopOpacity={0.35} />
-                  <stop offset="100%" stopColor="var(--chart-revenue-fill)" stopOpacity={0} />
-                </linearGradient>
-              </defs>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--color-border-subtle)" />
-              <XAxis dataKey="label" tickLine={false} axisLine={false} fontSize={12} />
-              <YAxis tickLine={false} axisLine={false} fontSize={12} tickFormatter={(v) => `₹${v / 1000}k`} />
-              <Tooltip formatter={(v) => formatMoney(v)} />
-              <Area type="monotone" dataKey="revenue" name="Revenue" stroke="#3b82f6" fill="url(#revTrendGrad)" strokeWidth={2} />
-            </AreaChart>
-          </ChartCard>
-
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <ChartCard title="Booking Categories" subtitle="Revenue by trip type" height={Math.max(220, categoryData.length * 46)} empty={categoryData.length === 0} emptyIcon={Percent} emptyDescription="Add a booking to see the category split.">
-              <BarChart data={categoryData} layout="vertical" margin={{ left: 8 }}>
-                <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="var(--color-border-subtle)" />
-                <XAxis type="number" tickLine={false} axisLine={false} fontSize={12} tickFormatter={(v) => `₹${v / 1000}k`} />
-                <YAxis type="category" dataKey="category" tickLine={false} axisLine={false} fontSize={12} width={80} />
-                <Tooltip formatter={(v) => formatMoney(v)} />
-                <Bar dataKey="revenue" radius={[0, 6, 6, 0]}>
-                  {categoryData.map((entry, i) => (
-                    <Cell key={entry.category} fill={CATEGORY_COLORS[i % CATEGORY_COLORS.length]} />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ChartCard>
-
-            <ChartCard title="Monthly Collections" subtitle="Client payments actually received" height={280} empty={collectionsTrend.every((c) => c.collected === 0)} emptyIcon={Wallet} emptyDescription="Record a client payment to see collections here.">
-              <BarChart data={collectionsTrend}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--color-border-subtle)" />
-                <XAxis dataKey="label" tickLine={false} axisLine={false} fontSize={12} />
-                <YAxis tickLine={false} axisLine={false} fontSize={12} tickFormatter={(v) => `₹${v / 1000}k`} />
-                <Tooltip formatter={(v) => formatMoney(v)} />
-                <Bar dataKey="collected" name="Collected" fill="#1baf7a" radius={[6, 6, 0, 0]} />
-              </BarChart>
-            </ChartCard>
-          </div>
+          <Suspense fallback={<BookingsLoader showTitle={false} message="Loading charts..." />}><RevenueCharts trendData={trendData} categoryData={categoryData} collectionsTrend={collectionsTrend} /></Suspense>
 
           <div>
             <h3 className="mb-3 flex items-center gap-1.5 text-sm font-bold text-slate-800 dark:text-white">
@@ -479,43 +448,7 @@ export default function Reports() {
 
       {!sessionError && activeTab === "expenses" && (
         <div className="space-y-8">
-          <ChartCard title="Expenses Over Time" subtitle="Last 12 months with activity" height={280} empty={trendData.length === 0} emptyIcon={Receipt} emptyDescription="Add a vendor bill to see expense trend.">
-            <AreaChart data={trendData}>
-              <defs>
-                <linearGradient id="expTrendGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#f97316" stopOpacity={0.3} />
-                  <stop offset="100%" stopColor="#f97316" stopOpacity={0} />
-                </linearGradient>
-              </defs>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--color-border-subtle)" />
-              <XAxis dataKey="label" tickLine={false} axisLine={false} fontSize={12} />
-              <YAxis tickLine={false} axisLine={false} fontSize={12} tickFormatter={(v) => `₹${v / 1000}k`} />
-              <Tooltip formatter={(v) => formatMoney(v)} />
-              <Area type="monotone" dataKey="expenses" name="Expenses" stroke="#f97316" fill="url(#expTrendGrad)" strokeWidth={2} />
-            </AreaChart>
-          </ChartCard>
-
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <ChartCard title="Vendor Payments" subtitle="Spend by vendor" height={Math.max(220, topVendors.length * 40)} empty={topVendors.length === 0} emptyIcon={Building2} emptyDescription="Add a vendor bill to see spend by vendor.">
-              <BarChart data={topVendors} layout="vertical" margin={{ left: 8 }}>
-                <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="var(--color-border-subtle)" />
-                <XAxis type="number" tickLine={false} axisLine={false} fontSize={12} tickFormatter={(v) => `₹${v / 1000}k`} />
-                <YAxis type="category" dataKey="name" tickLine={false} axisLine={false} fontSize={12} width={90} />
-                <Tooltip formatter={(v) => formatMoney(v)} />
-                <Bar dataKey="spend" fill={CATEGORY_COLORS[1]} radius={[0, 6, 6, 0]} />
-              </BarChart>
-            </ChartCard>
-
-            <ChartCard title="Expense by Category" subtitle="Where vendor cost goes" height={Math.max(220, categoryExpense.length * 46)} empty={categoryExpense.length === 0} emptyIcon={Percent} emptyDescription="Add a vendor bill to see the category split.">
-              <BarChart data={categoryExpense} layout="vertical" margin={{ left: 8 }}>
-                <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="var(--color-border-subtle)" />
-                <XAxis type="number" tickLine={false} axisLine={false} fontSize={12} tickFormatter={(v) => `₹${v / 1000}k`} />
-                <YAxis type="category" dataKey="category" tickLine={false} axisLine={false} fontSize={12} width={80} />
-                <Tooltip formatter={(v) => formatMoney(v)} />
-                <Bar dataKey="total" fill={CATEGORY_COLORS[3]} radius={[0, 6, 6, 0]} />
-              </BarChart>
-            </ChartCard>
-          </div>
+          <Suspense fallback={<BookingsLoader showTitle={false} message="Loading charts..." />}><ExpenseCharts trendData={trendData} topVendors={topVendors} categoryExpense={categoryExpense} /></Suspense>
 
           <div>
             <h3 className="mb-3 flex items-center gap-1.5 text-sm font-bold text-slate-800 dark:text-white">
@@ -541,15 +474,7 @@ export default function Reports() {
 
       {!sessionError && activeTab === "payments" && (
         <div className="space-y-8">
-          <ChartCard title="Payment Methods" subtitle="Revenue by how it was received" height={Math.max(220, paymentMethodData.length * 46)} empty={paymentMethodData.length === 0} emptyIcon={Wallet} emptyDescription="Add a booking's payment mode to see the split.">
-            <BarChart data={paymentMethodData} layout="vertical" margin={{ left: 8 }}>
-              <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="var(--color-border-subtle)" />
-              <XAxis type="number" tickLine={false} axisLine={false} fontSize={12} tickFormatter={(v) => `₹${v / 1000}k`} />
-              <YAxis type="category" dataKey="method" tickLine={false} axisLine={false} fontSize={12} width={90} />
-              <Tooltip formatter={(v) => formatMoney(v)} />
-              <Bar dataKey="revenue" fill={CATEGORY_COLORS[2]} radius={[0, 6, 6, 0]} />
-            </BarChart>
-          </ChartCard>
+          <Suspense fallback={<BookingsLoader showTitle={false} message="Loading charts..." />}><PaymentMethodChart paymentMethodData={paymentMethodData} /></Suspense>
 
           <UpcomingPayments
             pendingCustomers={upcoming.pendingCustomers}

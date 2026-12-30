@@ -69,7 +69,7 @@ function totals(data) {
     excludedInvalidSourceRecords: data.bookings.length + data.expenses.length - bookings.length - expensesWithAmounts.length,
     customerOutstanding: sumMoney(...bookings.map((b) => sumMoney(b.totalClientPayment, -sourceNumber(b.clientPaidAmount)))),
     vendorOutstanding: sumMoney(...expensesWithAmounts.map((e) => sumMoney(e.amount, -sourceNumber(e.paidAmount)))),
-    wholeAmountMargin: sumMoney(revenue, -expenses), accountingProfit: sumMoney(revenue, -outputGst, -expenses, inputGst, tds) };
+    wholeAmountMargin: sumMoney(revenue, -expenses) };
 }
 
 function inspect(data) {

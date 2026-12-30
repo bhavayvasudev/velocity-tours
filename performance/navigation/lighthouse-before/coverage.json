@@ -1,0 +1,131 @@
+{
+  "js": [
+    {
+      "url": "/app",
+      "total": 1079,
+      "used": 1063
+    },
+    {
+      "url": "/app",
+      "total": 742,
+      "used": 742
+    },
+    {
+      "url": "/app",
+      "total": 544,
+      "used": 410
+    },
+    {
+      "url": "/assets/index-DnotwdgP.js",
+      "total": 18198,
+      "used": 11126
+    },
+    {
+      "url": "/assets/icons-DfU84rmc.js",
+      "total": 12782,
+      "used": 12716
+    },
+    {
+      "url": "/assets/AdminLayout-CC5KSDh6.js",
+      "total": 4712,
+      "used": 3921
+    },
+    {
+      "url": "/assets/DeferredButton-BUlbErYC.js",
+      "total": 1071,
+      "used": 1005
+    },
+    {
+      "url": "/assets/react-vendor-v7adXntP.js",
+      "total": 233396,
+      "used": 79176
+    },
+    {
+      "url": "/assets/DeferredDropdown-DQL3yQxL.js",
+      "total": 670,
+      "used": 645
+    },
+    {
+      "url": "/assets/DashboardHome-DcIUeXo0.js",
+      "total": 9191,
+      "used": 6979
+    },
+    {
+      "url": "/assets/money-DAQEKOgr.js",
+      "total": 558,
+      "used": 351
+    },
+    {
+      "url": "/assets/EmptyState-cYn1EN9J.js",
+      "total": 841,
+      "used": 296
+    },
+    {
+      "url": "/assets/gst-bZP5b_O7.js",
+      "total": 489,
+      "used": 65
+    },
+    {
+      "url": "/assets/analytics-X2tEJ89i.js",
+      "total": 2881,
+      "used": 681
+    },
+    {
+      "url": "/assets/financialSummary-BzzZAowb.js",
+      "total": 523,
+      "used": 108
+    },
+    {
+      "url": "/registerSW.js",
+      "total": 134,
+      "used": 134
+    },
+    {
+      "url": "/assets/useGstFilings-CmdsokSr.js",
+      "total": 1448,
+      "used": 885
+    },
+    {
+      "url": "/assets/status-CY5Hg9h8.js",
+      "total": 80,
+      "used": 16
+    },
+    {
+      "url": "/assets/PageHeader-CbOqVxkZ.js",
+      "total": 297,
+      "used": 297
+    },
+    {
+      "url": "/assets/Badge-rfUSKUJb.js",
+      "total": 708,
+      "used": 697
+    },
+    {
+      "url": "/assets/DataTable-CC19YEgv.js",
+      "total": 53487,
+      "used": 21376
+    },
+    {
+      "url": "/assets/Button-B6He7wSP.js",
+      "total": 572,
+      "used": 525
+    },
+    {
+      "url": "/assets/Dropdown-B_UaYyKK.js",
+      "total": 1279,
+      "used": 1165
+    },
+    {
+      "url": "/assets/ui-vendor-DDt7sbl0.js",
+      "total": 234321,
+      "used": 63767
+    }
+  ],
+  "css": [
+    {
+      "url": "/assets/index-cUMnpoxt.css",
+      "total": 187236,
+      "used": 147991
+    }
+  ]
+}

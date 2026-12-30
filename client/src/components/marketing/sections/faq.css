@@ -1,0 +1,4 @@
+@reference "../../../main.css";
+@import "@heroui/styles/components/disclosure.css" layer(components);
+@import "@heroui/styles/components/disclosure-group.css" layer(components);
+@import "@heroui/styles/components/accordion.css" layer(components);

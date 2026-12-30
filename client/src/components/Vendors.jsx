@@ -1,5 +1,6 @@
 import { formatMoney } from '../lib/money';
 import { useFinancialRefresh } from '../lib/useFinancialRefresh';
+import { readCachedJson } from '../lib/queryCache';
 import { useNotice } from "./ui/NoticeProvider";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -36,8 +37,8 @@ export default function Vendors() {
   const refreshRevision = useFinancialRefresh();
   const notify = useNotice();
   const navigate = useNavigate();
-  const [vendors, setVendors] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [vendors, setVendors] = useState(() => readCachedJson('/api/vendors') || []);
+  const [loading, setLoading] = useState(() => !readCachedJson('/api/vendors'));
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [showForm, setShowForm] = useState(false);
@@ -51,8 +52,8 @@ export default function Vendors() {
 
   const fetchVendors = async () => {
     try {
-      const res = await apiFetch(`${API_URL}/vendors`, { headers: authHeaders() });
-      if (res.ok) setVendors(await res.json());
+      const res = await apiFetch(`${API_URL}/vendors`, { headers: authHeaders(), revalidate: true });
+      if (res.ok) setVendors(readCachedJson(`${API_URL}/vendors`) ?? await res.json());
     } catch (err) {
       console.error("Error fetching vendors:", err);
     } finally {

@@ -7,11 +7,13 @@ import { preloadDashboardData } from '../lib/dashboardData';
 const AuthContext = createContext();
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const startup = window.__velocityStartup;
+  const initial = startup && Date.now() - startup.startedAt < 15_000 ? startup.ready : null;
+  const [user, setUser] = useState(initial?.user || null);
+  const [loading, setLoading] = useState(!initial);
   const [sessionError, setSessionError] = useState("");
-  const [authenticationReady, setAuthenticationReady] = useState(false);
-  const [expiresAt, setExpiresAt] = useState(null);
+  const [authenticationReady, setAuthenticationReady] = useState(!!initial);
+  const [expiresAt, setExpiresAt] = useState(initial?.expiresAt || null);
   const [accessDenied, setAccessDenied] = useState(false);
   const sessionVersion = useRef(0);
 

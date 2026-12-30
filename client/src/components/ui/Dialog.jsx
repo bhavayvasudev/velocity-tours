@@ -1,4 +1,5 @@
-import { Modal } from "@heroui/react";
+import { Modal } from '@heroui/react/modal';
+import './dialog.css';
 
 /**
  * Collapses HeroUI's Modal.Backdrop/Container/Dialog/Header/Body/Footer

@@ -2,7 +2,7 @@
 import { ChevronDown } from "lucide-react";
 import Button from "./DeferredButton";
 import Dropdown from "./DeferredDropdown";
-import { prefetchPrimaryRoute } from '../../lib/routeModules';
+import { prefetchNavigation } from '../../lib/navigation';
 
 export default function PillNav({ items }) {
   const { pathname } = useLocation();
@@ -21,10 +21,13 @@ export default function PillNav({ items }) {
               <item.icon size={16} /><span>{item.name}</span><ChevronDown size={12} className="nav-chevron" />
             </Button>}
             items={item.children.map((child) => ({ key: child.path, label: child.name, description: child.description,
-              icon: child.icon, group: child.group, onSelect: () => navigate(child.path) }))} />
+              icon: child.icon, group: child.group,
+              onHoverStart: () => prefetchNavigation(child.path), onFocus: () => prefetchNavigation(child.path),
+              onSelect: () => { prefetchNavigation(child.path); navigate(child.path); } }))} />
         ) : (
           <NavLink key={item.path} to={item.path} end={item.end}
-            onPointerEnter={() => prefetchPrimaryRoute(item.path)} onFocus={() => prefetchPrimaryRoute(item.path)}
+            onPointerEnter={() => prefetchNavigation(item.path)} onFocus={() => prefetchNavigation(item.path)}
+            onClick={() => prefetchNavigation(item.path)}
             className={`pill-nav-item ${active ? "is-active" : ""}`}>
             <item.icon size={16} /><span>{item.name}</span>
           </NavLink>

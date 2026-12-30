@@ -1,0 +1,521 @@
+{
+  "before": [
+    {
+      "name": "AdminLayout-CC5KSDh6.js",
+      "bytes": 4712,
+      "gzip": 1955
+    },
+    {
+      "name": "analytics-X2tEJ89i.js",
+      "bytes": 2881,
+      "gzip": 1179
+    },
+    {
+      "name": "Badge-rfUSKUJb.js",
+      "bytes": 708,
+      "gzip": 378
+    },
+    {
+      "name": "bookingAmount-8NFr144P.js",
+      "bytes": 2163,
+      "gzip": 1178
+    },
+    {
+      "name": "BookingDetails-DGpmGmP-.js",
+      "bytes": 17923,
+      "gzip": 5331
+    },
+    {
+      "name": "BookingEditor-DkG6y-9X.js",
+      "bytes": 4847,
+      "gzip": 1883
+    },
+    {
+      "name": "Bookings-B8CUuMH9.js",
+      "bytes": 14449,
+      "gzip": 5484
+    },
+    {
+      "name": "Button-B6He7wSP.js",
+      "bytes": 572,
+      "gzip": 382
+    },
+    {
+      "name": "CashManagement-BxiyiSl5.js",
+      "bytes": 9407,
+      "gzip": 3764
+    },
+    {
+      "name": "ChartCard-C1mgazPe.js",
+      "bytes": 937,
+      "gzip": 515
+    },
+    {
+      "name": "charts-CUnI7g-F.js",
+      "bytes": 383384,
+      "gzip": 111484
+    },
+    {
+      "name": "coerce-CyUauFkE.js",
+      "bytes": 88,
+      "gzip": 102
+    },
+    {
+      "name": "CustomerDetails-2qvVl3xC.js",
+      "bytes": 4930,
+      "gzip": 1964
+    },
+    {
+      "name": "CustomerLedger-BLMqa4K5.js",
+      "bytes": 3884,
+      "gzip": 1629
+    },
+    {
+      "name": "DashboardHome-DcIUeXo0.js",
+      "bytes": 9191,
+      "gzip": 3212
+    },
+    {
+      "name": "DataTable-CC19YEgv.js",
+      "bytes": 53487,
+      "gzip": 14632
+    },
+    {
+      "name": "DeferredButton-BUlbErYC.js",
+      "bytes": 1071,
+      "gzip": 622
+    },
+    {
+      "name": "DeferredDropdown-DQL3yQxL.js",
+      "bytes": 670,
+      "gzip": 424
+    },
+    {
+      "name": "Dialog-D4ydqAYs.js",
+      "bytes": 742,
+      "gzip": 426
+    },
+    {
+      "name": "Dropdown-B_UaYyKK.js",
+      "bytes": 1279,
+      "gzip": 631
+    },
+    {
+      "name": "EmptyState-cYn1EN9J.js",
+      "bytes": 841,
+      "gzip": 504
+    },
+    {
+      "name": "excelExport-BhWC0saS.js",
+      "bytes": 4402,
+      "gzip": 1747
+    },
+    {
+      "name": "exceljs-BCC8yTDF.js",
+      "bytes": 936989,
+      "gzip": 270746
+    },
+    {
+      "name": "ExpenseAmountFields-iG6Y3_eR.js",
+      "bytes": 2294,
+      "gzip": 1063
+    },
+    {
+      "name": "Expenses-Cgzw9RcM.js",
+      "bytes": 12322,
+      "gzip": 4337
+    },
+    {
+      "name": "Field-BtwiHm59.js",
+      "bytes": 1628,
+      "gzip": 608
+    },
+    {
+      "name": "FilterBar-B9tH99TY.js",
+      "bytes": 306,
+      "gzip": 237
+    },
+    {
+      "name": "financialSummary-BzzZAowb.js",
+      "bytes": 523,
+      "gzip": 324
+    },
+    {
+      "name": "GST-BDb7ou30.js",
+      "bytes": 8463,
+      "gzip": 3048
+    },
+    {
+      "name": "gst-bZP5b_O7.js",
+      "bytes": 489,
+      "gzip": 351
+    },
+    {
+      "name": "GstFilings-DrY4KHDc.js",
+      "bytes": 4651,
+      "gzip": 1790
+    },
+    {
+      "name": "icons-DfU84rmc.js",
+      "bytes": 12782,
+      "gzip": 4622
+    },
+    {
+      "name": "index-cUMnpoxt.css",
+      "bytes": 187236,
+      "gzip": 26584
+    },
+    {
+      "name": "index-DnotwdgP.js",
+      "bytes": 18198,
+      "gzip": 6740
+    },
+    {
+      "name": "invoice-Cjlt2XBY.js",
+      "bytes": 3625,
+      "gzip": 1509
+    },
+    {
+      "name": "LoadError-Dqa9W7pb.js",
+      "bytes": 699,
+      "gzip": 432
+    },
+    {
+      "name": "money-DAQEKOgr.js",
+      "bytes": 558,
+      "gzip": 340
+    },
+    {
+      "name": "PageHeader-CbOqVxkZ.js",
+      "bytes": 297,
+      "gzip": 195
+    },
+    {
+      "name": "paymentModes-Bp6YqE-1.js",
+      "bytes": 280,
+      "gzip": 138
+    },
+    {
+      "name": "Payments-DlBL-iQa.js",
+      "bytes": 8295,
+      "gzip": 3294
+    },
+    {
+      "name": "react-vendor-v7adXntP.js",
+      "bytes": 233396,
+      "gzip": 74954
+    },
+    {
+      "name": "Reports-DLjWYkLM.js",
+      "bytes": 41151,
+      "gzip": 10979
+    },
+    {
+      "name": "schemas-DNpCeDmX.js",
+      "bytes": 120634,
+      "gzip": 36892
+    },
+    {
+      "name": "SearchField-Cd5Uc4bB.js",
+      "bytes": 403,
+      "gzip": 291
+    },
+    {
+      "name": "Select-Lr7obhJg.js",
+      "bytes": 826,
+      "gzip": 461
+    },
+    {
+      "name": "Settings-CtWK09BU.js",
+      "bytes": 12175,
+      "gzip": 4190
+    },
+    {
+      "name": "status-CY5Hg9h8.js",
+      "bytes": 80,
+      "gzip": 95
+    },
+    {
+      "name": "StatWidget-Df_6CoZk.js",
+      "bytes": 470,
+      "gzip": 319
+    },
+    {
+      "name": "ui-vendor-DDt7sbl0.js",
+      "bytes": 234321,
+      "gzip": 74467
+    },
+    {
+      "name": "useGstFilings-CmdsokSr.js",
+      "bytes": 1448,
+      "gzip": 796
+    },
+    {
+      "name": "useVendorHistory-BKjj7us2.js",
+      "bytes": 2871,
+      "gzip": 1361
+    },
+    {
+      "name": "VendorAutocomplete-CDtuNKtc.js",
+      "bytes": 2454,
+      "gzip": 1137
+    },
+    {
+      "name": "VendorDetails-D0QdYL83.js",
+      "bytes": 6869,
+      "gzip": 2584
+    },
+    {
+      "name": "Vendors-DaEbjm1X.js",
+      "bytes": 5349,
+      "gzip": 2301
+    }
+  ],
+  "after": [
+    {
+      "name": "index-DjVFmmlP.js",
+      "bytes": 20383,
+      "gzip": 7592,
+      "source": "measured browser requests"
+    },
+    {
+      "name": "react-vendor-juMh6JRz.js",
+      "bytes": 233396,
+      "gzip": 74954,
+      "source": "measured browser requests"
+    },
+    {
+      "name": "icons-D4nlCVrL.js",
+      "bytes": 13650,
+      "gzip": 4914,
+      "source": "measured browser requests"
+    },
+    {
+      "name": "index-Djczof2c.css",
+      "bytes": 133277,
+      "gzip": 21907,
+      "source": "measured browser requests"
+    },
+    {
+      "name": "AdminLayout-BDkWa-3F.js",
+      "bytes": 7094,
+      "gzip": 2851,
+      "source": "measured browser requests"
+    },
+    {
+      "name": "DeferredButton-B9IMTgky.js",
+      "bytes": 1231,
+      "gzip": 686,
+      "source": "measured browser requests"
+    },
+    {
+      "name": "DeferredDropdown-CvH-zBZN.js",
+      "bytes": 739,
+      "gzip": 469,
+      "source": "measured browser requests"
+    },
+    {
+      "name": "reportChartModules-B69xm1tu.js",
+      "bytes": 601,
+      "gzip": 373,
+      "source": "measured browser requests"
+    },
+    {
+      "name": "DashboardHome-BtGrhgBj.js",
+      "bytes": 11419,
+      "gzip": 4047,
+      "source": "measured browser requests"
+    },
+    {
+      "name": "money-DAQEKOgr.js",
+      "bytes": 558,
+      "gzip": 340,
+      "source": "measured browser requests"
+    },
+    {
+      "name": "useFinancialRefresh-DV8__q5M.js",
+      "bytes": 267,
+      "gzip": 203,
+      "source": "measured browser requests"
+    },
+    {
+      "name": "analytics-X2tEJ89i.js",
+      "bytes": 2881,
+      "gzip": 1179,
+      "source": "measured browser requests"
+    },
+    {
+      "name": "gst-bZP5b_O7.js",
+      "bytes": 489,
+      "gzip": 351,
+      "source": "measured browser requests"
+    },
+    {
+      "name": "financialSummary-BzzZAowb.js",
+      "bytes": 523,
+      "gzip": 324,
+      "source": "measured browser requests"
+    },
+    {
+      "name": "useGstFilings-BGf71wxc.js",
+      "bytes": 1457,
+      "gzip": 811,
+      "source": "measured browser requests"
+    },
+    {
+      "name": "status-CY5Hg9h8.js",
+      "bytes": 80,
+      "gzip": 95,
+      "source": "measured browser requests"
+    },
+    {
+      "name": "EmptyState-BUq9quZ5.js",
+      "bytes": 618,
+      "gzip": 402,
+      "source": "measured browser requests"
+    },
+    {
+      "name": "Badge-DeS6SeOP.js",
+      "bytes": 708,
+      "gzip": 381,
+      "source": "measured browser requests"
+    },
+    {
+      "name": "Button-DSi1j0S4.js",
+      "bytes": 572,
+      "gzip": 388,
+      "source": "measured browser requests"
+    },
+    {
+      "name": "ui-vendor-078HSwkz.js",
+      "bytes": 234321,
+      "gzip": 74200,
+      "source": "measured browser requests"
+    },
+    {
+      "name": "Dropdown-C5mIqgC7.js",
+      "bytes": 1325,
+      "gzip": 655,
+      "source": "measured browser requests"
+    },
+    {
+      "name": "DataTable-BGuANMmk.js",
+      "bytes": 53542,
+      "gzip": 14654,
+      "source": "measured browser requests"
+    },
+    {
+      "name": "Bookings-D0_zdknS.js",
+      "bytes": 14649,
+      "gzip": 5566,
+      "source": "measured browser requests"
+    },
+    {
+      "name": "useVendorHistory-C4GZQYeA.js",
+      "bytes": 2959,
+      "gzip": 1399,
+      "source": "measured browser requests"
+    },
+    {
+      "name": "bookingAmount-DTbbBQan.js",
+      "bytes": 2163,
+      "gzip": 1183,
+      "source": "measured browser requests"
+    },
+    {
+      "name": "Dialog-BRHQnXO7.js",
+      "bytes": 742,
+      "gzip": 427,
+      "source": "measured browser requests"
+    },
+    {
+      "name": "Dialog-DOMmaT_m.css",
+      "bytes": 16789,
+      "gzip": 2725,
+      "source": "measured browser requests"
+    },
+    {
+      "name": "invoice-CPI6HqIS.js",
+      "bytes": 3625,
+      "gzip": 1509,
+      "source": "measured browser requests"
+    },
+    {
+      "name": "excelExport-C2AaTaj0.js",
+      "bytes": 4402,
+      "gzip": 1754,
+      "source": "measured browser requests"
+    },
+    {
+      "name": "Select-VcP_S1Ip.js",
+      "bytes": 826,
+      "gzip": 464,
+      "source": "measured browser requests"
+    },
+    {
+      "name": "Select-dX5ZF1tA.css",
+      "bytes": 21353,
+      "gzip": 3182,
+      "source": "measured browser requests"
+    },
+    {
+      "name": "FilterBar-DYkz69hs.js",
+      "bytes": 306,
+      "gzip": 240,
+      "source": "measured browser requests"
+    },
+    {
+      "name": "SearchField-a_if2pXZ.js",
+      "bytes": 403,
+      "gzip": 293,
+      "source": "measured browser requests"
+    },
+    {
+      "name": "Field-XT7sZNr8.js",
+      "bytes": 1628,
+      "gzip": 608,
+      "source": "measured browser requests"
+    },
+    {
+      "name": "Settings-Cq0w3mEP.js",
+      "bytes": 12140,
+      "gzip": 4178,
+      "source": "measured browser requests"
+    }
+  ],
+  "afterScope": "Observed measured graph only; unrequested deferred chart/Excel chunks are excluded. The current shared dist was rebuilt later and is not substituted.",
+  "images": [
+    {
+      "name": "logo.webp",
+      "bytes": 20684
+    },
+    {
+      "name": "google-g.webp",
+      "bytes": 18518
+    },
+    {
+      "name": "logo-40.webp",
+      "bytes": 2548
+    },
+    {
+      "name": "logo-52.webp",
+      "bytes": 3846
+    },
+    {
+      "name": "logo-80.webp",
+      "bytes": 7178
+    },
+    {
+      "name": "logo-104.webp",
+      "bytes": 10764
+    },
+    {
+      "name": "google-g-40.webp",
+      "bytes": 1666
+    },
+    {
+      "name": "favicon-32.webp",
+      "bytes": 1860
+    }
+  ]
+}

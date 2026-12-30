@@ -9,7 +9,8 @@ async function run() {
   const { chromium } = require(process.argv[3] || 'playwright');
   const output = path.resolve(process.argv[2] || 'performance/lcp/results.json');
   fs.mkdirSync(path.dirname(output), { recursive: true });
-  const f = await fixture({ port: 4175, compress: true });
+  const distIndex = process.argv.indexOf('--dist');
+  const f = await fixture({ port: 4175, compress: true, distDirectory: distIndex >= 0 ? path.resolve(process.argv[distIndex + 1]) : undefined });
   let browser;
   const results = { measuredAt: new Date().toISOString(), environment: 'Local production build, gzip text, fresh browser contexts, SW blocked, 40ms network latency, 1.6Mbps download, 4x CPU; disposable MongoDB (1000 bookings/2000 expenses/1000 cash entries); signed OIDC test provider and production session middleware. Not production or real Google latency.', samples: [] };
   try {
@@ -50,11 +51,11 @@ async function run() {
           const cash = await (await fetch('/api/cash/summary')).json();
           const money = (n) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', ...(Number.isInteger(n) ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }).format(n);
           const now = new Date();
-          const month = data.trend.find((row) => row.key === `${now.getFullYear()}-${now.getMonth()}`) || { revenue: 0, accountingProfit: 0 };
+          const month = data.trend.find((row) => row.key === `${now.getFullYear()}-${now.getMonth()}`) || { revenue: 0, profit: 0 };
           const monthly = [...document.querySelectorAll('.month-metric strong')];
           return document.querySelector('.customer-balance .balance-value').textContent === money(data.customers.total)
             && document.querySelector('.vendor-balance .balance-value').textContent === money(data.vendors.total)
-            && monthly[0].textContent === money(month.revenue) && monthly[1].textContent === money(month.accountingProfit)
+            && monthly[0].textContent === money(month.revenue) && monthly[1].textContent === money(month.profit)
             && document.querySelector('.overview-footer strong').textContent === money(cash.netCashInHand);
         });
         assert.ok(accurate, 'Financial balances must match the authorized overview API');

@@ -1,0 +1,46 @@
+{
+  "js": [
+    {
+      "url": "/login",
+      "total": 1079,
+      "used": 211
+    },
+    {
+      "url": "/login",
+      "total": 742,
+      "used": 46
+    },
+    {
+      "url": "/login",
+      "total": 544,
+      "used": 410
+    },
+    {
+      "url": "/assets/index-DnotwdgP.js",
+      "total": 18198,
+      "used": 7141
+    },
+    {
+      "url": "/assets/icons-DfU84rmc.js",
+      "total": 12782,
+      "used": 12081
+    },
+    {
+      "url": "/assets/react-vendor-v7adXntP.js",
+      "total": 233396,
+      "used": 66936
+    },
+    {
+      "url": "/registerSW.js",
+      "total": 134,
+      "used": 134
+    }
+  ],
+  "css": [
+    {
+      "url": "/assets/index-cUMnpoxt.css",
+      "total": 187236,
+      "used": 31545
+    }
+  ]
+}

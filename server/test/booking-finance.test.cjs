@@ -73,22 +73,25 @@ test('₹50,000 booking and ₹49,500 vendor expense use original inclusive marg
   assert.equal(summary.inputGst, 500);
   assert.equal(summary.tds, 1000);
   assert.equal(summary.wholeAmount, 49500);
-  assert.equal(summary.accountingExpenses, 48000);
-  assert.equal(summary.accountingProfit, 1923.73);
+  assert.equal(summary.wholeAmountMargin, 500);
+  assert.equal('accountingProfit' in summary, false);
   const gst = gstCenterData([detail], bills);
   assert.equal(gst.output, 76.27);
-  assert.equal(gst.netGst, -423.73);
+  assert.equal(gst.input, 500);
+  for (const field of ['netGst', 'payable', 'credit']) assert.equal(field in gst, false);
   assert.equal(gst.inputCgst, 250);
   assert.equal(gst.inputSgst, 250);
   assert.equal(gst.inputIgst, 0);
-  assert.equal(categoryProfitBreakdown([detail], bills)[0].profit, summary.accountingProfit);
+  assert.equal(categoryProfitBreakdown([detail], bills)[0].profit, summary.wholeAmountMargin);
   const overview = (await request('/bookings/overview')).data;
   assert.equal(overview.trend[0].revenue, 50000);
   assert.equal(overview.trend[0].expenses, 49500);
   assert.equal(overview.trend[0].profit, 500);
-  assert.equal(overview.trend[0].accountingRevenue, 49923.73);
-  assert.equal(overview.trend[0].accountingProfit, summary.accountingProfit);
-  assert.equal(buildTrendData([detail], bills)[0].accountingProfit, summary.accountingProfit);
+  assert.equal('accountingProfit' in overview.trend[0], false);
+  assert.equal(overview.trend[0].profit, summary.wholeAmountMargin);
+  const { key: _key, date: _date, ...dashboardGst } = overview.gstTrend[0];
+  assert.deepEqual(dashboardGst, gst);
+  assert.equal(buildTrendData([detail], bills)[0].profit, summary.wholeAmountMargin);
   assert.equal((await finance.deletionImpact(b._id)).outputGst, 76.27);
   assert.equal((await request('/vendors')).data[0].totalBilled, 49500);
   assert.equal((await request('/vendors')).data[0].totalPending, 29500);
@@ -97,8 +100,8 @@ test('₹50,000 booking and ₹49,500 vendor expense use original inclusive marg
 
 test('dashboard aggregates margin GST once per booking across bill months, with zero/loss margins and orphan costs', async (t) => {
   const b = await booking({ totalClientPayment: 50000 });
-  await cost(b, { amount: 20000, date: '2026-11-01' });
-  await cost(b, { amount: 29500, date: '2027-01-01' });
+  await cost(b, { baseAmount: 19500, inputIgst: 500, date: '2026-11-01', billDate: '2026-12-02' });
+  await cost(b, { baseAmount: 28900, inputCgst: 300, inputSgst: 300, date: '2027-01-01' });
   const loss = await booking({ totalClientPayment: 50000, date: '2026-11-15' });
   await cost(loss, { amount: 50500, date: '2026-12-01' });
   const zero = await booking({ totalClientPayment: 118, date: '2026-10-01' });
@@ -136,13 +139,22 @@ test('dashboard aggregates margin GST once per booking across bill months, with 
     const serverMonth = response.data.trend.find((row) => row.key === month.key);
     assert.equal(serverMonth.revenue, month.revenue);
     assert.equal(serverMonth.expenses, month.expenses);
-    assert.equal(serverMonth.accountingProfit, month.accountingProfit, month.key);
+    assert.equal(serverMonth.profit, month.profit, month.key);
+  }
+  for (const month of response.data.gstTrend) {
+    const inMonth = (date) => {
+      const d = new Date(date);
+      return `${d.getFullYear()}-${d.getMonth()}` === month.key;
+    };
+    const expected = gstCenterData(bookings.filter((row) => inMonth(row.date)), expenses.filter((row) => inMonth(row.billDate || row.date)), expenses);
+    const { key: _key, date: _date, ...actual } = month;
+    assert.deepEqual(actual, expected, month.key);
   }
   const december = bookings.filter((row) => row.date.startsWith('2026-12'));
   const decemberInput = expenses.filter((row) => (row.billDate || row.date).startsWith('2026-12'));
   const gst = gstCenterData(december, decemberInput, expenses);
   assert.equal(gst.output, 76.27, 'Bills outside the input period still reduce the booking margin');
-  assert.equal(gst.input, 18, 'Recorded Input GST retains its own period');
+  assert.equal(gst.input, 518, 'Recorded Input GST retains its own bill-date period');
   assert.equal(bookingTaxRows(december, expenses)[0].tax.totalTax, 76.27);
 });
 
@@ -525,8 +537,8 @@ test('itemized expenses persist paise, add TDS and derive GST through create, ed
   const { gstCenterData } = await import('../../client/src/lib/reportInsights.js');
   const bookings = (await request('/bookings')).data;
   const expenses = (await request('/expenses')).data;
-  assert.equal(overview.trend[0].accountingProfit, financialSummary(bookings, expenses).accountingProfit);
-  assert.equal(overview.trend[0].accountingProfit, buildTrendData(bookings, expenses)[0].accountingProfit);
+  assert.equal(overview.trend[0].profit, financialSummary(bookings, expenses).wholeAmountMargin);
+  assert.equal(overview.trend[0].profit, buildTrendData(bookings, expenses)[0].profit);
   assert.equal((await request('/vendors')).data[0].totalBilled, 12001);
   assert.equal(gstCenterData(bookings, expenses).input, 1800.50);
   const edited = await request(`/expenses/${e._id}`, 'PUT', { baseAmount: 10000.10, inputCgst: 0, inputSgst: 0, inputIgst: 1800.60, tdsAmount: 200.40 });

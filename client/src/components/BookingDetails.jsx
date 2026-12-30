@@ -1,6 +1,5 @@
 import { formatMoney, sumMoney, subtractMoney } from '../lib/money';
-import { bookingTaxRows } from '../lib/gst';
-import { financialSummary } from '../lib/financialSummary';
+import { gstCenterData, gstSummaryRows } from '../lib/reportInsights';
 import { useVendorHistory } from '../lib/useVendorHistory';
 import { expenseToForm, expenseTotals } from '../lib/expenseAmounts';
 import VendorAutocomplete from './VendorAutocomplete';
@@ -221,11 +220,8 @@ export default function BookingDetails() {
     : 0;
 
   // 3. Output GST on the 18%-inclusive whole amount margin.
-  const netProfit = subtractMoney(booking.totalClientPayment, totalVendorCost);
-  const summary = financialSummary([booking], expenses);
-  const profitAfterTax = summary.accountingProfit;
-  const outputTax = bookingTaxRows([booking], expenses)[0].tax;
-  const totalTax = subtractMoney(outputTax.totalTax, summary.inputGst);
+  const wholeAmountMargin = subtractMoney(booking.totalClientPayment, totalVendorCost);
+  const gst = gstCenterData([booking], expenses);
 
   /* ================= RENDER ================= */
   return (
@@ -403,38 +399,19 @@ export default function BookingDetails() {
             <div className="profit-tax-layout grid grid-cols-2 gap-6 items-center">
               <div>
                 <p className="text-slate-400 text-sm">Whole amount margin</p>
-                <p className={`text-2xl font-semibold tabular-nums mt-2 ${netProfit >= 0 ? "text-emerald-600" : "text-red-500"}`}>
-                  {formatMoney(netProfit)}
+                <p className={`text-2xl font-semibold tabular-nums mt-2 ${wholeAmountMargin >= 0 ? "text-emerald-600" : "text-red-500"}`}>
+                  {formatMoney(wholeAmountMargin)}
                 </p>
                 <p className="text-xs text-slate-400 mt-1">Booking value less vendor whole amounts</p>
               </div>
 
               <div className="tax-breakdown space-y-3 border-l border-[var(--color-border-subtle)] pl-5">
-                 <div className="flex justify-between items-center pb-2 border-b border-slate-200 dark:border-slate-700">
-                    <span className="text-sm text-slate-500">Profit excluding GST & TDS</span>
-                    <span className="font-bold text-blue-600 dark:text-blue-400 text-lg">{formatMoney(profitAfterTax)}</span>
-                 </div>
                  <div className="space-y-1 pt-1">
-                   <div className="flex justify-between items-center text-xs text-slate-400">
-                      <span>Output CGST</span>
-                      <span>{formatMoney(outputTax.cgst)}</span>
-                   </div>
-                   <div className="flex justify-between items-center text-xs text-slate-400">
-                      <span>Output SGST</span>
-                      <span>{formatMoney(outputTax.sgst)}</span>
-                   </div>
-                    <div className="flex justify-between items-center text-xs text-slate-400">
-                      <span>Total Output GST</span>
-                      <span>{formatMoney(outputTax.totalTax)}</span>
-                    </div>
-                    <div className="flex justify-between items-center text-xs text-slate-400">
-                      <span>Input GST</span>
-                      <span>{formatMoney(summary.inputGst)}</span>
-                    </div>
-                   <div className="flex justify-between items-center text-xs font-bold text-slate-500 pt-1 border-t border-slate-200 dark:border-slate-700 mt-1">
-                      <span>Net GST position</span>
-                      <span>{formatMoney(totalTax)}</span>
-                   </div>
+                   {gstSummaryRows(gst).map(({ metric, value }) => (
+                     <div key={metric} className={`flex justify-between items-center text-xs ${metric.endsWith(' GST') ? 'font-bold text-slate-500 pt-2' : 'text-slate-400'}`}>
+                       <span>{metric}</span><span>{formatMoney(value)}</span>
+                     </div>
+                   ))}
                  </div>
               </div>
             </div>

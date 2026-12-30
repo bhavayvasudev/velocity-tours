@@ -1,15 +1,17 @@
-import { formatMoney, sumMoney, subtractMoney } from '../lib/money';
+import { formatMoney } from '../lib/money';
+import { gstCenterData, gstSummaryRows } from '../lib/reportInsights';
+import GstSummary from './GstSummary';
 import GstFilings from './GstFilings';
 import { useFinancialRefresh } from '../lib/useFinancialRefresh';
+import { readCachedJson } from '../lib/queryCache';
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Download, TrendingUp, TrendingDown, Scale, Info } from "lucide-react";
+import { Download, Info } from "lucide-react";
 import { API_URL as BASE_API_URL, authHeaders, apiFetch } from "../lib/api";
 import { bookingTaxRows } from "../lib/gst";
 import { exportWorkbook } from "../lib/excelExport";
 import PageHeader from "./ui/PageHeader";
 import Button from "./ui/Button";
 import Select from "./ui/Select";
-import StatWidget from "./ui/StatWidget";
 import FilterBar from "./ui/FilterBar";
 import BookingsLoader from "./BookingsLoader";
 import DataTable from "./ui/DataTable";
@@ -22,9 +24,9 @@ const API_URL = `${BASE_API_URL}/api`;
 // recorded vendor bill fields; no manual entry happens on this page.
 export default function GST() {
   const refreshRevision = useFinancialRefresh();
-  const [bookings, setBookings] = useState([]);
-  const [expenses, setExpenses] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [bookings, setBookings] = useState(() => readCachedJson('/api/bookings') || []);
+  const [expenses, setExpenses] = useState(() => readCachedJson('/api/expenses') || []);
+  const [loading, setLoading] = useState(() => !readCachedJson('/api/bookings') || !readCachedJson('/api/expenses'));
   const [activeLedger, setActiveLedger] = useState("output");
 
   const [filterType, setFilterType] = useState("monthly");
@@ -36,11 +38,11 @@ export default function GST() {
     const load = async () => {
       try {
         const [bookingsRes, expensesRes] = await Promise.all([
-          apiFetch(`${API_URL}/bookings`, { headers: authHeaders() }),
-          apiFetch(`${API_URL}/expenses`, { headers: authHeaders() }),
+          apiFetch(`${API_URL}/bookings`, { headers: authHeaders(), revalidate: true }),
+          apiFetch(`${API_URL}/expenses`, { headers: authHeaders(), revalidate: true }),
         ]);
-        if (bookingsRes.ok) setBookings(await bookingsRes.json());
-        if (expensesRes.ok) setExpenses(await expensesRes.json());
+        if (bookingsRes.ok) setBookings(readCachedJson(`${API_URL}/bookings`) ?? await bookingsRes.json());
+        if (expensesRes.ok) setExpenses(readCachedJson(`${API_URL}/expenses`) ?? await expensesRes.json());
       } catch (err) {
         console.error("Error loading GST data:", err);
       } finally {
@@ -77,25 +79,13 @@ export default function GST() {
     [filteredBookings, expenses]
   );
 
-  const outputGst = sumMoney(...invoiceRows.map((r) => r.tax.totalTax));
-  const outputCgst = sumMoney(...invoiceRows.map((r) => r.tax.cgst));
-  const outputSgst = sumMoney(...invoiceRows.map((r) => r.tax.sgst));
-
   // --- INPUT GST — recorded directly on each vendor bill, not derived. ---
   const filteredExpenses = useMemo(
     () => expenses.filter((e) => inPeriod(e.billDate || e.date)),
     [expenses, inPeriod]
   );
 
-  const inputGst = sumMoney(...filteredExpenses.map((e) => e.inputGst));
-  const inputCgst = sumMoney(...filteredExpenses.map((e) => e.inputCgst));
-  const inputSgst = sumMoney(...filteredExpenses.map((e) => e.inputSgst));
-  const inputIgst = sumMoney(...filteredExpenses.map((e) => e.inputIgst));
-
-  // --- NET POSITION ---
-  const netGst = subtractMoney(outputGst, inputGst);
-  const gstPayable = Math.max(netGst, 0);
-  const gstCredit = Math.max(-netGst, 0);
+  const gst = useMemo(() => gstCenterData(filteredBookings, filteredExpenses, expenses), [filteredBookings, filteredExpenses, expenses]);
 
   const yearOptions = [];
   const currentYear = new Date().getFullYear();
@@ -114,10 +104,12 @@ export default function GST() {
           { key: "base", header: "Taxable Value", align: "right", currency: true, value: (r) => r.tax.base },
           { key: "cgst", header: "Output CGST (9%)", align: "right", currency: true, value: (r) => r.tax.cgst },
           { key: "sgst", header: "Output SGST (9%)", align: "right", currency: true, value: (r) => r.tax.sgst },
+          { key: "igst", header: "Output IGST", align: "right", currency: true, value: () => 0 },
+          { key: "outputGst", header: "Output GST", align: "right", currency: true, value: (r) => r.tax.totalTax },
           { key: "total", header: "Total", align: "right", currency: true, value: (r) => r.totalClientPayment },
         ],
         rows: invoiceRows,
-        totalsColumns: ["base", "cgst", "sgst", "total"],
+        totalsColumns: ["base", "cgst", "sgst", "igst", "outputGst", "total"],
       },
       {
         sheetName: "Input GST",
@@ -143,17 +135,7 @@ export default function GST() {
           { key: "metric", header: "Metric" },
           { key: "value", header: "Amount", align: "right", currency: true },
         ],
-        rows: [
-          { metric: "Output GST", value: outputGst },
-          { metric: "Output CGST", value: outputCgst },
-          { metric: "Output SGST", value: outputSgst },
-          { metric: "Input GST", value: inputGst },
-          { metric: "Input CGST", value: inputCgst },
-          { metric: "Input SGST", value: inputSgst },
-          { metric: "Input IGST", value: inputIgst },
-          { metric: "Net GST (Output − Input)", value: netGst },
-          { metric: "GST Payable", value: gstPayable },
-        ],
+        rows: gstSummaryRows(gst),
       },
     ]);
   };
@@ -168,6 +150,8 @@ export default function GST() {
     { id: "base", header: "Taxable value", accessorFn: (r) => r.tax.base, meta: numeric, cell: currencyCell },
     { id: "cgst", header: "CGST", accessorFn: (r) => r.tax.cgst, meta: numeric, cell: currencyCell },
     { id: "sgst", header: "SGST", accessorFn: (r) => r.tax.sgst, meta: numeric, cell: currencyCell },
+    { id: "igst", header: "IGST", accessorFn: () => 0, meta: numeric, cell: currencyCell },
+    { id: "outputGst", header: "Total GST", accessorFn: (r) => r.tax.totalTax, meta: numeric, cell: currencyCell },
     { accessorKey: "totalClientPayment", header: "Invoice total", meta: numeric, cell: currencyCell },
   ];
   const inputColumns = [
@@ -224,12 +208,7 @@ export default function GST() {
           </>
         )}
       </FilterBar>
-      <section className="financial-summary summary-three" aria-label="GST summary">
-        <StatWidget title="Output GST" value={formatMoney(outputGst)} subtext="18% inclusive on booking margins" />
-        <StatWidget title="Input GST" value={formatMoney(inputGst)} subtext="Recorded on vendor bills" />
-        <StatWidget title="Net GST payable" value={formatMoney(gstPayable)}
-          subtext={gstCredit > 0 ? `${formatMoney(gstCredit)} input credit carried forward` : "Output GST less input GST"} tone={gstPayable > 0 ? "orange" : "slate"} />
-      </section>
+      <GstSummary gst={gst} />
       <section>
         <div className="app-section-header">
           <div role="group" aria-label="GST ledger" className="report-tabs">
@@ -245,13 +224,6 @@ export default function GST() {
       </section>
       <details className="report-disclosure">
         <summary>Tax breakdown & calculation notes</summary>
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-5">
-          <StatWidget title="Output CGST" value={formatMoney(outputCgst)} />
-          <StatWidget title="Output SGST" value={formatMoney(outputSgst)} />
-          <StatWidget title="Input CGST" value={formatMoney(inputCgst)} />
-          <StatWidget title="Input SGST" value={formatMoney(inputSgst)} />
-          <StatWidget title="Input IGST" value={formatMoney(inputIgst)} />
-        </div>
         <p className="mt-5 text-xs text-[var(--color-text-muted)] flex items-start gap-2"><Info size={15} className="shrink-0" />Output GST is included at 18% in the booking margin: booking value less linked vendor whole amounts (9% CGST + 9% SGST). Input credit uses the GST recorded on vendor bills. Confirm with your CA before filing.</p>
       </details>
     </div>

@@ -5,6 +5,7 @@ let account = null;
 let generation = 0;
 const TTL = 15_000;
 const MAX_ENTRIES = 40;
+export const hasPendingQueries = () => pending.size > 0;
 
 export function clearQueryCache() {
   generation++;
@@ -30,10 +31,13 @@ export function readCachedJson(key) {
   return cached && Date.now() - cached.time < TTL ? cached.json : undefined;
 }
 
-export function cachedRequest(key, fetcher, { signal, fresh = false, decodeJson = false } = {}) {
+export function cachedRequest(key, fetcher, { signal, fresh = false, revalidate = false, decodeJson = false } = {}) {
   if (!account) return fetcher(signal);
   const cached = entries.get(key);
-  if (!fresh && cached && Date.now() - cached.time < TTL) return withSignal(Promise.resolve(cached.response.clone()), signal);
+  const age = cached ? Date.now() - cached.time : Infinity;
+  // Pages already painted the still-valid decoded snapshot. Refresh aging
+  // entries in the background, without a request on every quick revisit.
+  if (!fresh && age < TTL && !(revalidate && age >= TTL / 2)) return withSignal(Promise.resolve(cached.response.clone()), signal);
   let request = pending.get(key);
   if (!request) {
     const version = generation;

@@ -7,10 +7,11 @@ import { useAuth } from "../context/AuthContext";
 import { API_URL as BASE_API_URL, authHeaders, apiFetch } from "../lib/api";
 import { monthlyComparison } from "../lib/analytics";
 import GstFilingReminders from './GstFilingReminders';
+import GstSummary from './GstSummary';
 import { deriveStatus } from "../lib/status";
 import PageHeader from "./ui/PageHeader";
 import CreateMenu from "./ui/CreateMenu";
-import DataTable from "./ui/DataTable";
+import DataTable from "./ui/OverviewTable";
 import { StatusBadge } from "./ui/Badge";
 import BookingsLoader from "./BookingsLoader";
 import { overviewUrl } from '../lib/dashboardData';
@@ -34,17 +35,17 @@ export default function DashboardHome() {
     const load = async () => {
       setLoadError('');
       try {
-        const options = { headers: authHeaders(), signal: controller.signal };
+        const options = { headers: authHeaders(), signal: controller.signal, revalidate: true };
         // Cash is independent; a slow cash ledger must not hold the balances.
         void apiFetch(`${API_URL}/cash/summary`, options).then(async (response) => {
           if (response.ok) {
-            const data = await response.json();
+            const data = readCachedJson(`${API_URL}/cash/summary`) ?? await response.json();
             if (!controller.signal.aborted) setCash(data);
           }
         }).catch(() => { /* Cash remains visibly unavailable; overview can load. */ });
         const overviewRes = await apiFetch(overviewUrl(), options);
         if (!overviewRes.ok) throw new Error("Business records could not be loaded. Check the connection and try again.");
-        const data = await overviewRes.json();
+        const data = readCachedJson(overviewUrl()) ?? await overviewRes.json();
         if (controller.signal.aborted) return;
         setOverview(data);
       } catch (error) {
@@ -60,6 +61,7 @@ export default function DashboardHome() {
   const unavailable = !!sessionError || !!loadError;
   const trend = overview?.trend || [];
   const { thisMonth, revenueDeltaPct } = monthlyComparison(trend, now);
+  const monthGst = overview?.gstTrend?.find((row) => row.key === `${now.getFullYear()}-${now.getMonth()}`) || {};
   const pendingCustomers = overview?.customers.top || [];
   const pendingVendors = overview?.vendors.top || [];
   const customerCount = overview?.customers.count || 0;
@@ -107,9 +109,10 @@ export default function DashboardHome() {
         <div className="month-statement">
           <div className="month-heading"><CalendarDays size={15} /><h2>{now.toLocaleDateString("en-IN",{month:"long"})}</h2><span>{now.getFullYear()}</span></div>
           <Link to="/app/reports?tab=revenue" className="month-metric"><span>Monthly revenue<ChevronRight size={13} /></span><strong>{unavailable ? "—" : money(thisMonth.revenue)}</strong>{!unavailable && revenueDeltaPct !== null && <small>{revenueDeltaPct >= 0 ? "+" : ""}{revenueDeltaPct.toFixed(1)}% vs. last month</small>}</Link>
-          <Link to="/app/reports" className="month-metric"><span>Monthly profit<ChevronRight size={13} /></span><strong className={thisMonth.accountingProfit < 0 ? "text-red-500" : ""}>{unavailable ? "—" : money(thisMonth.accountingProfit)}</strong><small>Excludes GST and separately recorded TDS</small></Link>
+          <Link to="/app/reports" className="month-metric"><span>Whole amount margin<ChevronRight size={13} /></span><strong className={thisMonth.profit < 0 ? "text-red-500" : ""}>{unavailable ? "—" : money(thisMonth.profit)}</strong><small>Booking value less vendor whole amounts</small></Link>
         </div>
       </section>
+      {!unavailable && <GstSummary gst={monthGst} />}
       <section className="recent-bookings-section" aria-labelledby="recent-bookings-heading">
         <div className="app-section-header">
           <div className="bookings-section-title"><h2 id="recent-bookings-heading">Recent bookings</h2>{!unavailable && <span>{upcoming} upcoming{departuresToday > 0 ? ` · ${departuresToday} departing today` : ""}</span>}</div>

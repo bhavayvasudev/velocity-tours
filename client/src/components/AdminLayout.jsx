@@ -8,6 +8,7 @@ import Dropdown from "./ui/DeferredDropdown";
 import Button from "./ui/DeferredButton";
 import { useEffect } from 'react';
 import { clearQueryCache, setQueryAccount } from '../lib/api';
+import { warmNavigation, prefetchNavigation } from '../lib/navigation';
 
 const workspaceItems = [
   { name: "Payments", description: "Collections & payment history", icon: Wallet, path: "/app/payments", group: "People & payments" },
@@ -29,6 +30,21 @@ export default function AdminLayout() {
   const navigate = useNavigate();
   const notify = useNotice();
   const { pathname } = useLocation();
+  useEffect(warmNavigation, [user?.id]);
+  useEffect(() => {
+    const intent = (event) => {
+      const link = event.target.closest?.('.app-main a[href]');
+      if (link?.origin === window.location.origin && /^\/app(?:\/|$)/.test(link.pathname)) prefetchNavigation(link.pathname + link.search);
+    };
+    document.addEventListener('pointerover', intent);
+    document.addEventListener('focusin', intent);
+    document.addEventListener('click', intent, true);
+    return () => {
+      document.removeEventListener('pointerover', intent);
+      document.removeEventListener('focusin', intent);
+      document.removeEventListener('click', intent, true);
+    };
+  }, []);
   useEffect(() => {
     // Local handlers apply committed records without destroying active forms.
     let channel = null;
@@ -77,7 +93,7 @@ export default function AdminLayout() {
           <span><strong>Business data is unavailable.</strong> {sessionError}</span>
           <button onClick={() => window.location.reload()}>Retry</button>
         </div>}
-        <div key={`${pathname}:${user?.id}`}><Outlet /></div>
+        <div key={`${user?.id}:${/^\/app\/(bookings|customers|vendors)\/.+/.test(pathname) ? pathname : ''}`}><Outlet /></div>
       </main>
     </div>
   );

@@ -1,5 +1,6 @@
 import { formatMoney, sumMoney, validMoney } from '../lib/money';
 import { useFinancialRefresh } from '../lib/useFinancialRefresh';
+import { readCachedJson } from '../lib/queryCache';
 import { useNotice } from "./ui/NoticeProvider";
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -38,8 +39,8 @@ export default function Payments() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [bookings, setBookings] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [bookings, setBookings] = useState(() => readCachedJson('/api/bookings') || []);
+  const [loading, setLoading] = useState(() => !readCachedJson('/api/bookings'));
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [showRecordForm, setShowRecordForm] = useState(false);
@@ -54,8 +55,8 @@ export default function Payments() {
 
   const fetchBookings = async () => {
     try {
-      const res = await apiFetch(`${API_URL}/bookings`, { headers: authHeaders() });
-      if (res.ok) setBookings(await res.json());
+      const res = await apiFetch(`${API_URL}/bookings`, { headers: authHeaders(), revalidate: true });
+      if (res.ok) setBookings(readCachedJson(`${API_URL}/bookings`) ?? await res.json());
     } catch (err) {
       console.error("Error fetching bookings:", err);
     } finally {

@@ -22,16 +22,16 @@ const AdminLayout = primaryRoute('layout');
 const DashboardHome = primaryRoute('overview');
 const Bookings = primaryRoute('bookings');
 const BookingDetails = lazy(() => import("./components/BookingDetails"));
-const Payments = lazy(() => import("./components/Payments"));
-const CustomerLedger = lazy(() => import("./components/CustomerLedger"));
+const Payments = primaryRoute('payments');
+const CustomerLedger = primaryRoute('customers');
 const CustomerDetails = lazy(() => import("./components/CustomerDetails"));
-const Vendors = lazy(() => import("./components/Vendors"));
+const Vendors = primaryRoute('vendors');
 const VendorDetails = lazy(() => import("./components/VendorDetails"));
-const Expenses = lazy(() => import("./components/Expenses"));
-const CashManagement = lazy(() => import("./components/CashManagement"));
-const Reports = lazy(() => import("./components/Reports"));
-const GST = lazy(() => import("./components/GST"));
-const Settings = lazy(() => import("./components/Settings"));
+const Expenses = primaryRoute('expenses');
+const CashManagement = primaryRoute('cash');
+const Reports = primaryRoute('reports');
+const GST = primaryRoute('gst');
+const Settings = primaryRoute('settings');
 
 const RouteFallback = () => <BookingsLoader message="Loading workspace..." />;
 

@@ -8,8 +8,9 @@ export default function DataTable({
   columns, data, loading = false, pageSize = 10, onRowClick, emptyIcon,
   emptyTitle = "Nothing here yet", emptyDescription, label = "Business records",
   serverPagination, serverSorting,
+  initialSorting = [],
 }) {
-  const [sorting, setSorting] = useState([]);
+  const [sorting, setSorting] = useState(initialSorting);
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize });
   // TanStack owns sorting and pagination; the presentation is a semantic table.
   // eslint-disable-next-line react-hooks/incompatible-library

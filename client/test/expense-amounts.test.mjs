@@ -35,20 +35,17 @@ test('GST splits retain paise and reconcile base, CGST and SGST to the original 
   }
   assert.equal(taxComponents(23600.75).totalTax, 3600.11);
 });
-test('whole amount, cash payments, GST, TDS and accounting profit remain distinct across reports and trends', () => {
+test('whole amount margin, cash payments, GST and TDS remain distinct across reports and trends', () => {
   const bookings = [{ _id: 'booking', name: 'Flight', totalClientPayment: 23600, date: '2026-12-15' }];
   const expenses = [{ bookingId: 'booking', vendorName: 'RIYA', ...expenseTotals({ baseAmount: 10000, inputCgst: 900, inputSgst: 900, tdsAmount: 200 }), inputCgst: 900, inputSgst: 900, tdsAmount: 200, paidAmount: 1000, date: '2026-12-15' }];
   const summary = financialSummary(bookings, expenses);
   assert.equal(summary.wholeAmount, 12000);
   assert.equal(summary.wholeAmountMargin, 11600);
-  assert.equal(summary.accountingExpenses, 10000);
-  assert.equal(summary.accountingProfit, 11830.51);
   assert.equal(summary.tds, 200);
-  assert.equal(buildTrendData(bookings, expenses)[0].accountingProfit, summary.accountingProfit);
-  assert.equal(categoryProfitBreakdown(bookings, expenses)[0].profit, summary.accountingProfit);
+  assert.equal(buildTrendData(bookings, expenses)[0].profit, summary.wholeAmountMargin);
+  assert.equal(categoryProfitBreakdown(bookings, expenses)[0].profit, summary.wholeAmountMargin);
   const gst = gstCenterData(bookings, expenses);
   assert.equal(gst.input, 1800);
   assert.equal(gst.output, 1769.49);
-  assert.equal(gst.payable, 0);
-  assert.equal(gst.credit, 30.51);
+  for (const field of ['netGst', 'payable', 'credit']) assert.equal(field in gst, false);
 });

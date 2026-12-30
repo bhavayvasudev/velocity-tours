@@ -92,7 +92,7 @@ async function run() {
     await input.fill('New Browser');
     assert.equal(await page.getByRole('option').count(), 0, 'Removed suggestion must stay hidden after reload.');
     checks.push('Removing a suggestion persists without deleting a registered vendor.');
-    const output = path.resolve(__dirname, '../../performance/vendor-autocomplete');
+    const output = process.argv[3] ? path.resolve(process.argv[3]) : path.resolve(__dirname, '../../performance/vendor-autocomplete');
     fs.mkdirSync(output, { recursive: true });
     await input.fill('');
     await input.press('ArrowDown');

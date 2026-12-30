@@ -21,6 +21,13 @@
 }
 
 /* Icon Cycler: Light & Airy */
+.dark .loader-container-light { background-color: #000000; }
+.dark .icon-cycler-light { background-color: #1c1c1e; color: #93c5fd; box-shadow: none; }
+.dark .progress-track-light { background-color: #242424; }
+@media (prefers-reduced-motion: reduce) {
+  .animate-pop-in, .progress-bar-light { animation: none; }
+}
+
 .icon-cycler-light {
   width: 72px;
   height: 72px;

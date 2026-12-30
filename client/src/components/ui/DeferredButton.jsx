@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
+import { afterPaint } from '../../lib/afterPaint';
 
 let ready;
 let pending;
@@ -19,8 +20,8 @@ export default function DeferredButton(props) {
   const [Button, setButton] = useState(() => ready);
   useEffect(() => {
     let active = true;
-    void load().then((component) => { if (active) setButton(() => component); }).catch(() => {});
-    return () => { active = false; };
+    const cancel = afterPaint(() => { void load().then((component) => { if (active) setButton(() => component); }).catch(() => {}); });
+    return () => { active = false; cancel(); };
   }, []);
   return Button ? <Button {...props} /> : <NativeButton {...props} />;
 }

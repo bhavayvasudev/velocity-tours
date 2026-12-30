@@ -143,8 +143,7 @@ export async function exportLedger(filename, { sheetName = "Sheet1", title, colu
 }
 
 // Bookings.jsx's Service Tax Report has a bespoke two-row merged header
-// (Total Income / Amount / Client Output spanning SGST+CGST / Vendor Output
-// spanning CGST+SGST+IGST) that doesn't fit the generic ledger shape above.
+// for income, whole amount margin and the separate Output/Input GST streams.
 export async function exportServiceTaxReport(filename, rows) {
   const { default: ExcelJS } = await import("exceljs");
   const workbook = new ExcelJS.Workbook();
@@ -152,26 +151,26 @@ export async function exportServiceTaxReport(filename, rows) {
   workbook.created = new Date();
 
   const sheet = workbook.addWorksheet("Service Tax Report", { views: [{ state: "frozen", ySplit: 3 }] });
-  const widths = [16, 16, 11, 11, 11, 11, 11];
+  const widths = [16, 24, 16, 14, 14, 14, 16, 14, 14, 14];
   widths.forEach((w, i) => (sheet.getColumn(i + 1).width = w));
 
   sheet.mergeCells(1, 1, 2, 1);
   sheet.mergeCells(1, 2, 2, 2);
-  sheet.mergeCells(1, 3, 1, 4);
-  sheet.mergeCells(1, 5, 1, 7);
+  sheet.mergeCells(1, 3, 1, 6);
+  sheet.mergeCells(1, 7, 1, 10);
 
   sheet.getCell(1, 1).value = "Total Income";
-  sheet.getCell(1, 2).value = "Amount (Profit)";
-  sheet.getCell(1, 3).value = "Client Output";
-  sheet.getCell(1, 5).value = "Vendor Output";
-  ["A1", "B1", "C1", "E1"].forEach((ref) => {
+  sheet.getCell(1, 2).value = "Whole amount margin";
+  sheet.getCell(1, 3).value = "Output GST";
+  sheet.getCell(1, 7).value = "Input GST";
+  ["A1", "B1", "C1", "G1"].forEach((ref) => {
     const cell = sheet.getCell(ref);
     cell.font = { bold: true, color: { argb: HEADER_TEXT } };
     cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: BRAND_BLUE } };
     cell.alignment = { horizontal: "center", vertical: "middle" };
   });
 
-  const subHeaders = ["", "", "SGST", "CGST", "CGST", "SGST", "IGST"];
+  const subHeaders = ["", "", "Total", "CGST", "SGST", "IGST", "Total", "CGST", "SGST", "IGST"];
   subHeaders.forEach((label, i) => {
     if (!label) return;
     const cell = sheet.getRow(2).getCell(i + 1);
@@ -181,7 +180,7 @@ export async function exportServiceTaxReport(filename, rows) {
     cell.alignment = { horizontal: "center" };
   });
 
-  for (let c = 1; c <= 7; c++) {
+  for (let c = 1; c <= 10; c++) {
     sheet.getRow(1).getCell(c).border = thinBorder();
     sheet.getRow(2).getCell(c).border = thinBorder();
   }
@@ -189,7 +188,7 @@ export async function exportServiceTaxReport(filename, rows) {
   sheet.getRow(2).height = 18;
 
   rows.forEach((d, rIdx) => {
-    const excelRow = sheet.addRow([d.income, d.profit, d.clientSGST, d.clientCGST, d.vendorCGST, d.vendorSGST, d.vendorIGST]);
+    const excelRow = sheet.addRow([d.income, d.profit, d.outputGst, d.clientCGST, d.clientSGST, d.clientIGST, d.inputGst, d.vendorCGST, d.vendorSGST, d.vendorIGST]);
     excelRow.eachCell({ includeEmpty: true }, (cell) => {
       cell.border = thinBorder();
       cell.numFmt = CURRENCY_FORMAT;

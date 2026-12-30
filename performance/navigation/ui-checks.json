@@ -1,0 +1,22 @@
+{
+  "checks": [
+    "Overview, Bookings, Reports and Settings captured in light and OLED themes",
+    "Navigation preserves the header and does not revalidate authentication on every route",
+    {
+      "loaderTiming": {
+        "status": 5652.5,
+        "visible": 5807.300000071526,
+        "ready": 6675.399999976158,
+        "hidden": 6675.399999976158
+      },
+      "delay": 154.80000007152557,
+      "hideDelay": 0
+    },
+    "Every report tab and its deferred charts render",
+    "A real CSRF-protected payment mutation invalidates cached Overview balances accurately",
+    "Mobile layout and saved Light/OLED appearance controls work",
+    "Normal sign-out revokes financial API access",
+    "Anonymous sessions start no financial intent or idle prefetches"
+  ],
+  "errors": []
+}

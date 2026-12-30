@@ -25,7 +25,7 @@ export default function Login() {
   return (
     <main className="login-page">
       <div className="login-content">
-        <div className="login-brand"><BrandLogo decorative /><span>Velocity Tours</span></div>
+        <div className="login-brand"><BrandLogo decorative sizes="52px" /><span>Velocity Tours</span></div>
         <h1>{denied ? "Access denied." : "Welcome back."}</h1>
         {denied ? <p role="alert" className="login-welcome">{errors.access_denied}</p> : <p className="login-welcome">Sign in to your workspace.</p>}
         <GoogleSignInButton returnTo={returnTo} disabled={loading || !authenticationReady} />

@@ -1,0 +1,26 @@
+[
+  {
+    "name": "ui",
+    "exitCode": 0
+  },
+  {
+    "name": "lcp-after",
+    "exitCode": 1
+  },
+  {
+    "name": "navigation-after",
+    "exitCode": 0
+  },
+  {
+    "name": "lighthouse-after",
+    "exitCode": 0
+  },
+  {
+    "name": "login-after",
+    "exitCode": 0
+  },
+  {
+    "name": "native-after",
+    "exitCode": 0
+  }
+]

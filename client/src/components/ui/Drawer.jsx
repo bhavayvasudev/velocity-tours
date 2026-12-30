@@ -1,4 +1,5 @@
-import { Drawer as HeroDrawer } from "@heroui/react";
+import { Drawer as HeroDrawer } from '@heroui/react/drawer';
+import './drawer.css';
 
 /**
  * Simplified wrapper over HeroUI's Drawer compound structure, mirroring

@@ -1,5 +1,6 @@
 import { formatMoney, validMoney } from '../lib/money';
 import { useFinancialRefresh } from '../lib/useFinancialRefresh';
+import { readCachedJson } from '../lib/queryCache';
 import { useNotice } from "./ui/NoticeProvider";
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -58,9 +59,9 @@ export default function CashManagement() {
   const notify = useNotice();
   const location = useLocation();
   const navigate = useNavigate();
-  const [entries, setEntries] = useState([]);
-  const [summary, setSummary] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [entries, setEntries] = useState(() => readCachedJson('/api/cash') || []);
+  const [summary, setSummary] = useState(() => readCachedJson('/api/cash/summary') || null);
+  const [loading, setLoading] = useState(() => !readCachedJson('/api/cash') || !readCachedJson('/api/cash/summary'));
   const [searchQuery, setSearchQuery] = useState("");
   const [typeFilter, setTypeFilter] = useState("all");
   const [showForm, setShowForm] = useState(false);
@@ -77,11 +78,11 @@ export default function CashManagement() {
   const fetchAll = async () => {
     try {
       const [entriesRes, summaryRes] = await Promise.all([
-        apiFetch(`${API_URL}/cash`, { headers: authHeaders() }),
-        apiFetch(`${API_URL}/cash/summary`, { headers: authHeaders() }),
+        apiFetch(`${API_URL}/cash`, { headers: authHeaders(), revalidate: true }),
+        apiFetch(`${API_URL}/cash/summary`, { headers: authHeaders(), revalidate: true }),
       ]);
-      if (entriesRes.ok) setEntries(await entriesRes.json());
-      if (summaryRes.ok) setSummary(await summaryRes.json());
+      if (entriesRes.ok) setEntries(readCachedJson(`${API_URL}/cash`) ?? await entriesRes.json());
+      if (summaryRes.ok) setSummary(readCachedJson(`${API_URL}/cash/summary`) ?? await summaryRes.json());
     } catch (err) {
       console.error("Error loading cash data:", err);
     } finally {

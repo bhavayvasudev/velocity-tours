@@ -1,5 +1,6 @@
 import { formatMoney } from '../lib/money';
 import { useFinancialRefresh } from '../lib/useFinancialRefresh';
+import { readCachedJson } from '../lib/queryCache';
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Users, Download } from "lucide-react";
@@ -22,16 +23,16 @@ const API_URL = `${BASE_API_URL}/api`;
 export default function CustomerLedger() {
   const refreshRevision = useFinancialRefresh();
   const navigate = useNavigate();
-  const [customers, setCustomers] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [customers, setCustomers] = useState(() => readCachedJson('/api/customers') || []);
+  const [loading, setLoading] = useState(() => !readCachedJson('/api/customers'));
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
 
   useEffect(() => {
     const fetchCustomers = async () => {
       try {
-        const res = await apiFetch(`${API_URL}/customers`, { headers: authHeaders() });
-        if (res.ok) setCustomers(await res.json());
+        const res = await apiFetch(`${API_URL}/customers`, { headers: authHeaders(), revalidate: true });
+        if (res.ok) setCustomers(readCachedJson(`${API_URL}/customers`) ?? await res.json());
       } catch (err) {
         console.error("Error fetching customers:", err);
       } finally {

@@ -1,9 +1,10 @@
 import { bookingToFormValues } from '../lib/bookingFormValues';
-import { formatMoney, sumMoney, subtractMoney, validMoney } from '../lib/money';
-import { taxComponents } from '../lib/gst';
+import { formatMoney, sumMoney, validMoney } from '../lib/money';
+import { serviceTaxReportRows } from '../lib/serviceTaxReport';
 import { useVendorHistory } from '../lib/useVendorHistory';
 import { bookingListParams } from '../lib/bookingListParams';
 import { useFinancialRefresh } from '../lib/useFinancialRefresh';
+import { readCachedJson } from '../lib/queryCache';
 import BookingDeletionDialog from "./BookingDeletionDialog";
 import { useAuth } from '../context/AuthContext';
 import { useNotice } from "./ui/NoticeProvider";
@@ -81,14 +82,14 @@ export default function Bookings() {
   const location = useLocation();
 
   /* ================= STATE ================= */
-  const [bookings, setBookings] = useState([]);
-  const [totalBookings, setTotalBookings] = useState(0);
+  const [bookings, setBookings] = useState(() => readCachedJson('/api/bookings?page=1&limit=10')?.items || []);
+  const [totalBookings, setTotalBookings] = useState(() => readCachedJson('/api/bookings?page=1&limit=10')?.total || 0);
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
   const [sorting, setSorting] = useState([]);
   const [reloadVersion, setReloadVersion] = useState(0);
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [deletingBookingId, setDeletingBookingId] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => !readCachedJson('/api/bookings?page=1&limit=10'));
   const [loadError, setLoadError] = useState(false);
   const [showForm, setShowForm] = useState(false);
   const [editingBooking, setEditingBooking] = useState(null);
@@ -120,7 +121,6 @@ export default function Bookings() {
 
   /* ================= HELPERS ================= */
   // Tax Calculation (Inclusive 18%)
-  const calculateTaxComponents = (amount) => { const tax = taxComponents(amount); return { ...tax, tax: tax.totalTax }; };
 
   const yearOptions = [];
   const currentYear = new Date().getFullYear();
@@ -133,11 +133,11 @@ export default function Bookings() {
     const controller = new AbortController();
     const fetchBookings = async () => {
       try {
-        const res = await apiFetch(listUrl, { headers: authHeaders(), signal: controller.signal });
+        const res = await apiFetch(listUrl, { headers: authHeaders(), signal: controller.signal, revalidate: true });
 
         if (!res.ok) throw new Error("Failed to fetch");
 
-        const data = await res.json();
+        const data = readCachedJson(listUrl) ?? await res.json();
         if (controller.signal.aborted) return;
         setBookings(data.items);
         setTotalBookings(data.total);
@@ -193,7 +193,7 @@ export default function Bookings() {
     finally { setIsExporting(false); }
   };
 
-  // 2. SERVICE TAX REPORT (unchanged)
+  // 2. SERVICE TAX REPORT
   const handleExportServiceTax = async () => {
     setIsExporting(true);
 
@@ -201,21 +201,7 @@ export default function Bookings() {
       const [rows, costResponse] = await Promise.all([exportBookings(), apiFetch(`${API_URL}/expenses?groupBy=booking`, { fresh: true })]);
       if (!costResponse.ok) throw new Error('Vendor costs could not be loaded. Export was cancelled.');
       const costs = new Map((await costResponse.json()).map((row) => [row._id, row]));
-      const enrichedBookings = rows.map((b) => {
-          const vendorCost = costs.get(b._id) || {};
-          const totalVendorCost = vendorCost.totalVendorCost || 0;
-          const clientTax = calculateTaxComponents(b.totalClientPayment);
-
-          return {
-            income: b.totalClientPayment,
-            profit: subtractMoney(clientTax.base, subtractMoney(totalVendorCost, sumMoney(vendorCost.inputGst, vendorCost.tdsAmount))),
-            clientSGST: clientTax.sgst,
-            clientCGST: clientTax.cgst,
-            vendorCGST: vendorCost.inputCgst || 0,
-            vendorSGST: vendorCost.inputSgst || 0,
-            vendorIGST: vendorCost.inputIgst || 0
-          };
-      });
+      const enrichedBookings = serviceTaxReportRows(rows, costs);
 
       await exportServiceTaxReport("Service_Tax_Report.xlsx", enrichedBookings);
     } catch (error) {
@@ -335,7 +321,7 @@ export default function Bookings() {
                 {
                   key: "service-tax",
                   label: "Service Tax Report",
-                  description: "Profit & GST Data",
+                  description: "Margin & GST Data",
                   icon: FileText,
                   onSelect: handleExportServiceTax,
                 },

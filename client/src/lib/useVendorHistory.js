@@ -8,11 +8,17 @@ export function useVendorHistory({ directory = false } = {}) {
   const { user, loading } = useAuth();
   const revision = useFinancialRefresh();
   const key = !loading ? vendorHistoryKey(user) : null;
-  const [snapshot, setSnapshot] = useState({ key: null, entries: [], registered: [] });
+  const [snapshot, setSnapshot] = useState(() => ({ key, entries: key ? readVendorHistory(key) : [], registered: [] }));
   useEffect(() => {
     if (!key) return;
     const controller = new AbortController();
-    const refresh = () => setSnapshot((current) => ({ key, entries: readVendorHistory(key), registered: current.key === key ? current.registered : [] }));
+    const refresh = () => {
+      const entries = readVendorHistory(key);
+      // Storage reads return new arrays. Preserve an identical snapshot so a
+      // cached table does not render every row/menu a second time on mount.
+      setSnapshot((current) => current.key === key && JSON.stringify(current.entries) === JSON.stringify(entries)
+        ? current : { key, entries, registered: current.key === key ? current.registered : [] });
+    };
     refresh();
     const changed = (event) => { if (!event.key || event.key === key) refresh(); };
     window.addEventListener('storage', changed);

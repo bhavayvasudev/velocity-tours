@@ -1,0 +1,66 @@
+[
+  {
+    "file": "overview-light.png",
+    "width": 1440,
+    "height": 1225,
+    "differingPixels": 313,
+    "outsideLogo": 0,
+    "percentage": 0.0177437641723356
+  },
+  {
+    "file": "overview-dark.png",
+    "width": 1440,
+    "height": 1225,
+    "differingPixels": 256,
+    "outsideLogo": 0,
+    "percentage": 0.014512471655328799
+  },
+  {
+    "file": "bookings-light.png",
+    "width": 1440,
+    "height": 1243,
+    "differingPixels": 313,
+    "outsideLogo": 0,
+    "percentage": 0.017486815053186736
+  },
+  {
+    "file": "bookings-dark.png",
+    "width": 1440,
+    "height": 1243,
+    "differingPixels": 256,
+    "outsideLogo": 0,
+    "percentage": 0.01430231518727094
+  },
+  {
+    "file": "reports-light.png",
+    "width": 1440,
+    "height": 1000,
+    "differingPixels": 313,
+    "outsideLogo": 0,
+    "percentage": 0.021736111111111112
+  },
+  {
+    "file": "reports-dark.png",
+    "width": 1440,
+    "height": 1000,
+    "differingPixels": 256,
+    "outsideLogo": 0,
+    "percentage": 0.017777777777777778
+  },
+  {
+    "file": "settings-light.png",
+    "width": 1440,
+    "height": 1000,
+    "differingPixels": 313,
+    "outsideLogo": 0,
+    "percentage": 0.021736111111111112
+  },
+  {
+    "file": "settings-dark.png",
+    "width": 1440,
+    "height": 1000,
+    "differingPixels": 256,
+    "outsideLogo": 0,
+    "percentage": 0.017777777777777778
+  }
+]
