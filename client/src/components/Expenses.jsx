@@ -1,31 +1,21 @@
-import { formatMoney, validMoney, sumMoney, subtractMoney } from '../lib/money';
-import { useVendorHistory } from '../lib/useVendorHistory';
-import { expenseToForm, expenseTotals } from '../lib/expenseAmounts';
-import VendorAutocomplete from './VendorAutocomplete';
-import ExpenseAmountFields from './ExpenseAmountFields';
+import ExpenseEditor from './ExpenseEditor';
+import { applySavedExpense } from '../lib/expenseForm';
+import { formatMoney, sumMoney, subtractMoney } from '../lib/money';
 import { useFinancialRefresh } from '../lib/useFinancialRefresh';
 import { readCachedJson } from '../lib/queryCache';
-import { useNotice } from "./ui/NoticeProvider";
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { useForm, useWatch, Controller } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
 import { Receipt, Download, Plus, Building2, Wallet, Clock } from "lucide-react";
 import { API_URL as BASE_API_URL, authHeaders, apiFetch } from "../lib/api";
 import { deriveStatus } from "../lib/status";
 import { exportLedger } from "../lib/excelExport";
-import { PAYMENT_MODE_OPTIONS } from "../lib/paymentModes";
-import { EXPENSE_CATEGORY_OPTIONS } from "../lib/expenseCategories";
 import PageHeader from "./ui/PageHeader";
 import Button from "./ui/Button";
 import Select from "./ui/Select";
-import Dialog from "./ui/Dialog";
 import DataTable from "./ui/DataTable";
 import StatWidget from "./ui/StatWidget";
 import FilterBar from "./ui/FilterBar";
 import SearchField from "./ui/SearchField";
-import { TextInput, TextAreaField } from "./ui/Field";
 import { StatusBadge } from "./ui/Badge";
 import BookingsLoader from "./BookingsLoader";
 
@@ -33,58 +23,8 @@ const API_URL = `${BASE_API_URL}/api`;
 
 
 
-const today = () => new Date().toISOString().split("T")[0];
-
-// Whole amount and GST are derived from the five editable components.
-const monetary = z.coerce.number().nonnegative('Cannot be negative').refine(validMoney, 'Use at most 2 decimal places (maximum 999999999999.99).');
-const expenseSchema = z.object({
-  bookingId: z.string().min(1, "Pick a booking"),
-  date: z.string().min(1, "Expense date is required"),
-  vendorName: z.string().trim().min(1, "Vendor name is required").max(200),
-  vendorId: z.string().optional(),
-  category: z.string().optional(),
-  description: z.string().optional(),
-  billNumber: z.string().optional(),
-  billDate: z.string().optional(),
-  baseAmount: z.union([z.string(), z.number()]).refine(validMoney, 'Enter a base amount with at most 2 decimal places.').transform(Number),
-  inputCgst: monetary.optional(),
-  inputSgst: monetary.optional(),
-  inputIgst: monetary.optional(),
-  tdsAmount: monetary.optional(),
-  paidAmount: monetary.optional(),
-  paymentMode: z.string().optional(),
-  bankName: z.string().optional(),
-  paymentDate: z.string().optional(),
-  transactionRef: z.string().optional(),
-  notes: z.string().optional(),
-});
-
-const emptyExpenseValues = () => ({
-      bookingId: "",
-      date: today(),
-      vendorName: "",
-      vendorId: '',
-      category: "",
-      description: "",
-      billNumber: "",
-      billDate: "",
-      baseAmount: "",
-      inputCgst: 0,
-      inputSgst: 0,
-      inputIgst: 0,
-      tdsAmount: 0,
-      paidAmount: "",
-      paymentMode: "",
-      bankName: "",
-      paymentDate: "",
-      transactionRef: "",
-      notes: "",
-    });
-
 export default function Expenses() {
-  const vendorHistory = useVendorHistory();
-  const refreshRevision = useFinancialRefresh();
-  const notify = useNotice();
+  const refreshRevision = useFinancialRefresh({ ignoreSource: 'expenses' });
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -95,13 +35,6 @@ export default function Expenses() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [showForm, setShowForm] = useState(false);
   const [editingExpense, setEditingExpense] = useState(null);
-
-  const { register, handleSubmit, control, reset, setValue, formState: { errors, isSubmitting } } = useForm({
-    resolver: zodResolver(expenseSchema),
-    defaultValues: emptyExpenseValues(),
-  });
-
-  const watchedAmounts = useWatch({ control });
 
   const fetchAll = async () => {
     try {
@@ -124,10 +57,10 @@ export default function Expenses() {
 
   useEffect(() => {
     if (location.state?.openCreate) {
-      setEditingExpense(null); reset(emptyExpenseValues()); setShowForm(true);
+      setEditingExpense(null); setShowForm(true);
       navigate(location.pathname, { replace: true, state: {} });
     }
-  }, [location.state, location.pathname, navigate, reset]);
+  }, [location.state, location.pathname, navigate]);
 
   const bookingById = useMemo(() => new Map(bookings.map((b) => [b._id, b])), [bookings]);
 
@@ -155,25 +88,6 @@ export default function Expenses() {
     rows.forEach((e) => { billed = sumMoney(billed, e.amount); paid = sumMoney(paid, e.paidAmount); gst = sumMoney(gst, e.inputGst); });
     return { billed, paid, pending: subtractMoney(billed, paid), gst };
   }, [rows]);
-
-  const onSubmit = async (values) => {
-    try {
-      const res = await apiFetch(`${API_URL}/expenses${editingExpense ? `/${editingExpense._id}` : ''}`, {
-        method: editingExpense ? 'PUT' : 'POST',
-        headers: authHeaders({ 'Content-Type': 'application/json' }),
-        body: JSON.stringify({ ...values, amountBasis: 'base-gst', ...expenseTotals(values), paidAmount: Number(values.paidAmount || 0) }),
-      });
-      if (!res.ok) { const data = await res.json(); notify(data.message || 'Expense could not be saved.'); return; }
-      vendorHistory.remember(values.vendorName);
-      setEditingExpense(null);
-      setShowForm(false);
-      reset(emptyExpenseValues());
-      fetchAll();
-    } catch (err) {
-      console.error("Error creating expense:", err);
-      notify("This action could not be completed. Check your connection and try again.");
-    }
-  };
 
   const handleExport = () => {
     exportLedger("Expenses.xlsx", {
@@ -275,7 +189,7 @@ export default function Expenses() {
         actions={
           <>
             <Button variant="outline" icon={Download} requiresData onPress={handleExport}>Export</Button>
-            <Button icon={Plus} onPress={() => { setEditingExpense(null); reset(emptyExpenseValues()); setShowForm(true); }}>Add Expense</Button>
+            <Button icon={Plus} onPress={() => { setEditingExpense(null); setShowForm(true); }}>Add Expense</Button>
           </>
         }
       />
@@ -316,94 +230,21 @@ export default function Expenses() {
         emptyTitle="No expenses yet"
         emptyDescription="Add an expense to start tracking what's owed."
         pageSize={10}
-        onRowClick={(expense) => { setEditingExpense(expense); reset(expenseToForm(expense)); setShowForm(true); }}
+        onRowClick={(expense) => { setEditingExpense(expense); setShowForm(true); }}
       />
 
-      <Dialog
-        open={showForm}
-        onOpenChange={(open) => { if (!isSubmitting) setShowForm(open); }}
-        title={editingExpense ? 'Edit Expense' : 'Add Expense'}
-        description="Expenses entered here are retained independently. To add an unpaid cost that is removed with a booking, use Add booking cost on that booking."
-        size="lg"
-        footer={
-          <Button fullWidth loading={isSubmitting} onPress={handleSubmit(onSubmit)}>
-            Save Expense
-          </Button>
-        }
-      >
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-          <div className="space-y-4">
-            <h3 className="text-xs font-bold uppercase tracking-wide text-slate-400">Expense Details</h3>
+      {showForm && <ExpenseEditor
+        expense={editingExpense}
+        bookings={bookings}
+        refreshSource="expenses"
+        onClose={() => setShowForm(false)}
+        onSaved={(saved) => {
+          setExpenses((current) => applySavedExpense(current, saved));
+          setEditingExpense(null);
+          setShowForm(false);
+        }}
+      />}
 
-            <Controller
-              control={control}
-              name="bookingId"
-              render={({ field }) => (
-                <Select
-                  label="Trip"
-                  value={field.value}
-                  onChange={field.onChange}
-                  placeholder="Which booking is this expense for?"
-                  options={[...bookings].sort((a, b) => new Date(b.date) - new Date(a.date)).map((b) => ({ value: b._id, label: `${b.clientName} — ${b.name}` }))}
-                />
-              )}
-            />
-            {errors.bookingId && <p className="text-xs font-medium text-[var(--color-danger)] -mt-2">{errors.bookingId.message}</p>}
-
-            <div className="grid grid-cols-2 gap-3">
-              <TextInput label="Expense Date" type="date" error={errors.date?.message} {...register("date")} />
-              <Controller control={control} name="vendorName" render={({ field }) => <VendorAutocomplete label="Vendor / Payee" placeholder="e.g. RIYA, TBO" error={errors.vendorName?.message} {...field} onSelect={(entry) => setValue('vendorId', entry?.id || '')} />} />
-            </div>
-
-            <Controller
-              control={control}
-              name="category"
-              render={({ field }) => (
-                <Select label="Expense Category" value={field.value} onChange={field.onChange} options={EXPENSE_CATEGORY_OPTIONS} placeholder="Select category" />
-              )}
-            />
-
-            <ExpenseAmountFields values={{ ...watchedAmounts, legacyUnallocatedGst: editingExpense ? expenseToForm(editingExpense).legacyUnallocatedGst : 0 }} register={register} errors={errors} />
-            <TextInput label="Total Paid" type="number" min={editingExpense?.paidAmount || 0} step="0.01" placeholder="0.00" error={errors.paidAmount?.message} {...register("paidAmount")} />
-            <details className="form-section">
-              <summary>Invoice & description</summary>
-              <div className="space-y-4">
-            <TextAreaField label="Description" placeholder="What is this expense for?" {...register("description")} />
-
-            <div className="grid grid-cols-2 gap-3">
-              <TextInput label="Invoice / Bill Number" placeholder="Optional" {...register("billNumber")} />
-              <TextInput label="Invoice Date" type="date" {...register("billDate")} />
-            </div>
-
-              </div>
-            </details>
-          </div>
-
-          <details className="form-section">
-            <summary>Payment details & remarks</summary>
-            <div className="space-y-4">
-
-            <div className="grid grid-cols-2 gap-3">
-              <Controller
-                control={control}
-                name="paymentMode"
-                render={({ field }) => (
-                  <Select label="Payment Mode" value={field.value} onChange={field.onChange} options={PAYMENT_MODE_OPTIONS} placeholder="Select mode" />
-                )}
-              />
-              <TextInput label="Bank Account" placeholder="Optional" {...register("bankName")} />
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <TextInput label="Payment Date" type="date" {...register("paymentDate")} />
-              <TextInput label="Transaction Ref / UTR" placeholder="Optional" {...register("transactionRef")} />
-            </div>
-
-            <TextAreaField label="Remarks" placeholder="Optional notes" {...register("notes")} />
-            </div>
-          </details>
-        </form>
-      </Dialog>
     </div>
   );
 }

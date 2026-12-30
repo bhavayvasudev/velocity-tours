@@ -1,9 +1,9 @@
 import { formatMoney, sumMoney, subtractMoney } from '../lib/money';
 import { gstCenterData, gstSummaryRows } from '../lib/reportInsights';
 import { useVendorHistory } from '../lib/useVendorHistory';
-import { expenseToForm, expenseTotals } from '../lib/expenseAmounts';
+import { applySavedExpense } from '../lib/expenseForm';
+import ExpenseEditor from './ExpenseEditor';
 import VendorAutocomplete from './VendorAutocomplete';
-import ExpenseAmountFields from './ExpenseAmountFields';
 import { useFinancialRefresh } from '../lib/useFinancialRefresh';
 import BookingDeletionDialog from "./BookingDeletionDialog";
 import { useAuth } from '../context/AuthContext';
@@ -35,7 +35,6 @@ import BookingsLoader from './BookingsLoader';
 import { API_URL as BASE_API_URL, authHeaders, apiFetch } from "../lib/api";
 import { PAYMENT_MODE_OPTIONS } from "../lib/paymentModes";
 import Button from "./ui/Button";
-import Dialog from "./ui/Dialog";
 import Select from "./ui/Select";
 import { TextInput } from "./ui/Field";
 import { StatusBadge } from "./ui/Badge";
@@ -46,7 +45,7 @@ const API_URL = `${BASE_API_URL}/api`;
 export default function BookingDetails() {
   const { user } = useAuth();
   const vendorHistory = useVendorHistory();
-  const refreshRevision = useFinancialRefresh({ ignoreSource: 'booking-detail-deletion' });
+  const refreshRevision = useFinancialRefresh({ ignoreSource: 'booking-details' });
   const navigate = useNavigate();
   const notify = useNotice();
   const [deleting, setDeleting] = useState(false);
@@ -57,16 +56,13 @@ export default function BookingDetails() {
   const [expenses, setExpenses] = useState([]);
 
   const [isEditingBooking, setIsEditingBooking] = useState(false);
-  const [editingExpenseId, setEditingExpenseId] = useState(null);
+  const [editingExpense, setEditingExpense] = useState(null);
   const [showExpenseForm, setShowExpenseForm] = useState(false);
 
   // Forms
   const [editBookingData, setEditBookingData] = useState({});
   const [savingBooking, setSavingBooking] = useState(false);
   const [bookingEditError, setBookingEditError] = useState('');
-  const [newExpenseData, setNewExpenseData] = useState(() => expenseToForm());
-  const [savingExpense, setSavingExpense] = useState(false);
-  const [editExpenseData, setEditExpenseData] = useState({});
 
   /* ================= HELPERS ================= */
 
@@ -165,30 +161,6 @@ export default function BookingDetails() {
     } finally { setSavingBooking(false); }
   };
 
-  const saveExpense = async (expenseId, values) => {
-    if (savingExpense) return;
-    setSavingExpense(true);
-    try {
-      const payload = { ...values, amountBasis: 'base-gst', ...expenseTotals(values), paidAmount: Number(values.paidAmount || 0) };
-      for (const field of ['inputCgst', 'inputSgst', 'inputIgst', 'tdsAmount']) payload[field] = Number(values[field] || 0);
-      for (const key of ['_id', '__v', 'legacyUnallocatedGst']) delete payload[key];
-      const res = await apiFetch(expenseId ? `${API_URL}/expenses/${expenseId}` : `${API_URL}/expenses/booking/${bookingId}`, {
-        method: expenseId ? 'PUT' : 'POST',
-        headers: authHeaders({ 'Content-Type': 'application/json' }),
-        body: JSON.stringify(payload),
-      });
-      if (!res.ok) { const data = await res.json(); notify(data.message || 'Cost could not be saved.'); return; }
-      vendorHistory.remember(values.vendorName);
-      setEditingExpenseId(null);
-      setShowExpenseForm(false);
-      setNewExpenseData(expenseToForm());
-      fetchData();
-    } catch { notify('Cost could not be saved. Check your connection and try again.'); }
-    finally { setSavingExpense(false); }
-  };
-  const handleUpdateExpense = (expenseId) => saveExpense(expenseId, editExpenseData);
-  const handleAddExpense = (event) => { event.preventDefault(); return saveExpense(null, newExpenseData); };
-
   const handleDeleteExpense = async (expenseId) => {
     if (!window.confirm("Delete this expense?")) return;
     const res = await apiFetch(`${API_URL}/expenses/${expenseId}`, {
@@ -226,7 +198,7 @@ export default function BookingDetails() {
   /* ================= RENDER ================= */
   return (
     <div className="app-page booking-detail-page">
-      <BookingDeletionDialog key={deleting ? bookingId : 'closed'} bookingId={deleting ? bookingId : null} refreshSource="booking-detail-deletion" onClose={() => setDeleting(false)}
+      <BookingDeletionDialog key={deleting ? bookingId : 'closed'} bookingId={deleting ? bookingId : null} refreshSource="booking-details" onClose={() => setDeleting(false)}
         onDeleted={() => navigate("/app/bookings")} />
 
       {/* 1. HEADER */}
@@ -463,18 +435,6 @@ export default function BookingDetails() {
                     </div>
 
                     <div className="flex-1 min-w-0">
-                      {editingExpenseId === expense._id ? (
-                         <div className="space-y-2">
-                            <VendorAutocomplete label="Vendor Name" value={editExpenseData.vendorName}
-                              onChange={(vendorName) => setEditExpenseData((current) => ({ ...current, vendorName, vendorId: '' }))}
-                              onSelect={(entry) => setEditExpenseData((current) => ({ ...current, vendorId: entry?.id || '' }))} />
-                            <ExpenseAmountFields values={editExpenseData} onChange={setEditExpenseData} />
-                            <div className="flex gap-2">
-                              <button disabled={savingExpense} aria-label="Save expense" onClick={() => handleUpdateExpense(expense._id)} className="bg-emerald-100 text-emerald-700 p-2 rounded-lg transition-colors hover:bg-emerald-200"><Save size={14}/></button>
-                              <button aria-label="Cancel expense edit" onClick={() => setEditingExpenseId(null)} className="bg-red-100 text-red-700 p-2 rounded-lg transition-colors hover:bg-red-200"><X size={14}/></button>
-                            </div>
-                         </div>
-                      ) : (
                         <div className="flex justify-between items-center">
                           <div className="min-w-0">
                             <p className="font-bold text-slate-700 dark:text-slate-200 text-sm truncate">{expense.vendorName}</p>
@@ -482,19 +442,16 @@ export default function BookingDetails() {
                           </div>
                           <p className="font-bold text-slate-800 dark:text-white text-sm whitespace-nowrap">{formatMoney(expense.amount)}</p>
                         </div>
-                      )}
                     </div>
 
-                    {!editingExpenseId && (
                       <div className="flex flex-col gap-1 shrink-0">
-                         <button aria-label="Edit expense" onClick={() => { setEditingExpenseId(expense._id); setEditExpenseData(expenseToForm(expense)); }} className="p-1 rounded-md text-slate-400 hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-slate-700 transition-colors">
+                         <button aria-label="Edit expense" onClick={() => setEditingExpense(expense)} className="p-1 rounded-md text-slate-400 hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-slate-700 transition-colors">
                            <Edit2 size={12} />
                          </button>
                          <button aria-label="Delete expense" onClick={() => handleDeleteExpense(expense._id)} className="p-1 rounded-md text-slate-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-slate-700 transition-colors">
                            <Trash2 size={12} />
                          </button>
                       </div>
-                    )}
                   </div>
                 ))
               )}
@@ -503,25 +460,24 @@ export default function BookingDetails() {
         </div>
       </div>
 
-      {/* 3. ADD EXPENSE DIALOG */}
-      <Dialog
-        open={showExpenseForm}
-        onOpenChange={setShowExpenseForm}
-        title="Add booking cost"
-        description="Unpaid costs added here belong to this booking and are removed with it. Recorded payments require cancellation or reversal."
-      >
-        <form onSubmit={handleAddExpense} className="space-y-3">
-          <VendorAutocomplete label="Vendor / Type" required placeholder="e.g. RIYA, TBO, Taj Hotel"
-            value={newExpenseData.vendorName}
-            onChange={(vendorName) => setNewExpenseData((current) => ({ ...current, vendorName, vendorId: '' }))}
-            onSelect={(entry) => setNewExpenseData((current) => ({ ...current, vendorId: entry?.id || '' }))} />
-          <ExpenseAmountFields values={newExpenseData} onChange={setNewExpenseData} />
-          <TextInput label="Paid So Far" type="number" step="0.01" min="0" value={newExpenseData.paidAmount}
-            onChange={(event) => setNewExpenseData({ ...newExpenseData, paidAmount: event.target.value })} />
+      {(showExpenseForm || editingExpense) && <ExpenseEditor
+        expense={editingExpense}
+        bookings={[booking]}
+        bookingId={bookingId}
+        refreshSource="booking-details"
+        onClose={() => { setEditingExpense(null); setShowExpenseForm(false); }}
+        onSaved={(saved) => {
+          setExpenses((current) => applySavedExpense(current, saved, bookingId));
+          setEditingExpense(null);
+          setShowExpenseForm(false);
+          // Child saves advance the parent's finance revision. Refresh it in
+          // the background so a subsequent booking edit uses the current one.
+          apiFetch(`${API_URL}/bookings/${bookingId}`).then(async (response) => {
+            if (response.ok) setBooking(await response.json());
+          }).catch(() => { /* The confirmed expense is already displayed. */ });
+        }}
+      />}
 
-          <Button fullWidth loading={savingExpense} type="submit">Add Expense</Button>
-        </form>
-      </Dialog>
     </div>
   );
 }

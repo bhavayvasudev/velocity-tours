@@ -1,0 +1,788 @@
+{
+  "measuredAt": "2026-12-30T08:19:37.389Z",
+  "environment": "Production client build, local Express, authenticated user lookup, MemoryStore session, disposable MongoDB replica set; warm loopback HTTP/database connections. Hosted latency is not measured.",
+  "samples": [
+    {
+      "surface": "booking",
+      "uiMs": 85.5,
+      "apiMs": 58.9,
+      "commands": [
+        {
+          "name": "find",
+          "ms": 1
+        },
+        {
+          "name": "find",
+          "ms": 1
+        },
+        {
+          "name": "findAndModify",
+          "ms": 1
+        },
+        {
+          "name": "find",
+          "ms": 0
+        },
+        {
+          "name": "update",
+          "ms": 2
+        },
+        {
+          "name": "commitTransaction",
+          "ms": 49
+        }
+      ]
+    },
+    {
+      "surface": "booking",
+      "uiMs": 41.4,
+      "apiMs": 15.1,
+      "commands": [
+        {
+          "name": "find",
+          "ms": 2
+        },
+        {
+          "name": "find",
+          "ms": 1
+        },
+        {
+          "name": "findAndModify",
+          "ms": 0
+        },
+        {
+          "name": "find",
+          "ms": 1
+        },
+        {
+          "name": "update",
+          "ms": 0
+        },
+        {
+          "name": "commitTransaction",
+          "ms": 6
+        }
+      ]
+    },
+    {
+      "surface": "booking",
+      "uiMs": 84.3,
+      "apiMs": 60.1,
+      "commands": [
+        {
+          "name": "find",
+          "ms": 1
+        },
+        {
+          "name": "find",
+          "ms": 0
+        },
+        {
+          "name": "findAndModify",
+          "ms": 1
+        },
+        {
+          "name": "find",
+          "ms": 1
+        },
+        {
+          "name": "update",
+          "ms": 1
+        },
+        {
+          "name": "commitTransaction",
+          "ms": 50
+        }
+      ]
+    },
+    {
+      "surface": "booking",
+      "uiMs": 90.2,
+      "apiMs": 65.3,
+      "commands": [
+        {
+          "name": "find",
+          "ms": 2
+        },
+        {
+          "name": "find",
+          "ms": 1
+        },
+        {
+          "name": "findAndModify",
+          "ms": 1
+        },
+        {
+          "name": "find",
+          "ms": 1
+        },
+        {
+          "name": "update",
+          "ms": 1
+        },
+        {
+          "name": "commitTransaction",
+          "ms": 54
+        }
+      ]
+    },
+    {
+      "surface": "booking",
+      "uiMs": 44.2,
+      "apiMs": 18,
+      "commands": [
+        {
+          "name": "find",
+          "ms": 1
+        },
+        {
+          "name": "find",
+          "ms": 2
+        },
+        {
+          "name": "findAndModify",
+          "ms": 1
+        },
+        {
+          "name": "find",
+          "ms": 0
+        },
+        {
+          "name": "update",
+          "ms": 1
+        },
+        {
+          "name": "commitTransaction",
+          "ms": 6
+        }
+      ]
+    },
+    {
+      "surface": "booking",
+      "uiMs": 81.4,
+      "apiMs": 56.5,
+      "commands": [
+        {
+          "name": "find",
+          "ms": 1
+        },
+        {
+          "name": "find",
+          "ms": 0
+        },
+        {
+          "name": "findAndModify",
+          "ms": 1
+        },
+        {
+          "name": "find",
+          "ms": 0
+        },
+        {
+          "name": "update",
+          "ms": 1
+        },
+        {
+          "name": "commitTransaction",
+          "ms": 48
+        }
+      ]
+    },
+    {
+      "surface": "booking",
+      "uiMs": 84,
+      "apiMs": 60.5,
+      "commands": [
+        {
+          "name": "find",
+          "ms": 1
+        },
+        {
+          "name": "find",
+          "ms": 1
+        },
+        {
+          "name": "findAndModify",
+          "ms": 1
+        },
+        {
+          "name": "find",
+          "ms": 1
+        },
+        {
+          "name": "update",
+          "ms": 0
+        },
+        {
+          "name": "commitTransaction",
+          "ms": 50
+        }
+      ]
+    },
+    {
+      "surface": "booking",
+      "uiMs": 38.7,
+      "apiMs": 15,
+      "commands": [
+        {
+          "name": "find",
+          "ms": 2
+        },
+        {
+          "name": "find",
+          "ms": 1
+        },
+        {
+          "name": "findAndModify",
+          "ms": 1
+        },
+        {
+          "name": "find",
+          "ms": 1
+        },
+        {
+          "name": "update",
+          "ms": 1
+        },
+        {
+          "name": "commitTransaction",
+          "ms": 4
+        }
+      ]
+    },
+    {
+      "surface": "booking",
+      "uiMs": 82.8,
+      "apiMs": 59.5,
+      "commands": [
+        {
+          "name": "find",
+          "ms": 1
+        },
+        {
+          "name": "find",
+          "ms": 1
+        },
+        {
+          "name": "findAndModify",
+          "ms": 1
+        },
+        {
+          "name": "find",
+          "ms": 1
+        },
+        {
+          "name": "update",
+          "ms": 1
+        },
+        {
+          "name": "commitTransaction",
+          "ms": 48
+        }
+      ]
+    },
+    {
+      "surface": "booking",
+      "uiMs": 81.6,
+      "apiMs": 59,
+      "commands": [
+        {
+          "name": "find",
+          "ms": 1
+        },
+        {
+          "name": "find",
+          "ms": 0
+        },
+        {
+          "name": "findAndModify",
+          "ms": 2
+        },
+        {
+          "name": "find",
+          "ms": 1
+        },
+        {
+          "name": "update",
+          "ms": 1
+        },
+        {
+          "name": "commitTransaction",
+          "ms": 49
+        }
+      ]
+    },
+    {
+      "surface": "booking",
+      "uiMs": 81.8,
+      "apiMs": 58.7,
+      "commands": [
+        {
+          "name": "find",
+          "ms": 1
+        },
+        {
+          "name": "find",
+          "ms": 1
+        },
+        {
+          "name": "findAndModify",
+          "ms": 1
+        },
+        {
+          "name": "find",
+          "ms": 1
+        },
+        {
+          "name": "update",
+          "ms": 1
+        },
+        {
+          "name": "commitTransaction",
+          "ms": 49
+        }
+      ]
+    },
+    {
+      "surface": "booking",
+      "uiMs": 36.4,
+      "apiMs": 13.7,
+      "commands": [
+        {
+          "name": "find",
+          "ms": 1
+        },
+        {
+          "name": "find",
+          "ms": 1
+        },
+        {
+          "name": "findAndModify",
+          "ms": 0
+        },
+        {
+          "name": "find",
+          "ms": 1
+        },
+        {
+          "name": "update",
+          "ms": 1
+        },
+        {
+          "name": "commitTransaction",
+          "ms": 4
+        }
+      ]
+    },
+    {
+      "surface": "expenses",
+      "uiMs": 86.7,
+      "apiMs": 62,
+      "commands": [
+        {
+          "name": "find",
+          "ms": 1
+        },
+        {
+          "name": "find",
+          "ms": 2
+        },
+        {
+          "name": "findAndModify",
+          "ms": 1
+        },
+        {
+          "name": "find",
+          "ms": 1
+        },
+        {
+          "name": "update",
+          "ms": 1
+        },
+        {
+          "name": "commitTransaction",
+          "ms": 53
+        }
+      ]
+    },
+    {
+      "surface": "expenses",
+      "uiMs": 118.7,
+      "apiMs": 95.8,
+      "commands": [
+        {
+          "name": "find",
+          "ms": 1
+        },
+        {
+          "name": "find",
+          "ms": 1
+        },
+        {
+          "name": "findAndModify",
+          "ms": 1
+        },
+        {
+          "name": "find",
+          "ms": 1
+        },
+        {
+          "name": "update",
+          "ms": 0
+        },
+        {
+          "name": "commitTransaction",
+          "ms": 86
+        }
+      ]
+    },
+    {
+      "surface": "expenses",
+      "uiMs": 78.7,
+      "apiMs": 57.3,
+      "commands": [
+        {
+          "name": "find",
+          "ms": 1
+        },
+        {
+          "name": "find",
+          "ms": 2
+        },
+        {
+          "name": "findAndModify",
+          "ms": 1
+        },
+        {
+          "name": "find",
+          "ms": 0
+        },
+        {
+          "name": "update",
+          "ms": 0
+        },
+        {
+          "name": "commitTransaction",
+          "ms": 50
+        }
+      ]
+    },
+    {
+      "surface": "expenses",
+      "uiMs": 77.2,
+      "apiMs": 57.5,
+      "commands": [
+        {
+          "name": "find",
+          "ms": 1
+        },
+        {
+          "name": "find",
+          "ms": 1
+        },
+        {
+          "name": "findAndModify",
+          "ms": 2
+        },
+        {
+          "name": "find",
+          "ms": 1
+        },
+        {
+          "name": "update",
+          "ms": 1
+        },
+        {
+          "name": "commitTransaction",
+          "ms": 48
+        }
+      ]
+    },
+    {
+      "surface": "expenses",
+      "uiMs": 32.4,
+      "apiMs": 14.2,
+      "commands": [
+        {
+          "name": "find",
+          "ms": 1
+        },
+        {
+          "name": "find",
+          "ms": 1
+        },
+        {
+          "name": "findAndModify",
+          "ms": 2
+        },
+        {
+          "name": "find",
+          "ms": 1
+        },
+        {
+          "name": "update",
+          "ms": 1
+        },
+        {
+          "name": "commitTransaction",
+          "ms": 6
+        }
+      ]
+    },
+    {
+      "surface": "expenses",
+      "uiMs": 33.4,
+      "apiMs": 13.7,
+      "commands": [
+        {
+          "name": "find",
+          "ms": 1
+        },
+        {
+          "name": "find",
+          "ms": 0
+        },
+        {
+          "name": "findAndModify",
+          "ms": 0
+        },
+        {
+          "name": "find",
+          "ms": 1
+        },
+        {
+          "name": "update",
+          "ms": 2
+        },
+        {
+          "name": "commitTransaction",
+          "ms": 3
+        }
+      ]
+    },
+    {
+      "surface": "expenses",
+      "uiMs": 133.4,
+      "apiMs": 107.3,
+      "commands": [
+        {
+          "name": "find",
+          "ms": 1
+        },
+        {
+          "name": "find",
+          "ms": 1
+        },
+        {
+          "name": "findAndModify",
+          "ms": 2
+        },
+        {
+          "name": "find",
+          "ms": 1
+        },
+        {
+          "name": "update",
+          "ms": 1
+        },
+        {
+          "name": "commitTransaction",
+          "ms": 97
+        }
+      ]
+    },
+    {
+      "surface": "expenses",
+      "uiMs": 79.8,
+      "apiMs": 57.3,
+      "commands": [
+        {
+          "name": "find",
+          "ms": 1
+        },
+        {
+          "name": "find",
+          "ms": 1
+        },
+        {
+          "name": "findAndModify",
+          "ms": 2
+        },
+        {
+          "name": "find",
+          "ms": 1
+        },
+        {
+          "name": "update",
+          "ms": 0
+        },
+        {
+          "name": "commitTransaction",
+          "ms": 48
+        }
+      ]
+    },
+    {
+      "surface": "expenses",
+      "uiMs": 83,
+      "apiMs": 60.2,
+      "commands": [
+        {
+          "name": "find",
+          "ms": 2
+        },
+        {
+          "name": "find",
+          "ms": 1
+        },
+        {
+          "name": "findAndModify",
+          "ms": 1
+        },
+        {
+          "name": "find",
+          "ms": 1
+        },
+        {
+          "name": "update",
+          "ms": 1
+        },
+        {
+          "name": "commitTransaction",
+          "ms": 48
+        }
+      ]
+    },
+    {
+      "surface": "expenses",
+      "uiMs": 84.5,
+      "apiMs": 57.5,
+      "commands": [
+        {
+          "name": "find",
+          "ms": 1
+        },
+        {
+          "name": "find",
+          "ms": 1
+        },
+        {
+          "name": "findAndModify",
+          "ms": 1
+        },
+        {
+          "name": "find",
+          "ms": 1
+        },
+        {
+          "name": "update",
+          "ms": 1
+        },
+        {
+          "name": "commitTransaction",
+          "ms": 47
+        }
+      ]
+    },
+    {
+      "surface": "expenses",
+      "uiMs": 78.7,
+      "apiMs": 54.7,
+      "commands": [
+        {
+          "name": "find",
+          "ms": 1
+        },
+        {
+          "name": "find",
+          "ms": 0
+        },
+        {
+          "name": "findAndModify",
+          "ms": 0
+        },
+        {
+          "name": "find",
+          "ms": 0
+        },
+        {
+          "name": "update",
+          "ms": 0
+        },
+        {
+          "name": "commitTransaction",
+          "ms": 49
+        }
+      ]
+    },
+    {
+      "surface": "expenses",
+      "uiMs": 85.4,
+      "apiMs": 55.4,
+      "commands": [
+        {
+          "name": "find",
+          "ms": 1
+        },
+        {
+          "name": "find",
+          "ms": 1
+        },
+        {
+          "name": "findAndModify",
+          "ms": 1
+        },
+        {
+          "name": "find",
+          "ms": 0
+        },
+        {
+          "name": "update",
+          "ms": 1
+        },
+        {
+          "name": "commitTransaction",
+          "ms": 47
+        }
+      ]
+    }
+  ],
+  "checks": [
+    "Both surfaces persist decimal cumulative payments and immediately render confirmed values; other booking, expense and vendor ledger tabs refresh automatically.",
+    "All repeated saves retain one expense, no duplicate cash payments, and unchanged GST, TDS, whole amount and provenance.",
+    "Negative/reduced, overprecise and excessive payments are rejected before writing, identically on both pages.",
+    "Delayed saves show no early success and repeated Enter/form submission issues one PUT.",
+    "Failed saves preserve the draft and old balances; retry persists exactly once.",
+    "Booking remains editable after expense payment changes; the parent finance revision is refreshed.",
+    "Shared editor opens and exposes Amount Paid without horizontal overflow on mobile, tablet and desktop.",
+    "No uncaught browser errors."
+  ],
+  "booking": {
+    "clickToConfirmedUiMs": {
+      "min": 36.4,
+      "median": 81.8,
+      "p95": 90.2,
+      "max": 90.2
+    },
+    "apiMs": {
+      "min": 13.7,
+      "median": 58.9,
+      "p95": 65.3,
+      "max": 65.3
+    }
+  },
+  "expenses": {
+    "clickToConfirmedUiMs": {
+      "min": 32.4,
+      "median": 83,
+      "p95": 133.4,
+      "max": 133.4
+    },
+    "apiMs": {
+      "min": 13.7,
+      "median": 57.5,
+      "p95": 107.3,
+      "max": 107.3
+    }
+  }
+}

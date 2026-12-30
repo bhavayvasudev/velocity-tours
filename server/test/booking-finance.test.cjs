@@ -619,6 +619,65 @@ test('registered vendor autocomplete IDs survive booking and expense saves witho
   assert.equal((await Booking.findById(b._id)).vendorId, undefined);
 });
 
+test('shared editor payments produce identical booking expenses, vendor ledgers and balances for either entry point', async () => {
+  const { expenseSchema } = await import('../../client/src/lib/expenseForm.js');
+  const { expenseToForm, expenseTotals } = await import('../../client/src/lib/expenseAmounts.js');
+  const { financialSummary } = await import('../../client/src/lib/financialSummary.js');
+  const b = await booking({ totalClientPayment: 500 });
+  const values = { bookingId: String(b._id), vendorName: 'Shared Vendor', date: '2026-12-15',
+    baseAmount: 100.25, inputCgst: 9.02, inputSgst: 9.03, inputIgst: 0, tdsAmount: 2.01, paidAmount: 10.25 };
+  const fromBooking = await request(`/expenses/booking/${b._id}`, 'POST', values);
+  const fromExpenses = await request('/expenses', 'POST', values);
+  assert.equal(fromBooking.status, 201);
+  assert.equal(fromExpenses.status, 201);
+  const records = [fromBooking.data, fromExpenses.data];
+  const payment = await finance.saveCashEntry(null, { type: 'received', amount: 1.25, expenseId: records[0]._id });
+  const paymentBefore = json(payment);
+  const initialSummary = financialSummary([json(b)], records);
+  for (const paidAmount of [25.75, 25.75, 120.31]) {
+    const results = await Promise.all(records.map((expense) => {
+      const parsed = expenseSchema.parse({ ...expenseToForm(expense), paidAmount: String(paidAmount) });
+      return request(`/expenses/${expense._id}`, 'PUT', { ...parsed, amountBasis: 'base-gst', ...expenseTotals(parsed) });
+    }));
+    for (const result of results) assert.equal(result.status, 200, JSON.stringify(result.data));
+    const bookingRows = (await request(`/expenses/booking/${b._id}`)).data;
+    const allRows = (await request('/expenses')).data;
+    assert.equal(bookingRows.length, 2);
+    const vendor = (await request('/vendors')).data[0];
+    assert.equal(vendor.totalBilled, 240.62);
+    assert.equal(vendor.totalPaid, Math.round(paidAmount * 200) / 100);
+    assert.equal(vendor.totalPending, Math.round((240.62 - vendor.totalPaid) * 100) / 100);
+    const ledger = (await request(`/vendors/${vendor._id}`)).data.bills;
+    for (const original of records) {
+      const saved = bookingRows.find((row) => row._id === original._id);
+      assert.deepEqual(allRows.find((row) => row._id === original._id), saved);
+      const { booking: linkedBooking, ...bill } = ledger.find((row) => row._id === original._id);
+      assert.equal(linkedBooking._id, String(b._id));
+      assert.deepEqual(bill, saved);
+      assert.equal(saved.source, original.source);
+      assert.equal(saved.paidAmount, paidAmount);
+      assert.equal(saved.paymentStatus, paidAmount === 120.31 ? 'paid' : 'partial');
+      for (const field of ['baseAmount', 'inputCgst', 'inputSgst', 'inputIgst', 'tdsAmount', 'inputGst', 'amount']) {
+        assert.equal(saved[field], original[field], field);
+      }
+    }
+    const summary = financialSummary([json(b)], bookingRows);
+    for (const field of ['wholeAmount', 'wholeAmountMargin', 'inputGst', 'outputGst', 'tds']) assert.equal(summary[field], initialSummary[field], field);
+    assert.equal(await CashEntry.countDocuments(), 1);
+    assert.deepEqual(json(await CashEntry.findById(payment._id)), paymentBefore);
+    assert.equal(await Expense.countDocuments(), 2);
+  }
+  const samePayment = { paidAmount: 120.31 };
+  const retries = await Promise.all(Array.from({ length: 4 }, () => request(`/expenses/${records[0]._id}`, 'PUT', samePayment)));
+  assert.ok(retries.every((response) => response.status === 200));
+  assert.equal((await Expense.findById(records[0]._id)).paidAmount, 120.31);
+  assert.equal(await Expense.countDocuments(), 2);
+  assert.equal(await CashEntry.countDocuments(), 1);
+  const reduction = await request(`/expenses/${records[0]._id}`, 'PUT', { paidAmount: 25.75 });
+  assert.equal(reduction.status, 409);
+  assert.equal(reduction.data.code, 'PAYMENT_REVERSAL_REQUIRED');
+});
+
 test('legacy bills retain direct totals, and unallocated legacy GST cannot be silently erased during itemization', async () => {
   const b = await booking();
   const legacy = await Expense.create({ bookingId: b._id, vendorName: 'Old payee', amount: 118.25, inputGst: 18.25 });
